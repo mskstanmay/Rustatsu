@@ -1,0 +1,15 @@
+/target
+**/*.rs.bk
+
+# oracle (JVM harness) build outputs
+/oracle/build
+/oracle/.gradle
+/oracle/.kotlin
+
+# local scratch output
+/out
+*.cbz
+
+# editors
+.idea/
+.vscode/

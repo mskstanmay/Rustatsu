@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rustatsu</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav id="sidebar" aria-label="Main">
+    <div class="brand"><span class="logo">R</span><span>Rustatsu</span></div>
+    <a href="#/library" data-nav="library">Library</a>
+    <a href="#/history" data-nav="history">History</a>
+    <a href="#/sources" data-nav="sources">Sources</a>
+    <a href="#/settings" data-nav="settings">Settings</a>
+  </nav>
+  <main id="main" tabindex="-1"></main>
+  <div id="reader" hidden></div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="boot.js"></script>
+  <script src="app.js" type="module"></script>
+</body>
+</html>

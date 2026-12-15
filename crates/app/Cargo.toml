@@ -1,0 +1,33 @@
+[package]
+name = "rustatsu-app"
+description = "Rustatsu desktop application (Tauri 2)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "rustatsu-app"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+rustatsu-model.workspace = true
+rustatsu-net.workspace = true
+rustatsu-parsers.workspace = true
+rustatsu-storage.workspace = true
+
+anyhow.workspace = true
+percent-encoding = "2"
+serde.workspace = true
+serde_json.workspace = true
+tauri = { version = "2", features = [] }
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true
