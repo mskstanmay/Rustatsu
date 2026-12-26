@@ -32,3 +32,37 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: test (offline)
         run: cargo test --workspace
+
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: UI tests
+        run: node --test "crates/app/ui-tests/*.test.mjs"
+
+  # The ports against the original Kotlin parsers, on local sample pages. No website is contacted;
+  # Gradle fetches the original parsers from JitPack.
+  kotlin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: build the original parsers
+        working-directory: oracle
+        run: sh ./gradlew installDist # Not marked executable in git.
+      - name: build the CLI
+        run: cargo build -p rustatsu-cli
+      - name: compare
+        run: python oracle/sample_check.py
