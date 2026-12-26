@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use rustatsu_model::{Manga, MangaChapter};
 use rustatsu_parsers::MangaParser;
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 
 use crate::commands::CmdResult;
 use crate::ipc::Js;
@@ -73,7 +73,7 @@ pub struct Queue {
 }
 
 impl Queue {
-    /// Reads the queue file. Nothing resumes by itself: the user retries what was interrupted.
+    /// Reads the queue file. The page asks for what was interrupted again (`resumeDownloads` in app.js).
     pub fn open(file: PathBuf) -> Self {
         let mut jobs: Jobs = match std::fs::read(&file) {
             Ok(bytes) => serde_json::from_slice(&bytes).unwrap_or_else(|e| {
@@ -138,6 +138,13 @@ impl Queue {
         Some(id)
     }
 
+    /// The job that waits longest.
+    fn next(jobs: &Jobs) -> Option<(u64, Job)> {
+        jobs.iter()
+            .find(|(_, job)| job.status == Status::Queued)
+            .map(|(id, job)| (*id, job.clone()))
+    }
+
     fn update(&self, id: u64, change: impl FnOnce(&mut Job)) {
         if let Ok(mut jobs) = self.jobs.lock()
             && let Some(job) = jobs.get_mut(&id)
@@ -195,6 +202,8 @@ fn text(e: impl std::fmt::Display) -> String {
 #[serde(rename_all = "camelCase")]
 pub struct DownloadJobDto {
     id: String,
+    manga_id: String,
+    chapter_id: String,
     manga_title: String,
     chapter_title: String,
     total: usize,
@@ -232,7 +241,12 @@ fn manga_dir(out_dir: &Path, manga: &Manga) -> PathBuf {
     }
 }
 
+/// Linux and macOS count the length of a name in bytes, of which a Japanese letter has three. This leaves room
+/// for an ending such as ` (2).webp`. On Windows a name of 100 letters always fits, and existing folders keep theirs.
+const MAX_NAME_BYTES: usize = if cfg!(windows) { 400 } else { 230 };
+
 pub fn safe_name(name: &str) -> String {
+    let mut bytes = 0;
     let name: String = name
         .chars()
         .map(|c| {
@@ -243,6 +257,10 @@ pub fn safe_name(name: &str) -> String {
             }
         })
         .take(100)
+        .take_while(|c| {
+            bytes += c.len_utf8();
+            bytes <= MAX_NAME_BYTES
+        })
         .collect();
     let name = name.trim().trim_end_matches('.').trim_end();
     if name.is_empty() {
@@ -262,53 +280,54 @@ pub fn enqueue(
     if chapters.iter().any(|c| c.source != manga.source) {
         return Err("This chapter is already downloaded or belongs to another source".into());
     }
-    let parser = state.parser(&manga.source)?;
-    let out_dir = state.roots()?.downloads;
+    // Refused now rather than when its turn comes.
+    state.parser(&manga.source)?;
     // The queue file keeps one copy of the title per job; the chapter list is not needed.
     manga.chapters = None;
-    let added: Vec<u64> = {
+    let added = {
         let mut jobs = state.downloads.jobs()?;
         let added = chapters
             .iter()
             .filter_map(|c| Queue::add(&mut jobs, &manga, c))
-            .collect();
+            .count();
         state.downloads.persist(&jobs);
         added
     };
-    for id in added {
+    for _ in 0..added {
         // Not `tokio::spawn`: outside the runtime it panics.
-        tauri::async_runtime::spawn(run(
-            app.clone(),
-            Arc::clone(&state.downloads),
-            id,
-            Arc::clone(&parser),
-            out_dir.clone(),
-        ));
+        tauri::async_runtime::spawn(run_next(app.clone(), Arc::clone(&state.downloads)));
     }
     Ok(())
 }
 
-/// Waits for its turn, downloads one chapter and records the result.
-async fn run(app: AppHandle, queue: Arc<Queue>, id: u64, parser: Arc<dyn MangaParser>, out_dir: PathBuf) {
+/// Waits for a free slot, downloads the chapter that is next in line and records the result. Started once per
+/// job, but which of them gets the slot first is up to the runtime, so none is tied to a job.
+async fn run_next(app: AppHandle, queue: Arc<Queue>) {
     // Closed only when the app shuts down.
     let Ok(_permit) = queue.slot.acquire().await else {
         return;
     };
-    let Some(job) = queue.jobs.lock().ok().and_then(|jobs| jobs.get(&id).cloned()) else {
+    let Some((id, job)) = queue.jobs.lock().ok().and_then(|jobs| Queue::next(&jobs)) else {
         return;
     };
-    let files = Files::new(&out_dir, &job);
-    let result = download(&queue, id, &job, parser.as_ref(), &files).await;
-    if result.is_err() {
-        files.discard().await;
-    }
-    let summary = queue.finish(id, result.map(|()| files.archive));
+    let result = download_job(app.state::<AppState>().inner(), &queue, id, &job).await;
+    let summary = queue.finish(id, result);
     if let Some(n) = summary
         && !crate::notify::is_focused(&app)
         && crate::notify::enabled(&app, crate::notify::NOTIFY_DOWNLOADS)
     {
         crate::notify::show(&app, n);
     }
+}
+
+async fn download_job(state: &AppState, queue: &Queue, id: u64, job: &Job) -> Result<PathBuf, Stop> {
+    let parser = state.parser(&job.manga.source).map_err(text)?;
+    let files = Files::new(&state.roots().map_err(text)?.downloads, job);
+    let result = download(queue, id, job, parser.as_ref(), &files).await;
+    if result.is_err() {
+        files.discard().await;
+    }
+    result.map(|()| files.archive)
 }
 
 /// Where one chapter goes.
@@ -517,6 +536,8 @@ pub fn download_jobs(state: State<'_, AppState>) -> CmdResult<Vec<DownloadJobDto
     let jobs = state.downloads.jobs()?;
     let dto = |(id, j): (&u64, &Job)| DownloadJobDto {
         id: id.to_string(),
+        manga_id: j.manga.id.to_string(),
+        chapter_id: j.chapter.id.to_string(),
         manga_title: j.manga_title.clone(),
         chapter_title: j.chapter_title.clone(),
         total: j.total,
@@ -562,6 +583,8 @@ mod tests {
     fn folder_names_are_safe_and_unique_per_source() {
         assert_eq!(safe_name(r#"What?: "A/B\C"..."#), "What__ _A_B_C_");
         assert_eq!(safe_name(" .. "), "untitled");
+        let long = safe_name(&"漫".repeat(150));
+        assert_eq!(long.chars().count(), if cfg!(windows) { 100 } else { 76 });
 
         let root = std::env::temp_dir().join(format!("rustatsu-test-{}", std::process::id()));
         let manga = |source: &str| -> Manga {
@@ -576,6 +599,20 @@ mod tests {
         assert_eq!(manga_dir(&root, &manga("A")), root.join("Same"));
         assert_eq!(manga_dir(&root, &manga("B")), root.join("Same [B]"));
         std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn chapters_download_in_the_order_they_were_added() {
+        let mut jobs = Jobs::new();
+        for id in [30, 10, 20] {
+            Queue::add(&mut jobs, &title(), &chapter(id));
+        }
+        let mut order = Vec::new();
+        while let Some((id, job)) = Queue::next(&jobs) {
+            order.push(job.chapter.id);
+            jobs.get_mut(&id).unwrap().status = Status::Complete;
+        }
+        assert_eq!(order, [30, 10, 20]);
     }
 
     fn test_dir(name: &str) -> PathBuf {
