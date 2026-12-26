@@ -144,7 +144,7 @@ Do not work on this unless the owner asks.
   Mihon source list was downloaded but not used. https://everythingmoe.com/ was the owner's suggestion for finding more.
 - **Left out because of rule 3** (browser check): Mangakakalot, Manganato, Mangadot, Toonkotsu, OniSaga, LikeManga.
   MangaDex is blocked by its own check.
-- After adding any: AGENTS.md section 6, then counts (AGENTS.md, `obsidian/`, `docs/index.html`) and a new preview exe.
+- After adding any: AGENTS.md section 6, then counts (AGENTS.md, `docs/index.html`) and a new preview exe.
 
 Evidence and scripts of the first search: `reports/new-sources-2026-12-26/`. The scripts expect a scratch folder that may be
 gone. The forks can be cloned again (read them as text, do not run them):

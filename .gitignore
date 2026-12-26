@@ -19,5 +19,3 @@ __pycache__/
 /oracle/bin
 /.qodo
 
-# Obsidian window layout (the notes themselves are kept)
-/obsidian/.obsidian/workspace.json

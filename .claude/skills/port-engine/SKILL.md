@@ -64,4 +64,3 @@ MSYS_NO_PATHCONV=1 oracle/compare.sh list|details|pages <SOURCE> [url]
 ## 5. Record
 
 - ROADMAP.md Phase 2 progress note; AGENTS.md section 5 source counts (keep it short).
-- `obsidian/Rustatsu Progress.md` log line and `obsidian/Sources.md` engine row.
