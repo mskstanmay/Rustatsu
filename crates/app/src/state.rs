@@ -30,6 +30,7 @@ pub struct AppState {
     pub stats: crate::stats::Collector,
     pub presence: crate::presence::Presence,
     pub lock: crate::lock::Lock,
+    pub updater: crate::update::Updater,
     /// Held while a sync or a search for suggestions runs.
     pub syncing: tokio::sync::Mutex<()>,
     pub suggesting: tokio::sync::Mutex<()>,
@@ -74,6 +75,7 @@ impl AppState {
             stats: Default::default(),
             presence: crate::presence::Presence::new(),
             lock,
+            updater: Default::default(),
             syncing: Default::default(),
             suggesting: Default::default(),
             ctx,

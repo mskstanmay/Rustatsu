@@ -7,6 +7,7 @@ import {
 import { accountSections } from './accounts.js';
 import { APP_KEYS, READER_KEYS, keyList } from './help.js';
 import { plain } from './match.js';
+import { updateSection } from './update.js';
 
 function choice(key, options, onchange) {
   return h('select', { value: String(prefs.get(key)), onchange: (e) => { prefs.set(key, e.target.value); onchange?.(); } },
@@ -93,7 +94,7 @@ async function general(app) {
       field('Leave 18+ titles out of suggestions', null, settingToggle(app, 'suggestions_exclude_nsfw', true)),
       field('Genres to leave out', 'Separated by commas.', settingInput(app, 'suggestions_exclude_tags', { placeholder: 'Horror, Sports' })),
       field('Show a notification for a suggestion', null, settingToggle(app, 'suggestions_notifications', false))),
-    privacy(app, lock), about(),
+    privacy(app, lock), await updateSection(app), about(),
   ];
 }
 

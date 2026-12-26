@@ -26,11 +26,16 @@ mod stats;
 mod suggestions;
 mod sync;
 mod tracker;
+mod update;
 mod window;
 
 use tauri::Manager;
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some(update::VERSION_FLAG) {
+        println!("{}", update::VERSION);
+        return;
+    }
     #[cfg(target_os = "linux")]
     prepare_webkit();
     tracing_subscriber::fmt()
@@ -86,6 +91,7 @@ fn main() {
             let window = builder.visible(false).build()?;
             window::remember(&window, &data_dir);
             window.show()?;
+            update::clean_up();
             Ok(())
         })
         .register_asynchronous_uri_scheme_protocol("rimg", images::handle)
@@ -198,9 +204,17 @@ fn main() {
             lock::unlock,
             lock::lock_now,
             lock::set_lock_password,
+            update::update_state,
+            update::update_app,
+            update::restart_app,
         ]))
-        .run(tauri::generate_context!())
-        .expect("error while running Rustatsu");
+        .build(tauri::generate_context!())
+        .expect("error while starting Rustatsu")
+        .run(|app, event| {
+            if let tauri::RunEvent::Exit = event {
+                update::on_exit(app);
+            }
+        });
 }
 
 /// WebKitGTK shares pictures with the graphics card in a way (DMA-BUF) that NVIDIA's own driver often does not

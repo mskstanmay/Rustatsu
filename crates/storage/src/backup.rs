@@ -467,6 +467,7 @@ pub const APP_SETTINGS: &[&str] = &[
     "backup_periodic",
     "backup_periodic_freq",
     "backup_periodic_count",
+    "auto_update",
 ];
 
 /// Sections in the order they are imported: categories must exist before favourites reference them.

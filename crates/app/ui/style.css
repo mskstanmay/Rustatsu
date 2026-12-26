@@ -105,6 +105,9 @@ dialog:has(.list) { width: min(640px, 92vw); max-width: none; }
 #nav a[aria-current]:hover { background: none; }
 #nav a[aria-current]::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 6px; background: var(--raised); transform-origin: 0 0; }
 #nav [data-nav=settings] { margin-top: auto; }
+#nav .update { display: grid; justify-items: center; gap: 3px; margin-top: auto; padding: 10px 2px 8px; border-radius: 6px; background: none; color: var(--accent); font-size: 13px; line-height: 1.25; }
+#nav .update:hover { background: var(--raised); }
+#nav .update + [data-nav=settings] { margin-top: 0; }
 .badge { position: absolute; top: 4px; right: 14px; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--on-accent); font-size: 11px; line-height: 18px; text-align: center; }
 
 /* ---- page frame ---- */
@@ -557,7 +560,7 @@ button[aria-pressed=true] .heart { fill: none; stroke: var(--accent); }
   body { grid-template: minmax(0, 1fr) auto / 1fr; }
   #nav { order: 2; flex-direction: row; justify-content: space-around; padding: 4px; }
   #nav a { flex: 1; }
-  #nav [data-nav=settings] { margin-top: 0; }
+  #nav [data-nav=settings], #nav .update { margin-top: 0; }
   .view { padding-top: 20px; }
   .koma { --slant: 26px; }
   .koma-3 { grid-template-columns: 1.3fr 1fr; }

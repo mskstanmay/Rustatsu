@@ -835,6 +835,7 @@ pub const UI_SETTINGS: &[&str] = &[
     crate::backups::BACKUP_COUNT,
     crate::backups::BACKUP_DIR,
     PAGES_DIR,
+    crate::update::AUTO_UPDATE,
     UI_PREFS,
 ];
 

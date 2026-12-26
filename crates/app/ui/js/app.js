@@ -19,6 +19,7 @@ import { closeReader, moveStoredLayouts } from './reader.js';
 import { viewStats } from './stats.js';
 import { viewSuggestions } from './suggestions.js';
 import { passLock } from './lock.js';
+import { autoUpdate } from './update.js';
 
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
@@ -225,6 +226,8 @@ refreshBadge().catch(() => {});
 // Kotatsu checks in the background; here the check repeats while the app stays open.
 // Sync comes first, so the check knows the titles added elsewhere.
 async function backgroundCheck() {
+  // On its own, because the download may take a while.
+  autoUpdate().catch((e) => log('warn', `update: ${e}`));
   for (const task of [autoSync, autoCheck, autoSuggest, autoClean, autoBackup]) {
     await task().catch((e) => log('warn', `${task.name}: ${e}`));
   }
