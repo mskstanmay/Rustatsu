@@ -89,7 +89,7 @@
     <section class="wrap split" id="kotatsu" aria-labelledby="kotatsu-h">
       <div>
         <h2 id="kotatsu-h">Coming from Kotatsu</h2>
-        <p>Make a backup in Kotatsu, copy the <code>.bk.zip</code> file to your computer and import it under Settings. These come with it:</p>
+        <p>Make a backup in Kotatsu, copy the <code>.bk.zip</code> file to your computer and import it. Rustatsu offers this when it starts empty, and later under Settings. These come with it:</p>
         <ul class="plain">
           <li>your library and its categories</li>
           <li>reading history, down to the page you stopped at</li>
@@ -110,10 +110,10 @@
     <section class="wrap" aria-labelledby="does-h">
       <h2 id="does-h">What it does</h2>
       <dl class="features">
-        <div><dt>Reading</dt><dd>Single pages, two side by side, or a long strip that runs on into the next chapter. Zoom, margin cropping, automatic scrolling, and colour correction for each title.</dd></div>
-        <div><dt>Finding</dt><dd>Search every source at once, or paste a link to a title. Filter by genre, status and language, and save the filters you use often.</dd></div>
+        <div><dt>Library</dt><dd>It opens with what you read last and continues where you stopped. Sort titles into categories by dragging their covers. Rustatsu looks for new chapters, notifies you, and can download them by itself.</dd></div>
+        <div><dt>Reading</dt><dd>Single pages, two side by side, or a long strip that runs on into the next chapter. Zoom, margin cropping, automatic scrolling, and colour correction for each title. Press <kbd>?</kbd> to see the keys.</dd></div>
+        <div><dt>Finding</dt><dd>Search every source at once, or paste a link to a title. If you misspell a title, Rustatsu suggests the right spelling. Filter by genre, status and language, and save the filters you use often.</dd></div>
         <div><dt>Offline</dt><dd>Download chapters as CBZ files. Comics you already have on your computer open in the same reader.</dd></div>
-        <div><dt>New chapters</dt><dd>Rustatsu checks your library and sends a Windows notification. It can download new chapters by itself.</dd></div>
         <div><dt>Accounts</dt><dd>Keep AniList, MyAnimeList, Kitsu and Shikimori up to date, or sync with a Kotatsu server. All of it is off until you set it up.</dd></div>
         <div><dt>Privacy</dt><dd>Read without leaving history, hide 18+ titles, or ask for a password at launch. The password keeps others out of the app; it does not encrypt your files.</dd></div>
       </dl>
@@ -135,7 +135,7 @@
           <h3>Not there yet</h3>
           <ul>
             <li>An installer. For now you build the app yourself.</li>
-            <li>Use on Linux or macOS. It has only been used on Windows 11.</li>
+            <li>Linux and macOS. The code is prepared for both, but the app has only been used on Windows 11 so far.</li>
             <li>MangaDex, which currently turns the app away. About 120 other sites ask for a browser check first, and some refuse even after it.</li>
             <li>Trackers, sync and Discord status were only tested with stand-in servers, not with real accounts.</li>
             <li>The Android version. It is planned but not started.</li>
@@ -148,7 +148,7 @@
       <h2 id="build-h">Build it from source</h2>
       <ol class="steps">
         <li>
-          <p>Install <a href="https://git-scm.com">Git</a> and <a href="https://rustup.rs">Rust</a>. On Windows the Rust installer also offers the Visual Studio C++ build tools, which you need. Windows 11 already includes everything else.</p>
+          <p>Install <a href="https://git-scm.com">Git</a> and <a href="https://rustup.rs">Rust</a>. On Windows the Rust installer also offers the Visual Studio C++ build tools, which you need. Windows 11 already includes everything else. Linux needs a few libraries and macOS has to be version 14 or later; <a href="https://github.com/mskstanmay/Rustatsu#linux-and-macos">the README lists what to install</a>.</p>
         </li>
         <li>
           <p>Get the code.</p>

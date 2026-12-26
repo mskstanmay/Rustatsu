@@ -118,7 +118,7 @@ main > section.wrap { margin-top: var(--between); }
 .split > div { display: grid; gap: 18px; }
 .plain { padding-left: 1.15em; }
 .plain li::marker { color: var(--accent); }
-code { padding: 2px 6px; border-radius: 3px; background: var(--raised-2); font-size: .88em; }
+code, kbd { padding: 2px 6px; border-radius: 3px; background: var(--raised-2); font-size: .88em; }
 
 /* ---- lists ---- */
 .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 36px clamp(32px, 5vw, 72px); margin-top: 36px; }
