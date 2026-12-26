@@ -9,6 +9,10 @@ pub enum NetError {
     #[error("invalid url {url:?}: {reason}")]
     InvalidUrl { url: String, reason: String },
 
+    /// The network settings cannot work as they are.
+    #[error("{0}")]
+    Settings(&'static str),
+
     #[error("HTTP {status} at {url}")]
     Http { status: StatusCode, url: String },
 
