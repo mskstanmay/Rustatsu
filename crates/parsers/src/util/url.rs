@@ -38,6 +38,15 @@ pub fn url_encoded(s: &str) -> String {
     form_urlencoded::byte_serialize(s.as_bytes()).collect()
 }
 
+/// Port of `String.urlDecode()` (Java `URLDecoder`, UTF-8: `+` becomes a space).
+pub fn url_decoded(s: &str) -> String {
+    let raw = format!("v={}", s.replace('&', "%26"));
+    form_urlencoded::parse(raw.as_bytes())
+        .next()
+        .map(|(_, v)| v.into_owned())
+        .unwrap_or_default()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

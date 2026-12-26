@@ -5,6 +5,33 @@
 
 use serde_json::{Map, Value};
 
+/// Parses JSON the way `org.json` does where sites depend on it: a trailing comma before
+/// `]` or `}` is allowed, and so are the minified booleans `!0` and `!1` (`org.json` reads
+/// them as bare strings; here they become booleans). Valid JSON takes the strict path.
+pub fn parse_lenient(text: &str) -> serde_json::Result<Value> {
+    serde_json::from_str(text).or_else(|e| {
+        let mut out = String::with_capacity(text.len());
+        let (mut in_string, mut escaped) = (false, false);
+        let mut chars = text.char_indices();
+        while let Some((i, c)) = chars.next() {
+            if in_string {
+                in_string = escaped || c != '"';
+                escaped = c == '\\' && !escaped;
+            } else if c == '"' {
+                in_string = true;
+            } else if c == ',' && text[i + 1..].trim_start().starts_with([']', '}']) {
+                continue;
+            } else if c == '!' && text[i + 1..].starts_with(['0', '1']) {
+                let is_true = chars.next().is_some_and(|(_, digit)| digit == '0');
+                out.push_str(if is_true { "true" } else { "false" });
+                continue;
+            }
+            out.push(c);
+        }
+        serde_json::from_str(&out).map_err(|_| e)
+    })
+}
+
 pub trait JsonExt {
     fn field(&self, key: &str) -> Option<&Value>;
 
@@ -103,5 +130,14 @@ mod tests {
         assert_eq!(v.str_or_null("z"), None);
         assert!(v.bool_or("b", false));
         assert!(v.is_null_at("z") && v.is_null_at("missing") && !v.is_null_at("e"));
+    }
+
+    #[test]
+    fn lenient_parse_allows_trailing_commas_and_minified_booleans() {
+        let v = parse_lenient(r#"{"a": ["x,]", "q\",}", ], }"#).unwrap();
+        assert_eq!(v, serde_json::json!({"a": ["x,]", "q\",}"]}));
+        let v = parse_lenient(r#"{"lazyload":!1,"b":!0,"c":"!1"}"#).unwrap();
+        assert_eq!(v, serde_json::json!({"lazyload": false, "b": true, "c": "!1"}));
+        assert!(parse_lenient("[1 2]").is_err());
     }
 }

@@ -405,6 +405,12 @@ impl DateFormat {
                         pos += len;
                         continue;
                     }
+                    if matches!(letter, 'X' | 'Z') {
+                        let (offset, len) = parse_zone(&chars[pos..], letter == 'X')?;
+                        f.zone_minutes = offset;
+                        pos += len;
+                        continue;
+                    }
                     // Abutting numeric fields ("yyyyMMdd") take exactly `count` digits.
                     let abutting =
                         matches!(self.tokens.get(i + 1), Some(Token::Field(c, _)) if c.is_ascii_alphabetic());
@@ -481,6 +487,8 @@ struct Fields {
     minute: Option<i64>,
     second: Option<i64>,
     millis: Option<i64>,
+    /// Offset from UTC given by an `X` or `Z` field.
+    zone_minutes: i64,
 }
 
 impl Fields {
@@ -518,9 +526,30 @@ impl Fields {
         let time = Duration::hours(self.hour.unwrap_or(0))
             + Duration::minutes(self.minute.unwrap_or(0))
             + Duration::seconds(self.second.unwrap_or(0))
-            + Duration::milliseconds(self.millis.unwrap_or(0));
+            + Duration::milliseconds(self.millis.unwrap_or(0))
+            - Duration::minutes(self.zone_minutes);
         Some(day_millis + time.num_milliseconds())
     }
+}
+
+/// `+hh`, `+hhmm` or `+hh:mm` (and `Z` when `iso`) as `(minutes east of UTC, length)`.
+fn parse_zone(text: &[char], iso: bool) -> Option<(i64, usize)> {
+    let sign = match text.first()? {
+        'Z' if iso => return Some((0, 1)),
+        '+' => 1,
+        '-' => -1,
+        _ => return None,
+    };
+    let two = |at: usize| -> Option<i64> {
+        let pair: String = text.get(at..at + 2)?.iter().collect();
+        pair.parse().ok()
+    };
+    let hours = two(1)? * 60;
+    let minutes_at = if text.get(3) == Some(&':') { 4 } else { 3 };
+    Some(match two(minutes_at) {
+        Some(minutes) => (sign * (hours + minutes), minutes_at + 2),
+        None => (sign * hours, 3),
+    })
 }
 
 /// Julian day number of 1970-01-01.
@@ -580,6 +609,103 @@ fn compile(pattern: &str) -> Vec<Token> {
         }
     }
     tokens
+}
+
+/// Calendar units for [`time_ago`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Unit {
+    Second,
+    Minute,
+    Hour,
+    Day,
+    Week,
+    Month,
+    Year,
+}
+
+/// Port of the parsers' `Calendar.getInstance().apply { add(unit, -n) }.timeInMillis`.
+pub fn time_ago(n: i64, unit: Unit) -> i64 {
+    let now = chrono::Local::now();
+    let months = |m: i64| {
+        u32::try_from(m)
+            .ok()
+            .and_then(|m| now.checked_sub_months(chrono::Months::new(m)))
+    };
+    let duration = |unit: chrono::Duration| {
+        unit.checked_mul(i32::try_from(n).ok()?)
+            .and_then(|d| now.checked_sub_signed(d))
+    };
+    match unit {
+        Unit::Second => duration(chrono::Duration::seconds(1)),
+        Unit::Minute => duration(chrono::Duration::minutes(1)),
+        Unit::Hour => duration(chrono::Duration::hours(1)),
+        Unit::Day => duration(chrono::Duration::days(1)),
+        Unit::Week => duration(chrono::Duration::weeks(1)),
+        Unit::Month => months(n),
+        Unit::Year => n.checked_mul(12).and_then(months),
+    }
+    .map_or(0, |d| d.timestamp_millis())
+}
+
+/// Relative dates as most parsers read them: the first number in `text`, with the unit
+/// of the first `(words, unit)` entry that has a word occurring in it
+/// (`WordSet.anyWordIn`, a case-insensitive substring test). 0 when nothing matches.
+pub fn relative_date(text: &str, units: &[(&[&str], Unit)]) -> i64 {
+    let text = text.to_lowercase();
+    let digits: String = text
+        .chars()
+        .skip_while(|c| !c.is_ascii_digit())
+        .take_while(char::is_ascii_digit)
+        .collect();
+    let Ok(n) = digits.parse() else { return 0 };
+    units
+        .iter()
+        .find(|(words, _)| words.iter().any(|w| text.contains(&w.to_lowercase())))
+        .map_or(0, |(_, unit)| time_ago(n, *unit))
+}
+
+/// Chapter dates of the smaller English engines (`parseChapterDate` in Keyoapp and
+/// ZManga): "5 days ago", "3 h", "today", "March 5th 2024" or `format`.
+///
+/// Deviation: ZManga looks for the word "h" before "months", which turns "2 months ago"
+/// into two hours; here the short units only match as suffixes.
+pub fn english_chapter_date(date: Option<&str>, format: &DateFormat) -> i64 {
+    const UNITS: &[(&[&str], Unit)] = &[
+        (&["second"], Unit::Second),
+        (&["min"], Unit::Minute),
+        (&["hour", " h"], Unit::Hour),
+        (&["day", " d"], Unit::Day),
+        (&["week"], Unit::Week),
+        (&["month"], Unit::Month),
+        (&["year"], Unit::Year),
+    ];
+    let Some(date) = date else { return 0 };
+    let lower = date.to_lowercase();
+    if [" ago", " h", " d"].iter().any(|s| lower.ends_with(s)) {
+        return relative_date(&lower, UNITS);
+    }
+    if lower.starts_with("today") {
+        let midnight = chrono::Local::now().date_naive().and_time(chrono::NaiveTime::MIN);
+        return midnight
+            .and_local_timezone(chrono::Local)
+            .earliest()
+            .map_or(0, |d| d.timestamp_millis());
+    }
+    let is_ordinal = |word: &str| {
+        let digits = word.trim_start_matches(|c: char| c.is_ascii_digit());
+        digits.len() < word.len() && ["st", "nd", "rd", "th"].iter().any(|s| digits.starts_with(s))
+    };
+    let cleaned: Vec<String> = date
+        .split(' ')
+        .map(|word| {
+            if is_ordinal(word) {
+                word.chars().filter(char::is_ascii_digit).collect()
+            } else {
+                word.to_owned()
+            }
+        })
+        .collect();
+    format.parse_safe(Some(&cleaned.join(" ")))
 }
 
 #[cfg(test)]
@@ -692,5 +818,37 @@ mod tests {
             DateFormat::new("YYYY 年 M 月 d 日", "zh").parse("2023 年 4 月 9 日"),
             Some(ms(2023, 4, 9))
         );
+    }
+
+    #[test]
+    fn time_zones() {
+        let f = DateFormat::new("yyyy-MM-dd'T'HH:mm:ssX", "en");
+        let noon = ms(2024, 1, 2) + 12 * 3_600_000;
+        assert_eq!(f.parse("2024-01-02T12:00:00Z"), Some(noon));
+        assert_eq!(f.parse("2024-01-02T14:30:00+02:30"), Some(noon));
+        assert_eq!(f.parse("2024-01-02T07:00:00-05"), Some(noon));
+        assert_eq!(f.parse("2024-01-02T07:00:00"), None);
+    }
+
+    #[test]
+    fn english_chapter_dates() {
+        let f = DateFormat::new("MMMM d yyyy", "en");
+        assert_eq!(english_chapter_date(Some("March 5th 2024"), &f), ms(2024, 3, 5));
+        let two_months = english_chapter_date(Some("2 months ago"), &f);
+        assert!(two_months < time_ago(50, Unit::Day));
+        assert!((english_chapter_date(Some("3 h"), &f) - time_ago(3, Unit::Hour)).abs() < 5_000);
+        assert_eq!(english_chapter_date(None, &f), 0);
+    }
+
+    #[test]
+    fn relative_dates() {
+        const UNITS: &[(&[&str], Unit)] = &[(&["min"], Unit::Minute), (&["day"], Unit::Day)];
+        let now = chrono::Local::now().timestamp_millis();
+        let near = |a: i64, b: i64| (a - b).abs() < 5_000;
+        assert!(near(relative_date("5 Mins ago", UNITS), now - 5 * 60_000));
+        assert!((relative_date("2 days ago", UNITS) - (now - 2 * 86_400_000)).abs() <= 3_605_000);
+        assert_eq!(relative_date("soon", UNITS), 0);
+        assert_eq!(relative_date("3 blinks ago", UNITS), 0);
+        assert!(time_ago(1, Unit::Year) < time_ago(11, Unit::Month));
     }
 }

@@ -9,6 +9,7 @@
 //!
 //! Supported: `:contains(text)`, `:containsOwn(text)`, `:containsData(text)`,
 //! `:matches(regex)`, `:matchesOwn(regex)`, `:eq(n)`, `:lt(n)`, `:gt(n)`.
+//! `:has(...)` and `:not(...)` whose argument uses any of these are evaluated here too.
 //! Combinators: descendant, `>`, `+`, `~`.
 
 use std::collections::{HashMap, HashSet};
@@ -69,6 +70,10 @@ enum Filter {
     Eq(usize),
     Lt(usize),
     Gt(usize),
+    /// `:has(...)` with Jsoup extensions in its argument.
+    Has(Query),
+    /// `:not(...)`, likewise.
+    Not(Query),
 }
 
 static CACHE: LazyLock<Mutex<HashMap<String, Arc<Query>>>> = LazyLock::new(Default::default);
@@ -102,10 +107,22 @@ impl Query {
         Ok(Self { plain, alternatives })
     }
 
+    /// The `scraper` selector, if it gives Jsoup's result for this scope.
+    ///
+    /// `scraper` also matches ancestors outside the scope: `a.select("div.x span")` finds
+    /// spans whose `div.x` is around the `a`. Jsoup stops at the scope, so selectors with
+    /// combinators are evaluated here unless the scope is the whole document.
+    fn plain_for(&self, scope: ElementRef<'_>) -> Option<&Selector> {
+        let is_document = parent_element(scope).is_none();
+        self.plain
+            .as_ref()
+            .filter(|_| is_document || self.alternatives.iter().all(|c| c.rest.is_empty()))
+    }
+
     /// All matches within `scope`, including `scope` itself (Jsoup semantics), in
     /// document order.
     pub fn select<'a>(&self, scope: ElementRef<'a>) -> Vec<ElementRef<'a>> {
-        if let Some(sel) = &self.plain {
+        if let Some(sel) = self.plain_for(scope) {
             let own = sel.matches(&scope).then_some(scope);
             return own.into_iter().chain(scope.select(sel)).collect();
         }
@@ -125,7 +142,7 @@ impl Query {
     }
 
     pub fn select_first<'a>(&self, scope: ElementRef<'a>) -> Option<ElementRef<'a>> {
-        if let Some(sel) = &self.plain {
+        if let Some(sel) = self.plain_for(scope) {
             if sel.matches(&scope) {
                 return Some(scope);
             }
@@ -159,6 +176,13 @@ impl Complex {
             let mut seen = HashSet::new();
             let mut next = Vec::new();
             for el in &current {
+                // Siblings of the scope are outside of it.
+                if el.id() == scope.id()
+                    && !self.first.scope
+                    && matches!(combinator, Combinator::Next | Combinator::Subsequent)
+                {
+                    continue;
+                }
                 for candidate in related(*el, *combinator) {
                     if compound.matches(candidate) && seen.insert(candidate.id()) {
                         next.push(candidate);
@@ -223,6 +247,8 @@ impl Filter {
             Self::Eq(i) => sibling_index(el) == *i,
             Self::Lt(i) => sibling_index(el) < *i,
             Self::Gt(i) => sibling_index(el) > *i,
+            Self::Has(query) => query.select(el).iter().any(|found| found.id() != el.id()),
+            Self::Not(query) => !query.matches(el),
         }
     }
 }
@@ -369,8 +395,15 @@ fn find_extension(s: &str) -> Option<ExtensionPos<'_>> {
                         .find(|c: char| !c.is_ascii_alphanumeric() && c != '-')
                         .map_or(s.len(), |n| i + 1 + n);
                     let name = &s[i + 1..name_end];
-                    if EXTENSIONS.contains(&name) && bytes.get(name_end) == Some(&b'(') {
+                    if (EXTENSIONS.contains(&name) || matches!(name, "has" | "not"))
+                        && bytes.get(name_end) == Some(&b'(')
+                    {
                         let end = matching_paren(s, name_end)?;
+                        if matches!(name, "has" | "not") && !uses_extension(&s[name_end + 1..end]) {
+                            // Plain CSS: leave it to `scraper`.
+                            i = end + 1;
+                            continue;
+                        }
                         return Some(ExtensionPos {
                             name,
                             start: i,
@@ -385,6 +418,10 @@ fn find_extension(s: &str) -> Option<ExtensionPos<'_>> {
         i += 1;
     }
     None
+}
+
+fn uses_extension(css: &str) -> bool {
+    EXTENSIONS.iter().any(|name| css.contains(&format!(":{name}(")))
 }
 
 fn matching_paren(s: &str, open: usize) -> Option<usize> {
@@ -418,6 +455,8 @@ fn make_filter(name: &str, args: &str) -> Result<Filter, String> {
         "containsData" => Filter::ContainsData(text.to_owned()),
         "matches" => Filter::Matches(regex()?),
         "matchesOwn" => Filter::MatchesOwn(regex()?),
+        "has" => Filter::Has(Query::parse(args.trim())?),
+        "not" => Filter::Not(Query::parse(args.trim())?),
         "eq" => Filter::Eq(index()?),
         "lt" => Filter::Lt(index()?),
         "gt" => Filter::Gt(index()?),
@@ -506,8 +545,13 @@ fn sort_document_order(scope: ElementRef<'_>, list: &mut [ElementRef<'_>]) {
     if list.len() < 2 {
         return;
     }
-    let root = scope.tree().root();
-    let order: HashMap<NodeId, usize> = root.descendants().enumerate().map(|(i, n)| (n.id(), i)).collect();
+    // Everything found is inside the scope, except siblings for a leading `+` or `~`,
+    // which already are in order.
+    let order: HashMap<NodeId, usize> = scope
+        .descendants()
+        .enumerate()
+        .map(|(i, n)| (n.id(), i))
+        .collect();
     list.sort_by_key(|el| order.get(&el.id()).copied().unwrap_or(usize::MAX));
 }
 
@@ -643,6 +687,47 @@ mod tests {
             .into_iter()
             .map(|e| e.value().id().map(str::to_owned).unwrap_or_else(|| text(e)))
             .collect()
+    }
+
+    #[test]
+    fn has_with_leading_space() {
+        let html = Html::parse_fragment("<a><div><div><u id=t></u><s>x</s></div></div></a>");
+        let query = Query::parse("i, div:has( #t) s").unwrap();
+        assert_eq!(query.select(html.root_element()).len(), 1);
+    }
+
+    #[test]
+    fn ancestors_outside_the_scope_do_not_match() {
+        let html = Html::parse_fragment(
+            "<div class=x><a><b>1</b><p class=x><b>2</b></p></a><i>3</i><a class=y></a><i>4</i></div>",
+        );
+        let a = Query::parse("a")
+            .unwrap()
+            .select_first(html.root_element())
+            .unwrap();
+        let texts = |css: &str| -> Vec<String> {
+            Query::parse(css)
+                .unwrap()
+                .select(a)
+                .into_iter()
+                .map(text)
+                .collect()
+        };
+        assert_eq!(texts(".x b"), ["2"]);
+        assert_eq!(texts("a b"), ["1", "2"], "the scope itself counts");
+        assert!(texts("a + i").is_empty());
+    }
+
+    #[test]
+    fn extensions_inside_has_and_not() {
+        let html = Html::parse_fragment("<p><b>new</b></p><p id=x><b>old</b></p><p id=y><i>old</i></p>");
+        let ids = |css: &str| -> Vec<Option<&str>> {
+            let found = Query::parse(css).unwrap().select(html.root_element());
+            found.iter().map(|e| e.value().attr("id")).collect()
+        };
+        assert_eq!(ids("p:has(b:contains(old))"), [Some("x")]);
+        assert_eq!(ids("p:not(:has(b:contains(old)))"), [None, Some("y")]);
+        assert_eq!(ids("p:not(:contains(new))"), [Some("x"), Some("y")]);
     }
 
     #[test]

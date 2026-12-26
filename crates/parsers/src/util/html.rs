@@ -4,9 +4,11 @@
 //! (`attr_as_relative_url`, `src`, ...) work like their Jsoup counterparts, and
 //! selectors accept Jsoup's extra pseudo-classes (see [`super::selector`]).
 
+use html5ever::driver::{ParseOpts, parse_document};
+use html5ever::tendril::TendrilSink;
 use std::sync::Arc;
 
-use scraper::{ElementRef, Html};
+use scraper::{ElementRef, Html, HtmlTreeSink};
 use url::Url;
 
 use super::selector::{self, Query};
@@ -31,11 +33,13 @@ pub struct Document {
 }
 
 impl Document {
+    /// Parses like Jsoup, which has no scripting: the contents of `<noscript>` (where
+    /// lazy-loading sites keep the real images) are elements, not text.
     pub fn parse(body: &str, url: Url) -> Self {
-        Self {
-            html: Html::parse_document(body),
-            url,
-        }
+        let mut options = ParseOpts::default();
+        options.tree_builder.scripting_enabled = false;
+        let html = parse_document(HtmlTreeSink::new(Html::new_document()), options).one(body);
+        Self { html, url }
     }
 
     pub fn from_response(response: &rustatsu_net::Response) -> Self {
@@ -88,6 +92,15 @@ impl Document {
 /// Jsoup `Elements.html()`: inner HTML of each element, joined by newlines.
 pub fn elements_html(elements: &[Element<'_>]) -> String {
     elements.iter().map(Element::html).collect::<Vec<_>>().join("\n")
+}
+
+/// Jsoup `Elements.text()`: the texts of all elements joined with spaces.
+pub fn elements_text(elements: &[Element<'_>]) -> String {
+    elements
+        .iter()
+        .filter_map(Element::text_or_null)
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 /// An element plus its document's base URL (Jsoup's `Element`).
@@ -187,6 +200,11 @@ impl<'a> Element<'a> {
         self.el.inner_html()
     }
 
+    /// Jsoup `outerHtml()`.
+    pub fn outer_html(&self) -> String {
+        self.el.html()
+    }
+
     /// Jsoup `attr()`: the value, or `""` when missing.
     pub fn attr(&self, name: &str) -> &'a str {
         self.el.value().attr(name).unwrap_or("")
@@ -277,6 +295,13 @@ impl<'a> Element<'a> {
             .ok_or_else(|| Error::parse("Image src not found", self.base.as_str()))
     }
 
+    /// Port of `styleValueOrNull`: a property of the inline `style` attribute.
+    pub fn style_value_or_null(&self, property: &str) -> Option<String> {
+        let re = regex::Regex::new(&format!(r"{}\s*:\s*[^;]+", regex::escape(property))).ok()?;
+        let css = re.find(self.attr("style"))?.as_str();
+        Some(crate::util::substring_after(css, ":").trim().to_owned())
+    }
+
     pub fn parent(&self) -> Option<Self> {
         self.el.parent().and_then(ElementRef::wrap).map(|e| self.wrap(e))
     }
@@ -313,6 +338,13 @@ mod tests {
 
     fn doc(html: &str) -> Document {
         Document::parse(html, Url::parse("https://example.org/manga/1").unwrap())
+    }
+
+    #[test]
+    fn noscript_content_is_parsed() {
+        let url = Url::parse("https://site.test/").unwrap();
+        let doc = Document::parse("<div><noscript><img src=/a.jpg></noscript></div>", url);
+        assert_eq!(doc.select("div img").len(), 1);
     }
 
     #[test]

@@ -89,6 +89,39 @@ pub fn native_display_name(tag: &str) -> String {
         .map_or_else(|| tag.to_owned(), |(_, name)| (*name).to_owned())
 }
 
+/// `Locale.getDisplayLanguage(ENGLISH).lowercase()`, which gallery sites use in URLs.
+pub fn english_language_name(language: &str) -> Option<&'static str> {
+    Some(match language {
+        "ar" => "arabic",
+        "ca" => "catalan",
+        "ceb" => "cebuano",
+        "cs" => "czech",
+        "da" => "danish",
+        "de" => "german",
+        "en" => "english",
+        "eo" => "esperanto",
+        "es" => "spanish",
+        "et" => "estonian",
+        "fr" => "french",
+        "hi" => "hindi",
+        "hu" => "hungarian",
+        "id" => "indonesian",
+        "it" => "italian",
+        "ja" => "japanese",
+        "jv" => "javanese",
+        "ko" => "korean",
+        "pl" => "polish",
+        "pt" => "portuguese",
+        "ru" => "russian",
+        "th" => "thai",
+        "tr" => "turkish",
+        "uk" => "ukrainian",
+        "vi" => "vietnamese",
+        "zh" => "chinese",
+        _ => return None,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
