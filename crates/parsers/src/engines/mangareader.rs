@@ -26,13 +26,69 @@ use crate::util::crypto::base64_decode;
 use crate::util::date::DateFormat;
 use crate::util::html::{Document, try_selector};
 use crate::util::url::{to_relative_url, url_encoded};
-use crate::util::{substring_after, substring_before, substring_before_last, to_title_case_locale};
+use crate::util::{
+    substring_after, substring_after_last, substring_before, substring_before_last, to_title_case_locale,
+};
 use crate::{Error, Result};
+
+/// Hand-ported subclasses that override functions: `es/LectorHentai.kt`,
+/// `fr/LelManga.kt`, `id/KomikTapParser.kt` (whose `getPages` override is the base
+/// implementation again).
+pub const HAND_PACK: &str = r#"
+[[source]]
+name = "LECTORHENTAI"
+title = "LectorHentai"
+locale = "es"
+content_type = "HENTAI"
+domains = ["lectorhentai.com"]
+variant = "lector_hentai"
+page_size = 25
+search_page_size = 25
+list_url = "/tipo/all"
+select_chapter = ".releases"
+tags_exclusion_supported = false
+origin = "mangareader/es/LectorHentai.kt"
+
+[[source]]
+name = "LELMANGA"
+title = "LelManga"
+locale = "fr"
+domains = ["www.lelmanga.com"]
+variant = "lel_manga"
+page_size = 21
+search_page_size = 20
+source_locale = "en"
+origin = "mangareader/fr/LelManga.kt"
+
+[[source]]
+name = "KOMIKTAP"
+title = "KomikTap"
+locale = "id"
+content_type = "HENTAI"
+domains = ["komiktap.info"]
+page_size = 25
+search_page_size = 10
+tags_exclusion_supported = false
+origin = "mangareader/id/KomikTapParser.kt"
+"#;
+
+/// Function overrides of the hand-ported subclasses.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Variant {
+    #[default]
+    Base,
+    /// Own list URLs, `.releases` chapters and an `"images": [...]` page script.
+    LectorHentai,
+    /// Pages are the images of `#readerarea`, ignoring the `ts_reader` script.
+    LelManga,
+}
 
 /// Every `protected open val` of `MangaReaderParser`, with upstream defaults.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct MangaReaderConfig {
+    pub sort_orders: Option<Vec<SortOrder>>,
     pub page_size: usize,
     pub search_page_size: Option<usize>,
     pub list_url: String,
@@ -53,12 +109,14 @@ pub struct MangaReaderConfig {
     pub tags_exclusion_supported: bool,
     pub search_supported: bool,
     pub search_with_filters_supported: bool,
+    pub variant: Variant,
     pub origin: Option<String>,
 }
 
 impl Default for MangaReaderConfig {
     fn default() -> Self {
         Self {
+            sort_orders: None,
             page_size: 20,
             search_page_size: None,
             list_url: "/manga".into(),
@@ -78,6 +136,7 @@ impl Default for MangaReaderConfig {
             tags_exclusion_supported: true,
             search_supported: true,
             search_with_filters_supported: false,
+            variant: Variant::Base,
             origin: None,
         }
     }
@@ -206,6 +265,7 @@ pub struct MangaReader {
     date_format: DateFormat,
     /// Tag display text → tag (port of `tagCache`), loaded once per instance.
     tag_cache: Mutex<Option<IndexMap<String, MangaTag>>>,
+    sort_orders: &'static [SortOrder],
 }
 
 impl Engine for MangaReader {
@@ -239,11 +299,15 @@ impl Engine for MangaReader {
             .source_locale
             .clone()
             .unwrap_or_else(|| source.locale.to_owned());
+        let sort_orders = c.sort_orders.as_ref().map_or(SORT_ORDERS, |orders| {
+            Box::leak(orders.clone().into_boxed_slice()) as &'static [SortOrder]
+        });
         Self {
             base: ParserBase::new(ctx, source, domains),
             paged: PagedState::with_sizes(c.page_size, c.search_page_size.unwrap_or(c.page_size)),
             date_format: DateFormat::new(&c.date_pattern, &locale),
             tag_cache: Mutex::new(None),
+            sort_orders,
             def,
         }
     }
@@ -265,7 +329,40 @@ impl MangaReader {
             .unwrap_or(self.base.source.locale)
     }
 
+    /// `LectorHentai.getListPage`.
+    fn lector_list_url(&self, page: i32, order: SortOrder, filter: &MangaListFilter) -> Result<String> {
+        let mut url = format!("https://{}{}", self.domain(), self.cfg().list_url);
+        if let Some(q) = filter.query() {
+            return Ok(format!("{url}?s={}&page={page}", url_encoded(q)));
+        }
+        url += "?order=";
+        url += match order {
+            SortOrder::Alphabetical => "title",
+            SortOrder::AlphabeticalDesc => "titlereverse",
+            SortOrder::Newest => "latest",
+            SortOrder::Popularity => "popular",
+            SortOrder::Updated => "update",
+            _ => "",
+        };
+        for tag in &filter.tags {
+            url += &format!("&genre%5B%5D={}", tag.key);
+        }
+        if let Some(state) = one_or_err(&filter.states)? {
+            url += "&status=";
+            url += match state {
+                MangaState::Ongoing => "ongoing",
+                MangaState::Finished => "completed",
+                MangaState::Paused => "hiatus",
+                _ => "",
+            };
+        }
+        Ok(format!("{url}&page={page}"))
+    }
+
     fn list_url(&self, page: i32, order: SortOrder, filter: &MangaListFilter) -> Result<String> {
+        if self.cfg().variant == Variant::LectorHentai {
+            return self.lector_list_url(page, order, filter);
+        }
         let mut url = format!("https://{}", self.domain());
         if let Some(q) = filter.query() {
             url += &format!("/page/{page}/?s={}", url_encoded(q));
@@ -358,16 +455,20 @@ impl MangaReader {
             else {
                 continue;
             };
+            // LectorHentai takes the title from `h2` and the date from the page's first `time`.
+            let (title, date) = if self.cfg().variant == Variant::LectorHentai {
+                (li.select_first("h2"), doc.select_first("time"))
+            } else {
+                (li.select_first(".chapternum"), li.select_first(".chapterdate"))
+            };
             let chapter = MangaChapter {
                 id: self.base.uid(&url),
-                title: li.select_first(".chapternum").and_then(|e| e.text_or_null()),
+                title: title.and_then(|e| e.text_or_null()),
                 url,
                 number: index as f32 + 1.0,
                 volume: 0,
                 scanlator: None,
-                upload_date: self
-                    .date_format
-                    .parse_safe(li.select_first(".chapterdate").map(|e| e.text()).as_deref()),
+                upload_date: self.date_format.parse_safe(date.map(|e| e.text()).as_deref()),
                 branch: None,
                 source: self.name(),
             };
@@ -481,6 +582,30 @@ impl MangaReader {
 
     fn parse_pages(&self, doc: &Document) -> Result<Vec<MangaPage>> {
         let domain = self.domain();
+        match self.cfg().variant {
+            Variant::Base => {}
+            Variant::LelManga => {
+                return doc
+                    .select_first_or_err("div.maincontent")?
+                    .select_first_or_err("#readerarea")?
+                    .select("img")
+                    .iter()
+                    .map(|img| Ok(self.base.page(to_relative_url(&img.require_src()?, &domain))))
+                    .collect();
+            }
+            Variant::LectorHentai => {
+                let script = doc.select_first_or_err(&self.cfg().select_test_script)?.data();
+                let list = substring_before(substring_after_last(&script, "\"images\": ["), "]")
+                    .replace([' ', '"', '\n'], "");
+                let mut urls: Vec<&str> = list.split(',').collect();
+                // The list ends with a trailing comma.
+                urls.pop();
+                return Ok(urls
+                    .into_iter()
+                    .map(|u| self.base.page(format!("https://{}", substring_after(u, "//"))))
+                    .collect());
+            }
+        }
         let has_test = !doc.select(&self.cfg().select_test_script).is_empty();
         if !has_test && !self.cfg().encoded_src {
             return doc
@@ -512,7 +637,7 @@ impl MangaReader {
             doc.select_first_or_err(&self.cfg().select_test_script)?.data()
         };
         let json: serde_json::Value =
-            serde_json::from_str(substring_before_last(substring_after(&script, "("), ")"))?;
+            crate::util::json::parse_lenient(substring_before_last(substring_after(&script, "("), ")"))?;
         let images = json
             .pointer("/sources/0/images")
             .and_then(|v| v.as_array())
@@ -584,7 +709,7 @@ impl MangaParser for MangaReader {
     }
 
     fn available_sort_orders(&self) -> &'static [SortOrder] {
-        SORT_ORDERS
+        self.sort_orders
     }
 
     fn filter_capabilities(&self) -> FilterCapabilities {
@@ -613,6 +738,13 @@ impl MangaParser for MangaReader {
         let response = self.base.web().get(&self.list_url(page, order, filter)?).await?;
         let list = self.parse_manga_list(&Document::from_response(&response))?;
         paginator.on_list_received(offset, page, list.len());
+        Ok(list)
+    }
+
+    async fn get_related(&self, seed: &Manga) -> Result<Vec<Manga>> {
+        let doc = self.base.get_doc(&seed.url).await?;
+        let mut list = self.parse_manga_list(&doc)?;
+        list.retain(|m| m.id != seed.id);
         Ok(list)
     }
 
@@ -743,5 +875,44 @@ mod tests {
             pages.iter().map(|p| p.url.as_str()).collect::<Vec<_>>(),
             ["https://cdn/1.jpg", "https://cdn/2.jpg"]
         );
+    }
+
+    fn hand(name: &str) -> MangaReader {
+        let pack: super::super::Pack<MangaReaderConfig> = toml::from_str(HAND_PACK).unwrap();
+        let def = pack.sources.into_iter().find(|d| d.name == name).unwrap();
+        MangaReader::create(
+            ParserContext::new(rustatsu_net::HttpClient::new().unwrap()),
+            Box::leak(Box::new(SourceInfo::new("HAND", "Hand", "es"))),
+            &["site.test"],
+            Arc::new(def),
+        )
+    }
+
+    #[test]
+    fn hand_ported_variants() {
+        assert_eq!(super::super::validate_pack::<MangaReader>(HAND_PACK).unwrap(), []);
+        let p = hand("LECTORHENTAI");
+        assert_eq!(
+            p.list_url(2, SortOrder::Popularity, &MangaListFilter::default())
+                .unwrap(),
+            "https://site.test/tipo/all?order=popular&page=2"
+        );
+        let d = doc(
+            r#"<div class="releases"><a href="/read/1"><h2>One</h2></a></div><time>marzo 5, 2024</time>
+            <script>ts_reader.run({"images": ["https://c.test/1.jpg", "//c.test/2.jpg", ]})</script>"#,
+            "https://site.test/x",
+        );
+        let chapters = p.parse_chapters(&d);
+        assert_eq!(chapters[0].title.as_deref(), Some("One"));
+        assert!(chapters[0].upload_date > 0);
+        let urls: Vec<_> = p.parse_pages(&d).unwrap().into_iter().map(|p| p.url).collect();
+        assert_eq!(urls, ["https://c.test/1.jpg", "https://c.test/2.jpg"]);
+
+        let d = doc(
+            r#"<div class="maincontent"><div id="readerarea"><img src="https://site.test/1.jpg"></div></div>
+            <script>ts_reader.run({})</script>"#,
+            "https://site.test/x",
+        );
+        assert_eq!(hand("LELMANGA").parse_pages(&d).unwrap()[0].url, "/1.jpg");
     }
 }
