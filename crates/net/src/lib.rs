@@ -25,7 +25,7 @@ use url::Url;
 
 pub use cloudflare::{Protection, is_cloudflare_cookie};
 pub use error::NetError;
-pub use network::{DnsProvider, NetworkConfig, ProxyConfig, ProxyKind, client_builder};
+pub use network::{DnsProvider, NetworkConfig, ProxyConfig, ProxyKind, base_client_builder, client_builder};
 pub use reqwest::{StatusCode, header};
 pub use response::Response;
 

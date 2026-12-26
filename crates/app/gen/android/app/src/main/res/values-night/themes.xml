@@ -1,0 +1,7 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Theme.rustatsu_app" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- The page colour of style.css, until the page is drawn -->
+        <item name="android:windowBackground">#18272F</item>
+    </style>
+</resources>

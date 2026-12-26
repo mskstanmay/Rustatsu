@@ -106,9 +106,10 @@ pub fn show(app: &AppHandle, mut notification: Notification) {
 }
 
 /// Brings the window forward and opens `route` in it. On macOS a click only does the first, by itself.
-#[cfg_attr(target_os = "macos", allow(dead_code))]
+#[cfg_attr(any(target_os = "macos", target_os = "android"), allow(dead_code))]
 pub fn open_route(app: &AppHandle, route: &str) {
     if let Some(window) = app.get_webview_window("main") {
+        #[cfg(desktop)]
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
@@ -171,7 +172,15 @@ mod platform {
     }
 }
 
-#[cfg(not(any(windows, target_os = "macos")))]
+/// Comes together with the work in the background, see HANDOFF.md.
+#[cfg(target_os = "android")]
+mod platform {
+    pub fn show(_app: tauri::AppHandle, _n: &super::Notification) -> Result<(), String> {
+        Ok(())
+    }
+}
+
+#[cfg(not(any(windows, target_os = "macos", target_os = "android")))]
 mod platform {
     /// Waits for a click, so every notification has a thread until it is gone.
     pub fn show(app: tauri::AppHandle, n: &super::Notification) -> Result<(), String> {

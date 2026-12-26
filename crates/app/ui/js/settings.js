@@ -1,7 +1,7 @@
 // Preferences, source settings, backups.
 
 import {
-  action, applyTheme, button, bytes, dialog, errorBox, errorText, field, h, holdButton, iconButton, invoke, listen, loadPrefs, loadSettings, loadSources,
+  DEVICE, PLACES, action, applyTheme, button, bytes, dialog, errorBox, errorText, field, h, holdButton, iconButton, invoke, isAndroid, listen, loadPrefs, loadSettings, loadSources,
   pickFolder, plural, prefs, saveSetting, settingChoice, settingInput, settingToggle, state, toast,
 } from './core.js';
 import { accountSections } from './accounts.js';
@@ -86,14 +86,15 @@ async function general(app) {
       field('How often', null, choice('checkEvery', [['1', 'Every hour'], ['3', 'Every 3 hours'], ['6', 'Every 6 hours'], ['12', 'Every 12 hours'], ['24', 'Every day']])),
       field('Do not check 18+ titles', null, settingToggle(app, 'tracker_no_nsfw', false)),
       field('Download new chapters', null, settingChoice(app, 'tracker_download', [['DISABLED', 'Never'], ['DOWNLOADED', 'Of titles I have downloads of']])),
-      field('Show a notification for new chapters', null, settingToggle(app, 'notify_chapters', true)),
-      field('Leave 18+ titles out of notifications', null, settingToggle(app, 'notify_hide_adult', false)),
-      field('Show a notification when downloads finish', 'Only while you are using another window.', settingToggle(app, 'notify_downloads', true))),
+      // Notifications come to Android together with the work in the background.
+      isAndroid ? null : [field('Show a notification for new chapters', null, settingToggle(app, 'notify_chapters', true)),
+        field('Leave 18+ titles out of notifications', null, settingToggle(app, 'notify_hide_adult', false)),
+        field('Show a notification when downloads finish', 'Only while you are using another window.', settingToggle(app, 'notify_downloads', true))]),
     section('Suggestions',
-      field('Look for titles I may like', 'Every six hours, from the genres you read. They appear under Sources.', settingToggle(app, 'suggestions', false)),
+      field('Look for titles I may like', 'Every six hours, from the genres you read. They appear under ' + PLACES.sources + '.', settingToggle(app, 'suggestions', false)),
       field('Leave 18+ titles out of suggestions', null, settingToggle(app, 'suggestions_exclude_nsfw', true)),
       field('Genres to leave out', 'Separated by commas.', settingInput(app, 'suggestions_exclude_tags', { placeholder: 'Horror, Sports' })),
-      field('Show a notification for a suggestion', null, settingToggle(app, 'suggestions_notifications', false))),
+      isAndroid ? null : field('Show a notification for a suggestion', null, settingToggle(app, 'suggestions_notifications', false))),
     privacy(app, lock), await updateSection(app), about(),
   ];
 }
@@ -111,10 +112,11 @@ function readerPage() {
     section('While reading',
       field('Show page number and time', 'In the corner, when the bars are hidden.', toggle('readerInfo')),
       field('Open in full screen', null, toggle('readerFullscreen')),
+      isAndroid ? field('Turn pages with the volume keys', 'Only in the reader.', toggle('volumeKeys')) : null,
       // WebKit on Linux has no way to ask for it.
-      'wakeLock' in navigator ? field('Keep the screen on', null, toggle('keepAwake')) : null),
-    keys(),
-  ];
+      isAndroid || 'wakeLock' in navigator ? field('Keep the screen on', null, toggle('keepAwake')) : null),
+    isAndroid ? null : keys(),
+  ].filter(Boolean);
 }
 
 /** Shows a path that wraps after its folders, not inside a name. */
@@ -154,11 +156,12 @@ async function dataPage(app) {
   const folders = await invoke('default_folders');
   return [
     section('Downloads',
-      folderSetting(app, 'local_storage', 'Folder for downloads', 'If you change it, what is downloaded already stays where it is and can still be read.', folders.downloads),
-      folderSetting(app, 'pages_dir', 'Folder for saved pages', null, null),
+      // The app has a folder of its own on Android, and there is no way to pick another one.
+      isAndroid ? null : folderSetting(app, 'local_storage', 'Folder for downloads', 'If you change it, what is downloaded already stays where it is and can still be read.', folders.downloads),
+      isAndroid ? null : folderSetting(app, 'pages_dir', 'Folder for saved pages', null, null),
       field('Delete downloaded chapters after reading', 'All before the one you are reading.', settingToggle(app, 'chapters_clear_auto', false))),
-    comicFolders(app), backup(), autoBackup(app, folders.backups), storage(),
-  ];
+    isAndroid ? null : comicFolders(app), backup(), autoBackup(app, folders.backups), storage(),
+  ].filter(Boolean);
 }
 
 function comicFolders(app) {
@@ -177,7 +180,7 @@ function comicFolders(app) {
       if (!dir || dirs.includes(dir)) return;
       dirs.push(dir);
       await save();
-      toast('Its titles are under Downloads, “On this computer”.');
+      toast(`Its titles are under Downloads, “On ${DEVICE}”.`);
     }))));
 }
 
@@ -187,8 +190,12 @@ function autoBackup(app, folder) {
     field('Make backups automatically', 'While the app is open.', settingToggle(app, 'backup_periodic', false)),
     field('How often', null, settingChoice(app, 'backup_periodic_freq', days)),
     field('How many to keep', 'Older ones made by the app are deleted.', settingChoice(app, 'backup_periodic_count', [['10', '10'], ['3', '3'], ['5', '5'], ['30', '30'], ['0', 'All']])),
-    folderSetting(app, 'backup_periodic_output', 'Folder for automatic backups', null, folder),
-    h('div', { class: 'actions' }, button('Make one now', action(async () => toast(`Saved to ${await invoke('auto_backup', { now: true })}`, 6000)))));
+    isAndroid ? note('Android keeps them in the app’s own storage, where they are lost if you uninstall Rustatsu. Export a backup from time to time.')
+      : folderSetting(app, 'backup_periodic_output', 'Folder for automatic backups', null, folder),
+    h('div', { class: 'actions' }, button('Make one now', action(async () => {
+      const path = await invoke('auto_backup', { now: true });
+      toast(isAndroid ? 'Backup made' : `Saved to ${path}`, 6000);
+    }))));
 }
 
 async function networkPage(app) {
@@ -231,7 +238,7 @@ function connection(now) {
     field('Proxy', null, kind), own,
     field('Look up addresses with', 'Encrypted, so your provider does not see or change them.', dns),
     h('div', { class: 'actions' },
-      button('Save', action(async () => { await save(); toast('Saved. Website windows follow after a restart.', 5000); }), { kind: 'primary', type: 'submit' }),
+      button('Save', action(async () => { await save(); toast(isAndroid ? 'Saved' : 'Saved. Website windows follow after a restart.', 5000); }), { kind: 'primary', type: 'submit' }),
       button('Save and test', action(async () => { await save(); await invoke('test_connection'); toast('The connection works'); }), { type: 'button' })));
 }
 
@@ -274,7 +281,7 @@ function privacy(app, lock) {
     field('Read without history', 'Nothing you read or search is remembered while this is on.', settingToggle(app, 'incognito', false)),
     field('18+ titles', null, settingChoice(app, 'incognito_nsfw', [['ASK', 'Ask whether to keep history'], ['ENABLED', 'Never keep history'], ['DISABLED', 'Keep history as usual']])),
     field('Hide 18+ sources and titles', 'Everywhere except in your library and history.', settingToggle(app, 'no_nsfw', false)),
-    field('Count reading time', 'Shown under History. The numbers stay on this computer and in your backups.', settingToggle(app, 'stats_on', false)),
+    field('Count reading time', `Shown under History. The numbers stay on ${DEVICE} and in your backups.`, settingToggle(app, 'stats_on', false)),
     h('p', { class: 'muted', text: lock.enabled
       ? 'Rustatsu asks for your password when it starts.'
       : 'With a password, Rustatsu asks for it when it starts.' }),
@@ -361,6 +368,10 @@ async function exportBackup(result) {
   result.replaceChildren(h('p', { class: 'muted', role: 'status', text: 'Saving the backup…' }));
   try {
     await invoke('export_backup', { path });
+    if (isAndroid) {
+      result.replaceChildren(h('p', { class: 'import-done', role: 'status', text: 'Backup saved' }));
+      return;
+    }
     result.replaceChildren(h('div', { class: 'field folder', role: 'status' },
       h('div', { class: 'folder-head' }, h('span', { class: 'import-done', text: 'Backup saved' }),
         button('Open folder', openFolder(() => path), { kind: 'quiet', iconName: 'folder' })),
@@ -403,7 +414,7 @@ function storage() {
       await refresh();
     }),
     holdButton(button('Delete chapters I have read'), {
-      title: 'Delete read chapters?', text: 'Of every title, the downloaded chapters before the one you are reading will be removed from this computer.', confirm: 'Delete chapters',
+      title: 'Delete read chapters?', text: 'Of every title, the downloaded chapters before the one you are reading will be removed from ' + DEVICE + '.', confirm: 'Delete chapters',
     }, async () => {
       const count = await invoke('delete_read_chapters', { mangaId: null });
       toast(count ? `${plural(count, 'chapter')} deleted` : 'There was nothing to delete');

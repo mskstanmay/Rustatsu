@@ -7,6 +7,11 @@ license.workspace = true
 rust-version.workspace = true
 publish = false
 
+# Android loads the app as a library. The name differs from the program's, because both would write the same files.
+[lib]
+name = "rustatsu_app_lib"
+crate-type = ["cdylib", "rlib"]
+
 [[bin]]
 name = "rustatsu-app"
 path = "src/main.rs"
@@ -27,7 +32,6 @@ chrono.workspace = true
 fastrand = "2"
 futures.workspace = true
 getrandom = "0.4"
-open = "5"
 percent-encoding = "2"
 regex.workspace = true
 serde.workspace = true
@@ -47,8 +51,16 @@ zip.workspace = true
 tauri-winrt-notification = "0.9"
 windows-registry = "0.6"
 
-[target.'cfg(not(windows))'.dependencies]
+[target.'cfg(not(any(windows, target_os = "android")))'.dependencies]
 notify-rust = "4"
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+open = "5"
+
+# Android answers with `content://` addresses instead of files, and opens links through its own messages.
+[target.'cfg(target_os = "android")'.dependencies]
+tauri-plugin-fs = "2"
+tauri-plugin-opener = "2"
 
 [lints]
 workspace = true

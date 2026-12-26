@@ -23,7 +23,8 @@ pub struct AppState {
     /// Proxy the browser windows were started with. They share one profile, which cannot
     /// change it while a window is open.
     pub browser_proxy: Option<url::Url>,
-    /// Browser profile shared by all windows.
+    /// Browser profile shared by all windows. Android has only one and chooses its place itself.
+    #[cfg_attr(mobile, allow(dead_code))]
     pub webview_dir: PathBuf,
     pub downloads: Arc<crate::downloads::Queue>,
     pub trackers: crate::scrobbling::Trackers,

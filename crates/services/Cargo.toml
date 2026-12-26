@@ -7,6 +7,7 @@ license.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+rustatsu-net.workspace = true
 rustatsu-storage.workspace = true
 
 base64.workspace = true

@@ -37,13 +37,13 @@ test('imports exist and are used', () => {
 });
 
 test('the page and Rust know the same commands', () => {
-  const handler = read(app, 'src/main.rs').match(/generate_handler!\[([^\]]*)\]/)[1];
+  const handler = read(app, 'src/lib.rs').match(/generate_handler!\[([^\]]*)\]/)[1];
   const offered = new Set([...handler.matchAll(/\w+::(\w+)/g)].map((m) => m[1]));
   const all = [...source.values(), read(ui, 'boot.js')].join('\n');
   const used = new Set([...all.matchAll(/invoke\(\s*'(\w+)'/g)].map((m) => m[1]));
   assert.ok(used.size > 50, 'the pattern still finds commands');
-  assert.deepEqual([...used].filter((c) => !offered.has(c)), [], 'called, but not in main.rs');
-  assert.deepEqual([...offered].filter((c) => !used.has(c)), [], 'in main.rs, but never called');
+  assert.deepEqual([...used].filter((c) => !offered.has(c)), [], 'called, but not in lib.rs');
+  assert.deepEqual([...offered].filter((c) => !used.has(c)), [], 'in lib.rs, but never called');
 });
 
 test('remote text is never read as HTML', () => {

@@ -3,10 +3,17 @@
 //!
 //! The running program cannot be overwritten on Windows, but renamed. So the new file is downloaded and checked
 //! first, then the old one steps aside as `<name>.old` and is deleted at the next start.
+//!
+//! On Android only the system can replace an app: it gets the new file and asks the user. It refuses files that are
+//! not signed with the same key as the installed app.
 
-use std::path::{Path, PathBuf};
+#[cfg(desktop)]
+use std::path::Path;
+use std::path::PathBuf;
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::AtomicBool;
+#[cfg(desktop)]
+use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
@@ -23,8 +30,15 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 const LATEST: &str = "https://api.github.com/repos/mskstanmay/Rustatsu/releases/latest";
 const DOWNLOADS: &str = "https://github.com/mskstanmay/Rustatsu/releases/download/";
 /// Without a version in it, because the file keeps its name when it is replaced.
-const ASSET: &str = "Rustatsu.exe";
+const ASSET: &str = if cfg!(target_os = "android") {
+    "Rustatsu.apk"
+} else {
+    "Rustatsu.exe"
+};
+/// How the file has to begin.
+const MAGIC: &[u8] = if cfg!(target_os = "android") { b"PK" } else { b"MZ" };
 /// What cargo calls the program. Someone's own build is not replaced by the published one.
+#[cfg(desktop)]
 const OWN_BUILD: &str = "rustatsu-app";
 /// Makes the program print its version and end, see [`try_out`].
 pub const VERSION_FLAG: &str = "--version";
@@ -36,6 +50,7 @@ pub struct Updater {
     working: tokio::sync::Mutex<()>,
     /// The version that is in place and starts next time.
     ready: Mutex<Option<String>>,
+    #[cfg_attr(mobile, allow(dead_code))]
     restart: AtomicBool,
 }
 
@@ -71,7 +86,20 @@ fn test_server() -> Option<String> {
     std::env::var("RUSTATSU_TEST_UPDATES").ok()
 }
 
+/// Whether this copy of the app can be replaced.
+#[cfg(desktop)]
+fn supported() -> bool {
+    program().is_some()
+}
+
+/// Debug builds are signed with another key, so the published file could not replace them.
+#[cfg(mobile)]
+fn supported() -> bool {
+    !cfg!(debug_assertions)
+}
+
 /// The file to replace, if this copy may be replaced.
+#[cfg(desktop)]
 fn program() -> Option<PathBuf> {
     let program = std::env::current_exe().ok()?;
     let published = cfg!(all(windows, not(debug_assertions))) && program.file_stem()? != OWN_BUILD;
@@ -93,12 +121,13 @@ fn is_newer(tag: &str, than: &str) -> bool {
 /// Whether `file` is what GitHub says it is, and a program.
 fn is_intact(file: &[u8], digest: &str) -> bool {
     let actual: String = Sha256::digest(file).iter().map(|b| format!("{b:02x}")).collect();
-    file.starts_with(b"MZ")
+    file.starts_with(MAGIC)
         && digest
             .strip_prefix("sha256:")
             .is_some_and(|expected| expected.eq_ignore_ascii_case(&actual))
 }
 
+#[cfg(desktop)]
 fn beside(program: &Path, ending: &str) -> PathBuf {
     let mut name = program.file_name().unwrap_or_default().to_owned();
     name.push(ending);
@@ -107,6 +136,7 @@ fn beside(program: &Path, ending: &str) -> PathBuf {
 
 /// Asks the downloaded program for its version, before the working one makes room for it. This notices files that
 /// Windows or a virus scanner refuses to start, and a release with the wrong file, which would be installed forever.
+#[cfg(desktop)]
 fn try_out(new: &Path, version: &str) -> Result<(), String> {
     let mut child = std::process::Command::new(new)
         .arg(VERSION_FLAG)
@@ -131,6 +161,7 @@ fn try_out(new: &Path, version: &str) -> Result<(), String> {
 }
 
 /// Puts `new` in the place of `program`. If that fails, everything is as before.
+#[cfg(desktop)]
 fn swap(program: &Path, new: &Path) -> std::io::Result<()> {
     let old = beside(program, ".old");
     std::fs::rename(program, &old)?;
@@ -139,6 +170,7 @@ fn swap(program: &Path, new: &Path) -> std::io::Result<()> {
     })
 }
 
+#[cfg(desktop)]
 fn install(program: &Path, file: &[u8], version: &str) -> Result<(), String> {
     let new = beside(program, ".new");
     let unsaved = |e| format!("The new version could not be saved: {e}");
@@ -152,8 +184,41 @@ fn install(program: &Path, file: &[u8], version: &str) -> Result<(), String> {
     installed
 }
 
+/// The downloaded app, in a folder that the system's installer may read (`file_paths.xml`).
+#[cfg(mobile)]
+fn package(app: &AppHandle) -> Result<PathBuf, String> {
+    let cache = app.path().app_cache_dir().map_err(|e| e.to_string())?;
+    Ok(cache.join("update").join(ASSET))
+}
+
+/// Keeps the new version for [`restart_app`].
+#[cfg(mobile)]
+fn put_in_place(app: &AppHandle, file: &[u8], _version: &str) -> Result<(), String> {
+    let package = package(app)?;
+    package
+        .parent()
+        .map_or(Ok(()), std::fs::create_dir_all)
+        .and_then(|()| std::fs::write(&package, file))
+        .map_err(|e| format!("The new version could not be saved: {e}"))
+}
+
+#[cfg(desktop)]
+fn put_in_place(_app: &AppHandle, file: &[u8], version: &str) -> Result<(), String> {
+    let program = program().ok_or("This copy of Rustatsu does not update itself")?;
+    install(&program, file, version)
+}
+
+/// Removes what was downloaded for the last update.
+#[cfg(mobile)]
+pub fn clean_up(app: &AppHandle) {
+    if let Ok(package) = package(app) {
+        let _ = std::fs::remove_file(package);
+    }
+}
+
 /// Removes the previous version. It may still be closing, right after an update.
-pub fn clean_up() {
+#[cfg(desktop)]
+pub fn clean_up(_app: &AppHandle) {
     let Some(old) = program().map(|p| beside(&p, ".old")).filter(|p| p.exists()) else {
         return;
     };
@@ -178,17 +243,17 @@ impl Updater {
 pub fn update_state(state: State<'_, AppState>) -> UpdateState {
     UpdateState {
         version: VERSION,
-        supported: program().is_some(),
+        supported: supported(),
         ready: state.updater.ready(),
     }
 }
 
 /// Looks for a newer release and puts it in place. Returns its version, `None` if there is none.
 #[tauri::command]
-pub async fn update_app(state: State<'_, AppState>) -> CmdResult<Option<String>> {
-    let Some(program) = program() else {
+pub async fn update_app(app: AppHandle, state: State<'_, AppState>) -> CmdResult<Option<String>> {
+    if !supported() {
         return Err("This copy of Rustatsu does not update itself".into());
-    };
+    }
     let _guard = state.updater.working.lock().await;
     if let Some(version) = state.updater.ready() {
         return Ok(Some(version));
@@ -242,7 +307,7 @@ pub async fn update_app(state: State<'_, AppState>) -> CmdResult<Option<String>>
         if !is_intact(&file, &digest) {
             return Err("The new version did not arrive intact".to_owned());
         }
-        install(&program, &file, &wanted)
+        put_in_place(&app, &file, &wanted)
     })
     .await
     .map_err(|e| e.to_string())??;
@@ -253,7 +318,19 @@ pub async fn update_app(state: State<'_, AppState>) -> CmdResult<Option<String>>
     Ok(Some(version))
 }
 
+/// Hands the new version to the system, which asks the user and then starts it anew.
+#[cfg(mobile)]
+#[tauri::command(async)]
+pub fn restart_app(app: AppHandle, state: State<'_, AppState>) -> CmdResult<()> {
+    if state.updater.ready().is_none() {
+        return Err("There is no new version to install".into());
+    }
+    let path = package(&app)?;
+    crate::platform::device(&app, "installUpdate", serde_json::json!({ "path": path }))
+}
+
 /// Closes the app as the user would, so everything is saved. `on_exit` then starts the new version.
+#[cfg(desktop)]
 #[tauri::command(async)]
 pub fn restart_app(app: AppHandle, state: State<'_, AppState>) -> CmdResult<()> {
     if state.updater.ready().is_none() {
@@ -267,6 +344,7 @@ pub fn restart_app(app: AppHandle, state: State<'_, AppState>) -> CmdResult<()> 
 }
 
 /// The last thing the app does.
+#[cfg(desktop)]
 pub fn on_exit(app: &AppHandle) {
     if !app.state::<AppState>().updater.restart.load(Ordering::Acquire) {
         return;

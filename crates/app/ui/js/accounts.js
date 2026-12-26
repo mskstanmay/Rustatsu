@@ -1,10 +1,11 @@
 // Accounts the user connects: reading trackers, library sync and Discord.
 
-import { action, askConfirm, button, field, h, invoke, plural, settingInput, settingToggle, timeAgo, toast } from './core.js';
+import { DEVICE, action, askConfirm, button, field, h, invoke, isAndroid, plural, settingInput, settingToggle, timeAgo, toast } from './core.js';
 
 export async function accountSections(app) {
   const [trackers, sync] = await Promise.all([trackerSection(), syncSection()]);
-  return [trackers, sync, discordSection(app)];
+  // It talks to the Discord program on the same computer, which phones do not have.
+  return isAndroid ? [trackers, sync] : [trackers, sync, discordSection(app)];
 }
 
 // ---------- trackers ----------
@@ -108,7 +109,7 @@ async function syncSection() {
         toast(count ? `Synced, ${plural(count, 'entry', 'entries')} received` : 'Synced');
       }), { kind: 'primary', iconName: 'refresh' }),
       button('Disconnect', action(async () => {
-        if (!await askConfirm('Disconnect from the sync server?', 'Your library stays on this computer and on the server. They are no longer kept the same.', 'Disconnect')) return;
+        if (!await askConfirm('Disconnect from the sync server?', `Your library stays on ${DEVICE} and on the server. They are no longer kept the same.`, 'Disconnect')) return;
         await invoke('sync_disconnect');
         await render();
       })))];

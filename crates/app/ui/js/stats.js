@@ -1,6 +1,6 @@
 // Reading time per title.
 
-import { button, empty, h, holdButton, invoke, plural, prefs, shown as display, state } from './core.js';
+import { DEVICE, button, empty, h, holdButton, invoke, plural, prefs, shown as display, state } from './core.js';
 import { historyTabs } from './library.js';
 
 const PERIODS = [['1', 'Last 24 hours'], ['7', 'Last 7 days'], ['30', 'Last 30 days'], ['90', 'Last 3 months'], ['all', 'All time']];
@@ -49,7 +49,7 @@ export async function viewStats(root) {
     clear.hidden = !items.length;
     note.replaceChildren();
     if (!enabled) {
-      const text = 'Rustatsu is not counting your reading time. If you turn it on, the numbers stay on this computer and in your backups.';
+      const text = `Rustatsu is not counting your reading time. If you turn it on, the numbers stay on ${DEVICE} and in your backups.`;
       const turnOn = button('Count reading time', action(async () => {
         await invoke('set_app_setting', { key: 'stats_on', value: 'true' });
         await render();

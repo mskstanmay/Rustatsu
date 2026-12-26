@@ -27,6 +27,16 @@ export const log = (level, message) =>
 /** The system the app runs on. Only for the names of keys and for what its webview cannot do. */
 export const isMac = /Mac/.test(navigator.platform);
 export const isWindows = /Win/.test(navigator.platform);
+/** Phones and tablets: operated with fingers, and some features need the system's help or do not exist. */
+export const isAndroid = /Android/.test(navigator.userAgent);
+document.documentElement.classList.toggle('touch', isAndroid);
+export const DEVICE = isAndroid ? 'this device' : 'this computer';
+/** Names of the main pages. Android has those of Kotatsu. */
+export const PLACES = {
+  library: 'Library', search: 'Search', history: 'History', bookmarks: 'Bookmarks', stats: 'Reading time', updates: 'Updates',
+  sources: 'Sources', suggestions: 'Suggestions', downloads: 'Downloads', downloaded: 'Downloads', settings: 'Settings',
+  ...isAndroid && { library: 'Favourites', updates: 'Feed', sources: 'Explore' },
+};
 
 // ---------- DOM ----------
 
@@ -182,6 +192,7 @@ const rawText = (e) => e?.message ?? String(e);
 /** Technical parser errors → what happened and what to do. `errorBox` shows the technical text folded away. */
 export function errorText(e) {
   const s = rawText(e);
+  if (e?.browser && isAndroid) return 'This website wants a browser check or a login. Rustatsu cannot do that on Android yet.';
   if (e?.browser?.login) return 'This website only shows this to people who are logged in.';
   if (visited.has(e?.browser?.source)) return 'You opened this website, but it still refuses Rustatsu. It may not let apps in at all.';
   if (e?.browser?.challenge) return 'The website wants to check your browser first. Open it, do what it asks, and Rustatsu continues from there.';
@@ -207,7 +218,7 @@ export async function openBrowser(browser) {
 
 /** Button that opens the website an error came from and then retries, or null. */
 export function browserButton(e, retry) {
-  if (!e?.browser) return null;
+  if (!e?.browser || isAndroid) return null;
   return button(e.browser.login ? 'Log in' : 'Open website', action(async () => {
     await openBrowser(e.browser);
     if (!e.browser.login) visited.add(e.browser.source);
@@ -358,8 +369,8 @@ const DEFAULTS = {
   theme: 'system', pagedMode: 'ltr', fit: 'screen', stripWidth: 800,
   autoCheck: true, checkEvery: '6', lastAutoCheck: 0, showAdult: true, lang: null, statsPeriod: '30',
   historySort: 'LAST_READ', allSort: 'NEWEST', listMode: 'grid', gridSize: 148, showAll: true, related: true, readingTime: true, searches: [],
-  doublePages: 'off', crop: false, stripGaps: false, readerBackground: 'black', readerInfo: false, readerFullscreen: false,
-  scrollSpeed: 30, keepAwake: true, readerKnown: false,
+  doublePages: 'off', crop: false, stripGaps: false, readerBackground: 'black', readerInfo: false, readerFullscreen: isAndroid,
+  scrollSpeed: 30, keepAwake: true, readerKnown: false, volumeKeys: false,
 };
 /** What stays on this computer: it is private, or means nothing elsewhere. */
 const LOCAL_PREFS = ['searches', 'lastAutoCheck'];
@@ -422,7 +433,18 @@ export function applyTheme() {
   else document.documentElement.dataset.theme = theme;
   document.documentElement.dataset.list = prefs.get('listMode');
   document.documentElement.style.setProperty('--card', `${prefs.get('gridSize')}px`);
+  colourBars();
 }
+
+/** Android's own bars take the colour of the page next to them. The reader is black up to the edges. */
+export function colourBars() {
+  if (!isAndroid) return;
+  const reading = !document.getElementById('reader').hidden;
+  const colour = reading ? '#000000' : getComputedStyle(document.documentElement).getPropertyValue('--rail').trim();
+  const dark = reading || getComputedStyle(document.documentElement).colorScheme !== 'light';
+  invoke('colour_system_bars', { colour, dark }).catch((e) => log('warn', `system bars: ${e}`));
+}
+if (isAndroid) matchMedia('(prefers-color-scheme: light)').addEventListener('change', colourBars);
 
 // ---------- model helpers ----------
 
@@ -516,7 +538,7 @@ export async function loadSources() {
 
 /** Titles without a website: files the user added. */
 export const LOCAL = 'LOCAL';
-const LOCAL_SOURCE = { name: LOCAL, title: 'On this computer', locale: '', contentType: 'MANGA', isBroken: false, needsBrowser: false };
+const LOCAL_SOURCE = { name: LOCAL, title: `On ${DEVICE}`, locale: '', contentType: 'MANGA', isBroken: false, needsBrowser: false };
 export const sourceInfo = (name) => (name === LOCAL ? LOCAL_SOURCE : state.sources.find((s) => s.name === name));
 
 /** Display name; enum-style names of unported sources become readable ("Comick Fun"). */

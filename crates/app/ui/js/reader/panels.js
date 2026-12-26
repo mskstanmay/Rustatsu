@@ -1,6 +1,6 @@
 // The panels at the side of the reader: chapters, pages, layout. One is open at a time.
 
-import { button, chapterName, h, prefs } from '../core.js';
+import { button, chapterName, h, isAndroid, prefs } from '../core.js';
 import { READER_KEYS, showKeys } from '../help.js';
 import { colourControls, paint } from './colours.js';
 import { PAPERS } from './logic.js';
@@ -67,7 +67,7 @@ function fillLayout(r, panel) {
     h('div', { class: 'segmented' }, modes.map(([v, t]) =>
       h('button', { 'aria-pressed': String(r.mode === v), text: t, onclick: () => { r.chooseMode(v); redraw(); } }))),
     r.mode === 'webtoon'
-      ? [range('Column width (+ and −)', { min: STRIP_MIN, max: STRIP_MAX, step: 50, value: prefs.get('stripWidth'), oninput: (e) => r.setStripWidth(Number(e.target.value)) }),
+      ? [range(isAndroid ? 'Column width' : 'Column width (+ and −)', { min: STRIP_MIN, max: STRIP_MAX, step: 50, value: prefs.get('stripWidth'), oninput: (e) => r.setStripWidth(Number(e.target.value)) }),
         toggle('stripGaps', 'Space between pages', () => r.keepPlace(() => paint(r)))]
       : [pick('fit', 'Page size', [['screen', 'Fit the window'], ['width', 'Fit the width'], ['height', 'Fit the height'], ['original', 'Original size']], r.render),
         pick('doublePages', 'Two pages side by side', [['off', 'Never'], ['pairs', 'In wide windows'], ['cover', 'In wide windows, first page alone']], r.render),
@@ -75,5 +75,5 @@ function fillLayout(r, panel) {
     pick('readerBackground', 'Background', Object.entries(PAPERS).map(([v, { label }]) => [v, label]), () => paint(r)),
     range('Speed when scrolling by itself', { min: 5, max: 200, step: 5, value: prefs.get('scrollSpeed'), oninput: (e) => prefs.set('scrollSpeed', Number(e.target.value)) }),
     toggle('readerInfo', 'Show page number and time', r.updateBars),
-    colourControls(r, redraw), button('Keys of the reader (?)', () => showKeys(READER_KEYS), { kind: 'quiet' })].flat(2));
+    colourControls(r, redraw), isAndroid ? [] : button('Keys of the reader (?)', () => showKeys(READER_KEYS), { kind: 'quiet' })].flat(2));
 }

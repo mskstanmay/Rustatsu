@@ -271,6 +271,16 @@ export function slide(rows, change) {
   }
 }
 
+// ---------- swipe ----------
+
+/** Lets go of `el`, which a finger moved sideways by `from`: it goes on to `to`, then `done` runs. */
+export function settle(el, from, to, done) {
+  el.style.translate = '';
+  const way = play(el, [{ translate: `${from}px 0` }, { translate: `${to}px 0` }], { duration: to ? 130 : 260, easing: to ? 'ease-out' : GLIDE });
+  if (way) way.finished.then(done, () => {});
+  else done();
+}
+
 // ---------- pull ----------
 
 /** How far the page follows a pull of `raw` pixels: less and less, like rubber. */
@@ -337,6 +347,12 @@ export function elasticPull(scroller, content, { label, onpull, area = content }
   const touchstart = (e) => { touch = scroller.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null; };
   const touchmove = (e) => {
     if (still() || touch == null) return;
+    if (e.touches.length > 1) {
+      // A second finger: this is no pull but a zoom.
+      touch = null;
+      release();
+      return;
+    }
     const y = e.touches[0].clientY;
     pull((y - touch) * 1.6);
     touch = y;

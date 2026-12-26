@@ -32,6 +32,10 @@
     "license": "GPL-3.0-or-later",
     "homepage": "https://mskstanmay.github.io/Rustatsu/",
     "shortDescription": "Read manga, manhwa and comics from many websites in one place",
+    "android": {
+      "minSdkVersion": 24,
+      "debugApplicationIdSuffix": ".test"
+    },
     "macOS": {
       "minimumSystemVersion": "14.0",
       "signingIdentity": "-"

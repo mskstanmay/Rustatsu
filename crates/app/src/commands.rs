@@ -664,20 +664,18 @@ pub fn switched_off_sources(state: State<'_, AppState>) -> CmdResult<Vec<String>
     state.db(|db| db.switched_off_sources())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_fullscreen(window: tauri::WebviewWindow, fullscreen: bool) -> CmdResult<()> {
-    window
-        .set_fullscreen(fullscreen)
-        .map_err(|e| e.to_string().into())
+    crate::platform::set_fullscreen(&window, fullscreen)
 }
 
 /// Opens a title's website in the default browser.
 #[tauri::command(async)]
-pub fn open_external(url: String) -> CmdResult<()> {
+pub fn open_external(app: tauri::AppHandle, url: String) -> CmdResult<()> {
     if !url.starts_with("https://") && !url.starts_with("http://") {
         return Err("Only web addresses can be opened".into());
     }
-    open::that_detached(url).map_err(|e| e.to_string().into())
+    crate::platform::open_url(&app, &url)
 }
 
 /// Folders used while the user has not chosen others.
@@ -709,7 +707,7 @@ pub async fn open_folder(state: State<'_, AppState>, path: std::path::PathBuf) -
     if !folder.is_dir() {
         return Err(format!("This folder does not exist any more: {}", folder.display()).into());
     }
-    open::that_detached(folder).map_err(|e| e.to_string().into())
+    crate::platform::open_folder(folder)
 }
 
 #[derive(Serialize)]
@@ -770,12 +768,12 @@ pub async fn save_page(
             let dialog = app.dialog().file().set_file_name(format!("{name}.{extension}"));
             let picked = tauri::async_runtime::spawn_blocking(move || dialog.blocking_save_file());
             match picked.await.map_err(|e| e.to_string())? {
-                Some(path) => path.into_path().map_err(|e| e.to_string())?,
+                Some(path) => crate::platform::target(path)?,
                 None => return Ok(None),
             }
         }
     };
-    std::fs::write(&path, image.bytes).map_err(|e| format!("{}: {e}", path.display()))?;
+    crate::platform::write(&app, &path, &image.bytes)?;
     Ok(Some(path))
 }
 

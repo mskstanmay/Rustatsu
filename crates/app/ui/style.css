@@ -445,7 +445,7 @@ dialog :is(input:not([type=checkbox]), select, textarea) { width: 100%; backgrou
 
 /* One column. Block layout on purpose: in a flex column of fixed height the browser
    shrinks every page to fit, which squashes the panels. Height always follows width. */
-.strip { width: min(100%, var(--strip, 800px)); margin: 0 auto; }
+.strip { width: calc(min(100%, var(--strip, 800px)) * var(--zoom, 1)); margin: 0 auto; }
 .strip { padding-top: 54px; }
 .strip .page { width: 100%; }
 .strip .page.pending { aspect-ratio: 2 / 3; background: #10181c; }
@@ -578,6 +578,50 @@ button[aria-pressed=true] .heart { fill: none; stroke: var(--accent); }
   .stat-list li { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 8px 0; }
   .stat-track { grid-column: 1 / -1; order: 3; }
   .stat-pages { display: none; }
+}
+
+/* ---- fingers: Android, whatever the width ---- */
+.touch { --edge: 16px; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+/* Zooming belongs to the reader, see reader/fingers.js. */
+.touch body { touch-action: pan-x pan-y; overscroll-behavior: none; grid-template: auto minmax(0, 1fr) / 92px minmax(0, 1fr); }
+.touch #main { grid-column: 2; scrollbar-gutter: auto; }
+.touch #nav { grid-row: 1 / -1; grid-column: 1; }
+.touch :is(#nav, #top, button, .card, .chip) { user-select: none; -webkit-user-select: none; }
+.touch button { min-height: 44px; }
+.touch button.icon-btn { width: 44px; }
+.touch :is(input:not([type=checkbox], [type=range]), select) { height: 44px; font-size: 16px; }
+.touch input[type=range] { height: 32px; }
+.touch .chip { min-height: 38px; }
+.touch :is(button.link, #toast button) { min-height: 0; }
+.touch .tabs > a { padding: 10px 0; }
+.touch .back { min-height: 44px; }
+/* These wait for the mouse elsewhere. */
+.touch .source .icon-btn { opacity: 1; }
+.touch .source .icon-btn:not([aria-pressed=true]) { color: var(--muted); }
+/* The bar at the top searches. */
+.touch .head .unroll { display: none; }
+#top { grid-column: 2; display: flex; align-items: center; gap: 4px; padding: 8px 8px 8px var(--edge); background: var(--rail); }
+.top-search { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 6px; background: var(--raised); color: var(--muted); }
+#top .private { display: grid; place-items: center; min-width: 44px; min-height: 44px; color: var(--accent); }
+#top .private span { display: none; }
+.touch .rbar { padding: 4px 6px; }
+.touch .rtitle { flex-direction: column; align-items: flex-start; gap: 0; }
+.touch .rtitle strong { max-width: 100%; font-size: 16px; }
+.touch .chapter-label { max-width: 100%; min-height: 28px; padding: 0; }
+.touch .rbar-bottom { flex-wrap: wrap; gap: 0 6px; }
+.touch .rbar-bottom input { flex: 1; min-width: 0; }
+.rtools { flex: 1 0 100%; display: flex; justify-content: space-around; }
+/* The reader fills the screen by itself, see `readerFullscreen`. */
+.touch .rtools .icon-btn:has(.icon-fullscreen) { display: none; }
+.touch .rpanel { top: auto; bottom: 0; left: 0; width: auto; max-height: 72%; border-radius: 12px 12px 0 0; }
+.touch .rpanel li button { min-height: 44px; }
+
+@media (max-width: 760px) {
+  .touch body { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+  .touch :is(#top, #main, #nav) { grid-column: 1; }
+  .touch #nav { grid-row: 3; padding: 4px 2px; }
+  .touch #nav a { min-width: 0; padding: 8px 0 6px; font-size: 12px; }
+  .touch .badge { right: calc(50% - 26px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,12 +1,16 @@
 // "One column": every page at full width in one long column; the next chapter is appended when
 // the end comes near.
 
-import { browserButton, button, chapterName, errorBox, h } from '../core.js';
+import { browserButton, button, chapterName, errorBox, h, isAndroid } from '../core.js';
 import { elasticPull } from '../motion.js';
+import { watchFingers } from './fingers.js';
+import { tapAction } from './logic.js';
 import { pageBox } from './page.js';
 
 export const STRIP_MIN = 400;
 export const STRIP_MAX = 1600;
+/** As in Kotatsu. Smaller than the screen makes no sense for a column that is as wide as the screen. */
+const MAX_ZOOM = 2.5;
 
 /** Shows the pages of `r` as a column. Returns `{ goTo, release, destroy }`. */
 export function showStrip(r) {
@@ -97,7 +101,8 @@ export function showStrip(r) {
       const at = body.scrollTop;
       if (!target) {
         if (at > lastTop + 4) r.hideBars();
-        else if (at < lastTop - 40) r.showBars();
+        // A finger shows them with a tap, so they do not get in the way of going back a little.
+        else if (at < lastTop - 40 && !isAndroid) r.showBars();
         const hit = locate();
         if (hit && (hit.seg.index !== r.index || hit.page !== r.page || Math.abs(hit.scroll - r.scroll) > 0.01)) {
           Object.assign(r, { index: hit.seg.index, page: hit.page, scroll: hit.scroll, pages: hit.seg.pages });
@@ -113,6 +118,39 @@ export function showStrip(r) {
   const inputs = ['wheel', 'pointerdown', 'touchstart', 'keydown'];
   inputs.forEach((n) => body.addEventListener(n, release, { passive: true }));
   body.onclick = (e) => { if (!e.target.closest('button')) r.toggleBars(); };
+
+  /** Makes the column wider, keeping what is at `x`, `y` where it is. */
+  function setZoom(zoom, x, y) {
+    const next = Math.min(Math.max(zoom, 1), MAX_ZOOM);
+    if (next === r.zoom) return;
+    release();
+    const box = segments.flatMap((s) => s.boxes).find((b) => b.getBoundingClientRect().bottom > y);
+    const before = box?.getBoundingClientRect();
+    r.zoom = next;
+    column.style.setProperty('--zoom', next);
+    if (!box) return;
+    const after = box.getBoundingClientRect();
+    body.scrollBy(after.left + (x - before.left) * (after.width / before.width) - x, after.top + (y - before.top) * (after.height / before.height) - y);
+  }
+  /** Almost a screen further, as in Kotatsu. */
+  const step = (delta) => {
+    release();
+    body.scrollBy({ top: delta * body.clientHeight * 0.9, behavior: 'smooth' });
+  };
+  const noFingers = watchFingers(body, {
+    tap(x, y) {
+      if (r.panels.close()) return;
+      const by = tapAction(x / body.clientWidth, y / body.clientHeight);
+      if (by) step(by);
+      else r.toggleBars();
+    },
+    doubleTap: (x, y) => setZoom(r.zoom > 1 ? 1 : 2, x, y),
+    pinch(factor, x, y, dx, dy) {
+      setZoom(r.zoom * factor, x, y);
+      body.scrollBy(-dx, -dy);
+    },
+  });
+  if (r.zoom > 1) column.style.setProperty('--zoom', Math.min(r.zoom, MAX_ZOOM));
 
   add(r.index, r.pages);
   body.replaceChildren(column);
@@ -130,7 +168,9 @@ export function showStrip(r) {
   return {
     goTo,
     release,
+    step,
     destroy() {
+      noFingers();
       watcher.disconnect();
       sizeWatch.disconnect();
       endPull();

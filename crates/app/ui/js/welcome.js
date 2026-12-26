@@ -1,6 +1,6 @@
 // The library of someone who just installed the app: what it is for, and the ways to begin.
 
-import { button, field, h, loadSettings, prefs, searchForm, settingToggle, state } from './core.js';
+import { DEVICE, button, field, h, loadSettings, prefs, searchForm, settingToggle, state } from './core.js';
 import { languageSelect, visibleSources } from './sources.js';
 
 export async function viewWelcome(root) {
@@ -16,7 +16,7 @@ export async function viewWelcome(root) {
     h('ul', { class: 'ways' },
       way('Look around', 'See what the websites offer, by genre or popularity.', 'Browse sources', () => (location.hash = '#/sources')),
       way('Coming from Kotatsu?', 'A backup brings your library, history and bookmarks along.', 'Import a backup', () => (location.hash = '#/settings/data')),
-      way('Comics on this computer', 'Read CBZ and ZIP files you already have.', 'Add files', () => (location.hash = '#/downloaded'))),
+      way(`Comics on ${DEVICE}`, 'Read CBZ and ZIP files you already have.', 'Add files', () => (location.hash = '#/downloaded'))),
     h('section', { class: 'settings' }, h('h2', { text: 'Before you begin' }),
       field('Language you read', 'You can change it wherever sources are listed.', lang),
       field('Hide 18+ sources and titles', null, settingToggle(state.settings, 'no_nsfw', false)))));

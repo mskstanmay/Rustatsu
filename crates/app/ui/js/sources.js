@@ -1,7 +1,7 @@
 // Source list, and browsing one source. Searching all of them is in search.js.
 
 import {
-  action, arrive, askText, bones, browserButton, button, empty, errorBox, h, holdButton, iconButton, invoke, isAdultTitle, isOn, languageName,
+  PLACES, action, arrive, askText, bones, browserButton, button, empty, errorBox, h, holdButton, iconButton, invoke, isAdultTitle, isAndroid, isOn, languageName,
   loadSources, mangaCard, openBrowser, openManga, plural, prefs, searchForm, sentence, sourceTitle, state, toast,
 } from './core.js';
 import { elasticPull } from './motion.js';
@@ -95,7 +95,8 @@ export async function viewSources(root) {
     const starters = fresh ? others.filter((s) => starterRank(s) >= 0).sort((a, b) => starterRank(a) - starterRank(b)).slice(0, 8) : [];
     const rest = others.filter((s) => !s.needsBrowser && !isAdult(s) && !starters.includes(s));
     const grown = others.filter((s) => !s.needsBrowser && isAdult(s));
-    const guarded = others.filter((s) => s.needsBrowser);
+    // Android cannot open a website for a check yet.
+    const guarded = isAndroid ? [] : others.filter((s) => s.needsBrowser);
     body.replaceChildren(...[section('Pinned', pinned), section('Recently used', recent),
       section('Good to start with', starters, 'Large collections of all kinds. Open one to look around, or search all sources at once.'),
       section(pinned.length || recent.length || starters.length ? 'Other sources' : plural(rest.length, 'source'), rest),
@@ -109,7 +110,7 @@ export async function viewSources(root) {
   adult.addEventListener('change', () => { prefs.set('showAdult', adult.checked); render(); });
 
   root.append(
-    h('header', { class: 'head' }, h('h1', { text: 'Sources' }), h('div', { class: 'actions' },
+    h('header', { class: 'head' }, h('h1', { text: PLACES.sources }), h('div', { class: 'actions' },
       iconButton('shuffle', 'Open a random title', action(randomTitle)), searchForm())),
     sourceTabs('sources'),
     h('div', { class: 'toolbar' }, filter, lang, isOn('no_nsfw') ? null : h('label', { class: 'check' }, adult, h('span', { text: 'Show 18+' }))),
@@ -268,7 +269,7 @@ export async function viewBrowse(root, source, query = '') {
         oninput: () => { renderFilters.find = find.value; narrow(find.value.trim().toLowerCase()); } });
       narrow((renderFilters.find || '').trim().toLowerCase());
       groups.push(group('Genres',
-        h('p', { class: 'muted', text: meta.excludeTags ? 'Click once to include a genre, twice to exclude it.' : meta.multipleTags ? 'Pick one or more genres.' : 'This source filters by one genre at a time.' }),
+        h('p', { class: 'muted', text: meta.excludeTags ? 'Press once to include a genre, twice to exclude it.' : meta.multipleTags ? 'Pick one or more genres.' : 'This source filters by one genre at a time.' }),
         available.length > 30 ? find : null, h('div', { class: 'chips' }, chips)));
     }
     for (const [key, [label, offered, text]] of Object.entries(CHOICES)) {
@@ -359,8 +360,8 @@ export async function viewBrowse(root, source, query = '') {
   /** Log in or log out, on sources with accounts. */
   async function showAccount() {
     const info = await invoke('source_account', { source }).catch(() => null);
-    account.hidden = !info;
-    if (!info) return;
+    account.hidden = !info || (isAndroid && !info.loggedIn);
+    if (account.hidden) return;
     if (!info.loggedIn) {
       account.replaceChildren(button('Log in', action(async () => {
         await openBrowser({ source, url: info.loginUrl, login: true, challenge: false });

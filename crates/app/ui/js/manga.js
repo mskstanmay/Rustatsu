@@ -1,7 +1,7 @@
 // Title page: description, library state, chapters.
 
 import {
-  LOCAL, action, arrive, askConfirm, bones, browserButton, button, chapterName, cover, dialog, downloadedChapters, empty, errorBox, formatDate, h,
+  DEVICE, LOCAL, action, arrive, askConfirm, bones, browserButton, button, chapterName, cover, dialog, downloadedChapters, empty, errorBox, formatDate, h,
   htmlToText, icon, iconButton, invoke, loadSources, localTitle, mangaCard, menuButton, placeToContinue, plural, preferredBranch, prefs, sentence, shown,
   skeleton, sourceInfo, sourceTitle, state, toast,
 } from './core.js';
@@ -239,7 +239,7 @@ function titleMenu(model, start, render) {
     }]] : []),
     ...(manga.publicUrl ? [['Copy the web address', async () => { await navigator.clipboard.writeText(manga.publicUrl); toast('Address copied'); }]] : []),
     ...(downloaded.length && model.history ? [['Delete chapters I have read', async () => {
-      if (!await askConfirm('Delete read chapters?', 'Downloaded chapters before the one you are reading will be removed from this computer.', 'Delete chapters')) return;
+      if (!await askConfirm('Delete read chapters?', 'Downloaded chapters before the one you are reading will be removed from ' + DEVICE + '.', 'Delete chapters')) return;
       const count = await invoke('delete_read_chapters', { mangaId: manga.id });
       toast(count ? `${plural(count, 'chapter')} deleted` : 'There was nothing to delete');
       await model.reload();
@@ -253,7 +253,7 @@ export async function deleteLocal(manga, done, sure = false) {
   const local = await localTitle(manga.id);
   if (!local) return;
   if (!local.removable) return toast('This title is in one of your own folders. Rustatsu does not delete files there.', 6000);
-  if (!sure && !await askConfirm('Delete from this computer?', `${plural(local.chapters.length, 'chapter')} of ${shown(manga).title} will be deleted.`, 'Delete')) return;
+  if (!sure && !await askConfirm(`Delete from ${DEVICE}?`, `${plural(local.chapters.length, 'chapter')} of ${shown(manga).title} will be deleted.`, 'Delete')) return;
   await invoke('delete_local_title', { id: manga.id });
   toast('Deleted');
   await done?.();

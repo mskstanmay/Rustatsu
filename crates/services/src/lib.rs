@@ -47,7 +47,7 @@ fn finish(builder: reqwest::ClientBuilder) -> reqwest::Result<reqwest::Client> {
 
 fn http_client() -> reqwest::Client {
     let set = CLIENT.read().unwrap_or_else(|e| e.into_inner()).clone();
-    set.unwrap_or_else(|| finish(reqwest::Client::builder()).unwrap_or_default())
+    set.unwrap_or_else(|| finish(rustatsu_net::base_client_builder()).unwrap_or_default())
 }
 
 /// The readable part of an error answer: JSON messages, else short plain text.

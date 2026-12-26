@@ -8,15 +8,25 @@
 //! The window shows untrusted pages. It has no capability, so Tauri rejects its commands, and
 //! the `rimg` protocol only answers the main window.
 
-use std::sync::Arc;
-use std::time::Duration;
+// Android will need the rest once it can open websites.
+#![cfg_attr(mobile, allow(dead_code))]
+
+#[cfg(desktop)]
+use std::{sync::Arc, time::Duration};
 
 use rustatsu_net::is_cloudflare_cookie;
 use rustatsu_parsers::MangaParser;
-use rustatsu_parsers::base::{SESSION_STORAGE, SESSION_USER_AGENT};
+use rustatsu_parsers::base::SESSION_STORAGE;
+#[cfg(desktop)]
+use rustatsu_parsers::base::SESSION_USER_AGENT;
 use serde::Serialize;
-use tauri::webview::{Cookie, NewWindowResponse, PageLoadEvent};
-use tauri::{AppHandle, Manager, State, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
+use tauri::webview::Cookie;
+use tauri::{AppHandle, Manager, State, Url, WebviewWindow};
+#[cfg(desktop)]
+use tauri::{
+    WebviewUrl, WebviewWindowBuilder, WindowEvent,
+    webview::{NewWindowResponse, PageLoadEvent},
+};
 
 use crate::commands::{CmdError, CmdResult};
 use crate::state::AppState;
@@ -85,6 +95,7 @@ fn clearance(cookies: &[Cookie<'_>]) -> Option<String> {
 }
 
 /// Runs a script in a window and returns its text result.
+#[cfg(desktop)]
 async fn eval_text(window: &WebviewWindow, script: String) -> Option<String> {
     let (tx, rx) = tokio::sync::oneshot::channel();
     let tx = std::sync::Mutex::new(Some(tx));
@@ -103,12 +114,14 @@ async fn eval_text(window: &WebviewWindow, script: String) -> Option<String> {
 }
 
 /// The browser's own User-Agent. Sites tie a session to it.
+#[cfg(desktop)]
 async fn user_agent(window: &WebviewWindow) -> Option<String> {
     eval_text(window, "navigator.userAgent".into()).await
 }
 
 /// The entry a website keeps in its local storage, if the window currently shows that site.
 /// Port of `WebViewHelper.getLocalStorageValue`.
+#[cfg(desktop)]
 async fn stored_login(window: &WebviewWindow, domain: &str, key: &str) -> Option<String> {
     if window.url().ok()?.host_str() != Some(domain) {
         return None;
@@ -121,8 +134,15 @@ async fn stored_login(window: &WebviewWindow, domain: &str, key: &str) -> Option
         .filter(|value| value.len() <= MAX_STORED_LOGIN)
 }
 
+/// Nothing can be stored there, because there is no way to log in yet.
+#[cfg(mobile)]
+async fn forget_stored_login(_: &AppHandle, _: &AppState, _: &dyn MangaParser) -> CmdResult<()> {
+    Ok(())
+}
+
 /// Removes a login from a website's local storage. Only a page of that website can do it, so
 /// an invisible window opens it for a moment.
+#[cfg(desktop)]
 async fn forget_stored_login(app: &AppHandle, state: &AppState, parser: &dyn MangaParser) -> CmdResult<()> {
     let Some(key) = parser.auth().and_then(|a| a.storage_key()) else {
         return Ok(());
@@ -206,8 +226,16 @@ pub struct BrowserResult {
     cookies: usize,
 }
 
+/// Comes to Android later: its second window works differently, see HANDOFF.md.
+#[cfg(mobile)]
+#[tauri::command]
+pub async fn open_browser() -> CmdResult<BrowserResult> {
+    Err("Website checks and logins are not part of the Android version yet".into())
+}
+
 /// Opens a website for a check (`login` = false) or a login, waits until that is done or the
 /// window is closed, and takes the session over.
+#[cfg(desktop)]
 #[tauri::command]
 pub async fn open_browser(
     app: AppHandle,

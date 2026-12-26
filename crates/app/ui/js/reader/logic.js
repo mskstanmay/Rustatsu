@@ -27,6 +27,24 @@ export const colourFilter = (c) => [
   c.contrast && `contrast(${1 + c.contrast})`, c.book && 'url(#book-paper)',
 ].filter(Boolean).join(' ') || 'none';
 
+/**
+ * What a tap at `x`, `y` (parts of the width and height) does: -1 the page before, 1 the next one, 0 the bars.
+ * Kotatsu's defaults of `TapGridSettings`, where the outer fields are half as wide as the middle ones. Deviation:
+ * left and right follow the reading direction, as with the mouse; Kotatsu's right side is always the next page.
+ */
+export function tapAction(x, y, rtl = false) {
+  const [column, row] = [Math.round(x * 2), Math.round(y * 2)];
+  if (column === 1) return row - 1;
+  return (column === 0) === rtl ? 1 : -1;
+}
+
+/** Whether a swipe by `dx` turns the page: far enough, or quick. 1 is the next page, -1 the one before, 0 neither. */
+export function swipeTurn(dx, speed, width, rtl = false) {
+  const enough = Math.abs(dx) > width * 0.25 || (Math.abs(dx) > 24 && Math.abs(speed) > 0.4);
+  if (!enough) return 0;
+  return (dx < 0) === rtl ? -1 : 1;
+}
+
 /** Port of `computePercent`: how much of the title is read after `page` of chapter `index`. */
 export const readPart = (index, page, pages, chapters) => (index + (page + 1) / pages) / chapters;
 

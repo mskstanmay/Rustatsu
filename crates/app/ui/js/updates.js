@@ -1,6 +1,6 @@
 // New chapters of library titles.
 
-import { action, button, cover, empty, h, invoke, listen, plural, shown as display, sourceInfo, sourceTitle, state, timeAgo, toast } from './core.js';
+import { PLACES, action, button, cover, empty, h, invoke, listen, plural, shown as display, sourceInfo, sourceTitle, state, timeAgo, toast } from './core.js';
 import { resume } from './library.js';
 import { elasticPull, progressButton } from './motion.js';
 
@@ -18,7 +18,7 @@ export async function viewUpdates(root) {
     window.dispatchEvent(new Event('badge'));
     await render();
   }));
-  root.append(h('header', { class: 'head' }, h('h1', { text: 'Updates' }), h('div', { class: 'actions' }, markAll, check)), status, list);
+  root.append(h('header', { class: 'head' }, h('h1', { text: PLACES.updates }), h('div', { class: 'actions' }, markAll, check)), status, list);
 
   const unlisten = await listen('tracker', ({ payload: p }) => {
     if (!root.isConnected) return unlisten();

@@ -1,13 +1,13 @@
 // Titles found by the genres of what the user reads.
 
-import { action, arrive, button, empty, errorBox, h, invoke, loading, mangaGrid, skeleton, timeAgo } from './core.js';
+import { PLACES, action, arrive, button, empty, errorBox, h, invoke, loading, mangaGrid, skeleton, timeAgo } from './core.js';
 import { sourceTabs } from './sources.js';
 
 export async function viewSuggestions(root) {
   const status = h('p', { class: 'muted', role: 'status' });
   const body = h('div');
   const refresh = button('Look again', action(search), { iconName: 'refresh', kind: 'primary' });
-  root.append(h('header', { class: 'head' }, h('h1', { text: 'Sources' }), h('div', { class: 'actions' }, refresh)), sourceTabs('suggestions'), status, body);
+  root.append(h('header', { class: 'head' }, h('h1', { text: PLACES.sources }), h('div', { class: 'actions' }, refresh)), sourceTabs('suggestions'), status, body);
 
   async function search() {
     status.textContent = '';

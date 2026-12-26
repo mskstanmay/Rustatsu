@@ -205,7 +205,11 @@ pub fn tracker_set_client(
 
 /// Logs in through the user's web browser.
 #[tauri::command]
-pub async fn tracker_connect(state: State<'_, AppState>, service: Service) -> CmdResult<User> {
+pub async fn tracker_connect(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+    service: Service,
+) -> CmdResult<User> {
     let tracker = state.trackers.get(service);
     let (login, verifier) = (oauth::random_token(), oauth::random_token());
     // Fails early, before anything opens, if the client ID is missing.
@@ -216,7 +220,7 @@ pub async fn tracker_connect(state: State<'_, AppState>, service: Service) -> Cm
     match trackers::test_server() {
         // The test plays the browser.
         Some(_) => tracing::info!("log in at {url}"),
-        None => open::that_detached(url).map_err(|e| e.to_string())?,
+        None => crate::platform::open_url(&app, &url)?,
     }
     let code = tokio::select! {
         code = callback.code(&login, LOGIN_TIMEOUT) => code?,

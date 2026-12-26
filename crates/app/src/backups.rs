@@ -27,7 +27,7 @@ pub fn default_dir(state: &AppState) -> PathBuf {
 }
 
 /// Writes the whole file or leaves an older one as it was.
-fn store(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+pub fn store(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let part = path.with_extension("part");
     std::fs::write(&part, bytes)?;
     std::fs::rename(&part, path)
@@ -44,16 +44,14 @@ pub async fn pick_backup_target(app: AppHandle, name: String) -> CmdResult<Optio
         .set_file_name(name);
     let picked = tauri::async_runtime::spawn_blocking(move || dialog.blocking_save_file());
     let picked = picked.await.map_err(|e| e.to_string())?;
-    Ok(picked
-        .map(|p| p.into_path().map_err(|e| e.to_string()))
-        .transpose()?)
+    picked.map(crate::platform::target).transpose()
 }
 
 #[tauri::command]
 pub async fn export_backup(app: AppHandle, path: PathBuf) -> CmdResult<()> {
     let export = move || -> CmdResult<()> {
         let bytes = app.state::<AppState>().db(|db| export_kotatsu_backup(db))?;
-        store(&path, &bytes).map_err(|e| format!("{}: {e}", path.display()).into())
+        crate::platform::write(&app, &path, &bytes)
     };
     tauri::async_runtime::spawn_blocking(export)
         .await

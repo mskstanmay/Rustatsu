@@ -472,10 +472,17 @@ pub async fn pick_paths(
         dialog = dialog.set_directory(start);
     }
     let picked = tauri::async_runtime::spawn_blocking(move || match kind {
-        Pick::Folder => dialog.blocking_pick_folder().map(|p| vec![p]),
+        // Android filters by type and has none for .cbz; other files are refused when they are read.
+        #[cfg(mobile)]
+        Pick::Comics => dialog.blocking_pick_files(),
+        #[cfg(mobile)]
+        Pick::Backup => dialog.blocking_pick_file().map(|p| vec![p]),
+        Pick::Folder => crate::platform::pick_folder(dialog).map(|p| vec![p]),
+        #[cfg(desktop)]
         Pick::Comics => dialog
             .add_filter("Comic archives", &["cbz", "zip"])
             .blocking_pick_files(),
+        #[cfg(desktop)]
         Pick::Backup => dialog
             .add_filter("Backups", &["zip"])
             .blocking_pick_file()
@@ -483,11 +490,8 @@ pub async fn pick_paths(
     })
     .await
     .map_err(|e| e.to_string())?;
-    Ok(picked
-        .unwrap_or_default()
-        .into_iter()
-        .filter_map(|p| Some(p.into_path().ok()?.to_string_lossy().into_owned()))
-        .collect())
+    let paths = crate::platform::picked(&app, picked.unwrap_or_default())?;
+    Ok(paths.iter().map(|p| p.to_string_lossy().into_owned()).collect())
 }
 
 fn copy_all(from: &Path, to: &Path) -> std::io::Result<()> {

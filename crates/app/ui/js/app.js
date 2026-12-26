@@ -3,7 +3,7 @@
 // user has moved on writes into a detached root and is simply dropped.
 
 import {
-  applyTheme, errorBox, h, icon, invoke, isMac, isOn, isWindows, listen, loadPrefs, loadSettings, loadSources, log, pauseImages, plural, prefs,
+  PLACES, applyTheme, errorBox, h, icon, iconButton, invoke, isAndroid, isMac, isOn, isWindows, listen, loadPrefs, loadSettings, loadSources, log, pauseImages, plural, prefs,
   resumeImages, sourceTitle, state, toast,
 } from './core.js';
 import { APP_KEYS, showKeys } from './help.js';
@@ -15,7 +15,7 @@ import { viewManga } from './manga.js';
 import { viewDownloads, viewDownloaded } from './downloads.js';
 import { viewUpdates } from './updates.js';
 import { viewSettings } from './settings.js';
-import { closeReader, moveStoredLayouts } from './reader.js';
+import { closeReader, moveStoredLayouts, readerBack } from './reader.js';
 import { viewStats } from './stats.js';
 import { viewSuggestions } from './suggestions.js';
 import { passLock } from './lock.js';
@@ -24,10 +24,9 @@ import { autoUpdate } from './update.js';
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
 
-const NAV = [
-  ['library', 'Library'], ['search', 'Search'], ['history', 'History'], ['updates', 'Updates'],
-  ['sources', 'Sources'], ['downloads', 'Downloads'], ['settings', 'Settings'],
-];
+// Android has Kotatsu's tabs and Downloads; search and settings are in the bar at the top.
+const NAV = isAndroid ? ['history', 'library', 'sources', 'updates', 'downloads']
+  : ['library', 'search', 'history', 'updates', 'sources', 'downloads', 'settings'];
 
 // route → [view, highlighted nav item]
 const routes = {
@@ -46,8 +45,19 @@ const routes = {
   settings: [viewSettings, 'settings'],
 };
 
-nav.append(...NAV.map(([name, label]) =>
-  h('a', { href: `#/${name}`, 'data-nav': name }, icon(name), h('span', { text: label }))));
+nav.append(...NAV.map((name) =>
+  h('a', { href: `#/${name}`, 'data-nav': name, onclick: isAndroid ? switchTab : null }, icon(name), h('span', { text: PLACES[name] }))));
+
+/** Tabs take each other's place in the history, so Android's back button does not go through all of them again. */
+function switchTab(e) {
+  e.preventDefault();
+  location.replace(e.currentTarget.getAttribute('href'));
+}
+
+const top = isAndroid ? h('header', { id: 'top' },
+  h('a', { class: 'top-search', href: '#/search' }, icon('search'), h('span', { text: 'Search all sources' })),
+  iconButton('settings', 'Settings', () => (location.hash = '#/settings'))) : null;
+if (top) document.body.prepend(top);
 
 // Search results and source listings survive opening a title and coming back.
 const KEEP = ['browse', 'search'];
@@ -62,9 +72,7 @@ function follow(hash) {
 }
 
 // Pages that are opened from others. The rest is one click away in the navigation.
-const INNER = ['manga', 'browse'];
-const PLACES = { library: 'Library', search: 'Search', history: 'History', bookmarks: 'Bookmarks', stats: 'Reading time', updates: 'Updates',
-  sources: 'Sources', suggestions: 'Suggestions', downloads: 'Downloads', downloaded: 'Downloads', settings: 'Settings' };
+const INNER = isAndroid ? ['manga', 'browse', 'search', 'settings'] : ['manga', 'browse'];
 /** Leads to the page the user came from, and says which one that is. */
 function backLink() {
   const [name, arg] = (trail.at(-2) || '').replace(/^#\/?/, '').split('/');
@@ -74,7 +82,7 @@ function backLink() {
     if (trail.length < 2) return;
     e.preventDefault();
     history.back();
-  } }, icon('back'), h('span', { text: trail.length < 2 ? 'Library' : label || 'Back' }));
+  } }, icon('back'), h('span', { text: trail.length < 2 ? PLACES.library : label || 'Back' }));
 }
 
 export async function route() {
@@ -100,6 +108,7 @@ export async function route() {
     glide(nav.querySelector('[aria-current]') || nav, before);
   }
   const saved = kept.get(hash);
+  if (top) top.hidden = INNER.includes(name);
   if (saved && current?.name === 'manga') {
     current = saved;
     main.replaceChildren(saved.root);
@@ -167,8 +176,9 @@ const autoBackup = () => invoke('auto_backup', { now: false });
 
 /** Reminds the user that nothing they read is remembered. */
 function showPrivate() {
-  nav.querySelector('.private')?.remove();
-  if (isOn('incognito')) nav.append(h('a', { class: 'private', href: '#/settings', title: 'Nothing you read is remembered. Change this under Privacy.' }, icon('private'), h('span', { text: 'Private' })));
+  const bar = top || nav;
+  bar.querySelector('.private')?.remove();
+  if (isOn('incognito')) bar.append(h('a', { class: 'private', href: '#/settings', title: 'Nothing you read is remembered. Change this under Privacy.' }, icon('private'), h('span', { text: 'Private' })));
 }
 
 /** Opens the search page, or goes to its field when it is open already. */
@@ -200,6 +210,19 @@ function onKey(e) {
     goSearch();
   } else if (e.key === '?') showKeys(APP_KEYS);
 }
+
+/** Android's back button, called by `MainActivity`. Answers whether there was something to close or to go back to. */
+window.rustatsuBack = () => {
+  const open = [...document.querySelectorAll('dialog[open]')].at(-1);
+  if (open) open.close();
+  // A menu closes when something else is touched.
+  else if (document.querySelector('.menu:not([inert])')) document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+  else if (!document.getElementById('lock') && !document.getElementById('reader').hidden) readerBack();
+  else if (document.getElementById('lock') || NAV.includes(current?.name)) return false;
+  else if (trail.length > 1) history.back();
+  else location.replace('#/library');
+  return true;
+};
 
 // Forward UI errors to the Rust log is done in boot.js, before this module loads.
 applyTheme();

@@ -1,14 +1,14 @@
 // Download queue and downloaded titles.
 
 import {
-  LOCAL, action, button, chapterName, cover, empty, errorBox, errorText, h, holdButton, iconButton, invoke, menuButton, pickFolder, plural, reload, shown,
+  DEVICE, LOCAL, action, button, chapterName, cover, empty, errorBox, errorText, h, holdButton, iconButton, invoke, isAndroid, menuButton, pickFolder, plural, reload, shown,
   state, toast,
 } from './core.js';
 import { deleteLocal } from './manga.js';
 import { openReader } from './reader.js';
 
 const tabs = (active) => h('div', { class: 'tabs' },
-  [['downloads', 'Queue'], ['downloaded', 'On this computer']].map(([name, label]) =>
+  [['downloads', 'Queue'], ['downloaded', `On ${DEVICE}`]].map(([name, label]) =>
     h('a', { href: `#/${name}`, 'aria-current': name === active ? 'page' : null, text: label })));
 
 const STATUS = {
@@ -96,12 +96,13 @@ export async function viewDownloaded(root) {
   };
   const importMenu = menuButton(button('Add comics', null, { iconName: 'downloads' }), () => [
     ['Files (.cbz, .zip)', async () => add(await invoke('pick_paths', { kind: 'comics', title: 'Add comics' }))],
-    ['A folder with one title', async () => { const dir = await pickFolder('Add a folder with one title'); await add(dir ? [dir] : []); }],
+    // Android only lets the user pick files.
+    ...isAndroid ? [] : [['A folder with one title', async () => { const dir = await pickFolder('Add a folder with one title'); await add(dir ? [dir] : []); }]],
   ]);
   root.append(h('header', { class: 'head' }, h('h1', { text: 'Downloads' }), importMenu), tabs('downloaded'), problems);
   if (!items.length) {
-    root.append(empty('Nothing here yet', 'Downloaded chapters open without a connection and appear here. You can also add comic files, or choose folders to read from in the settings.',
-      button('Choose folders', () => (location.hash = '#/settings/data'))));
+    root.append(empty('Nothing here yet', 'Downloaded chapters open without a connection and appear here. You can also add comic files' + (isAndroid ? '.' : ', or choose folders to read from in the settings.'),
+      isAndroid ? null : button('Choose folders', () => (location.hash = '#/settings/data'))));
     return;
   }
   const filter = h('input', { type: 'search', placeholder: 'Filter titles', 'aria-label': 'Filter titles', oninput: () => {
@@ -116,13 +117,13 @@ export async function viewDownloaded(root) {
         h('div', { class: 'muted', text: plural(manga.chapters.length, 'chapter') })),
       h('a', { href: `#/manga/${manga.id}`, onclick: () => state.manga.set(manga.id, { ...manga, chapters: manga.source === LOCAL ? manga.chapters : null }), text: 'Title page' }),
       manga.removable ? holdButton(iconButton('trash', `Delete ${manga.title}`), {
-        title: 'Delete from this computer?', text: `${plural(manga.chapters.length, 'chapter')} of ${shown(manga).title} will be deleted.`, confirm: 'Delete',
+        title: `Delete from ${DEVICE}?`, text: `${plural(manga.chapters.length, 'chapter')} of ${shown(manga).title} will be deleted.`, confirm: 'Delete',
       }, () => deleteLocal(manga, () => section.remove(), true)) : null),
       h('ol', { class: 'chapters' }, manga.chapters.map((c, i) => {
         const row = h('li', {},
           h('button', { class: 'chapter', onclick: action(() => openLocal(manga, c)) }, h('span', { class: 'name', text: chapterName(c) })),
           manga.removable && !c.url.includes('|') && manga.source !== LOCAL ? holdButton(iconButton('trash', `Delete ${chapterName(c)}`), {
-            title: 'Delete downloaded chapter?', text: `${chapterName(c)} of ${manga.title} will be removed from this computer.`, confirm: 'Delete chapter',
+            title: 'Delete downloaded chapter?', text: `${chapterName(c)} of ${manga.title} will be removed from ${DEVICE}.`, confirm: 'Delete chapter',
           }, async () => {
             await invoke('delete_download', { path: c.url });
             row.remove();

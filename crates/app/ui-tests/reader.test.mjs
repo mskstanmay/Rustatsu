@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  PLAIN, colourFilter, emptyBorders, hasStripTag, isLong, isPlain, modeId, modeOf, readPart, spreadOf,
+  PLAIN, colourFilter, emptyBorders, hasStripTag, isLong, isPlain, modeId, modeOf, readPart, spreadOf, swipeTurn, tapAction,
 } from '../ui/js/reader/logic.js';
 
 const pages = (n) => Array.from({ length: n }, (_, i) => ({ id: String(i) }));
@@ -65,4 +65,22 @@ test('nothing is cut from grey, full or empty pages', () => {
   assert.equal(emptyBorders(picture(100, 100, 128, 0, [20, 20, 80, 80]), 100, 100), null);
   assert.equal(emptyBorders(picture(100, 100, 255, 0, [0, 0, 100, 100]), 100, 100), null);
   assert.equal(emptyBorders(picture(100, 100, 255, 0, [0, 0, 0, 0]), 100, 100), null);
+});
+
+test('taps follow the fields of Kotatsu', () => {
+  assert.equal(tapAction(0.5, 0.5), 0);
+  assert.deepEqual([tapAction(0.1, 0.5), tapAction(0.9, 0.5)], [-1, 1]);
+  assert.deepEqual([tapAction(0.5, 0.1), tapAction(0.5, 0.9)], [-1, 1]);
+  // Right to left: the sides change places, top and bottom do not.
+  assert.deepEqual([tapAction(0.1, 0.1, true), tapAction(0.9, 0.9, true)], [1, -1]);
+  assert.deepEqual([tapAction(0.5, 0.1, true), tapAction(0.5, 0.9, true)], [-1, 1]);
+});
+
+test('a swipe turns the page when it is long or quick', () => {
+  assert.equal(swipeTurn(-150, -0.1, 400), 1);
+  assert.equal(swipeTurn(150, 0.1, 400), -1);
+  assert.equal(swipeTurn(-150, -0.1, 400, true), -1);
+  assert.equal(swipeTurn(-40, -0.9, 400), 1);
+  assert.equal(swipeTurn(-40, -0.1, 400), 0);
+  assert.equal(swipeTurn(0, 0, 400), 0);
 });

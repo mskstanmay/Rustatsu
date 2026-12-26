@@ -1,7 +1,9 @@
 // "Pages": one page, or two side by side, at a time. Drawn anew for every turn.
 
 import { h, prefs } from '../core.js';
-import { spreadOf } from './logic.js';
+import { settle } from '../motion.js';
+import { watchFingers } from './fingers.js';
+import { spreadOf, swipeTurn, tapAction } from './logic.js';
 import { pageBox, pageUrl } from './page.js';
 
 const MAX_ZOOM = 5;
@@ -41,6 +43,28 @@ export function showPaged(r) {
     turn(r, (x < 0.5) === (r.mode === 'rtl') ? 1 : -1);
   };
   body.onpointerdown = (e) => startDrag(body, drag, e);
+  const rtl = r.mode === 'rtl';
+  const sheet = body.querySelector('.sheet');
+  const noFingers = watchFingers(body, {
+    tap(x, y) {
+      if (r.panels.close()) return;
+      const by = tapAction(x / body.clientWidth, y / body.clientHeight, rtl);
+      if (by) turn(r, by);
+      else r.toggleBars();
+    },
+    doubleTap: (x, y) => setZoom(r, r.zoom > 1 ? 1 : 2, { clientX: x, clientY: y }),
+    pinch(factor, x, y, dx, dy) {
+      setZoom(r, r.zoom * factor, { clientX: x, clientY: y });
+      body.scrollBy(-dx, -dy);
+    },
+    // An enlarged page moves first, and turns once its edge is reached.
+    canSwipe: (dx) => (dx < 0 ? body.scrollWidth - body.clientWidth - body.scrollLeft < 2 : body.scrollLeft < 2),
+    swipe: (dx) => { sheet.style.translate = `${dx}px 0`; },
+    swiped(dx, speed) {
+      const by = swipeTurn(dx, speed, body.clientWidth, rtl);
+      settle(sheet, dx, by ? Math.sign(dx) * body.clientWidth : 0, () => { if (by && sheet.isConnected) turn(r, by); });
+    },
+  });
   let scrolled = 0;
   body.onwheel = (e) => {
     if (e.ctrlKey) {
@@ -56,7 +80,9 @@ export function showPaged(r) {
   const resize = new ResizeObserver(() => { if (spreadNow(r).length !== spread.length) r.render(); });
   resize.observe(body);
   return {
+    step: (delta) => turn(r, delta),
     destroy() {
+      noFingers();
       resize.disconnect();
       body.onpointerdown = null;
       body.onwheel = null;

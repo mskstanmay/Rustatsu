@@ -142,9 +142,24 @@ impl DnsProvider {
     }
 }
 
+/// Where every client starts, so all of them trust the same websites.
+///
+/// Android: the app brings Mozilla's list of certificate authorities along. The list of old versions lacks some that
+/// many websites use (Kotatsu adds those itself), and asking the system would need Java code of its own.
+pub fn base_client_builder() -> ClientBuilder {
+    let builder = reqwest::Client::builder();
+    #[cfg(target_os = "android")]
+    let builder = builder.tls_certs_only(
+        webpki_root_certs::TLS_SERVER_ROOT_CERTS
+            .iter()
+            .filter_map(|der| reqwest::Certificate::from_der(der).ok()),
+    );
+    builder
+}
+
 /// A client builder that follows `config`.
 pub fn client_builder(config: &NetworkConfig) -> Result<ClientBuilder> {
-    let mut builder = reqwest::Client::builder();
+    let mut builder = base_client_builder();
     if let Some(proxy) = &config.proxy {
         builder = builder.proxy(proxy.build()?);
     }
@@ -164,7 +179,7 @@ struct Lookup {
 
 impl DnsOverHttps {
     fn new(host: &str, addresses: &[&str]) -> Result<Self> {
-        let mut builder = reqwest::Client::builder().timeout(Duration::from_secs(8));
+        let mut builder = base_client_builder().timeout(Duration::from_secs(8));
         let addresses: Vec<SocketAddr> = addresses
             .iter()
             .filter_map(|a| Some(SocketAddr::new(a.parse().ok()?, 443)))

@@ -1,7 +1,7 @@
 // Library, reading history and bookmarks.
 
 import {
-  LOCAL, action, askConfirm, askText, button, cover, dialog, downloadedChapters, empty, errorText, h, holdButton, icon, iconButton, img, invoke, isAdultTitle,
+  LOCAL, PLACES, action, askConfirm, askText, button, cover, dialog, downloadedChapters, empty, errorText, h, holdButton, icon, iconButton, img, invoke, isAdultTitle,
   mangaCard, menuButton, openManga, placeToContinue, plural, preferredBranch, prefs, reload, searchForm, shown, sourceInfo, sourceTitle, state,
   timeAgo, toast,
 } from './core.js';
@@ -222,7 +222,7 @@ export async function viewLibrary(root, categoryId) {
 
   const tab = (href, label, on, category) => h('a', { href, 'aria-current': on ? 'page' : null, 'data-category': category, text: label });
   root.append(
-    h('header', { class: 'head' }, h('h1', { text: 'Library' }), searchForm()),
+    h('header', { class: 'head' }, h('h1', { text: PLACES.library }), searchForm()),
     continueStrip(recent) || '',
     h('div', { class: 'tabs' },
       withAll ? tab('#/library/all', 'All', !current) : null,

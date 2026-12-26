@@ -1,6 +1,6 @@
 // New versions of the app itself. Rust downloads and installs them (update.rs); they start with the next launch.
 
-import { action, button, field, h, icon, invoke, log, settingToggle, state, toast } from './core.js';
+import { action, button, field, h, icon, invoke, isAndroid, log, settingToggle, state, toast } from './core.js';
 
 const PAUSE = 6 * 3600 * 1000;
 const PAGE = 'https://github.com/mskstanmay/Rustatsu/releases/latest';
@@ -11,7 +11,11 @@ const restart = action(() => invoke('restart_app'));
 /** Offers the restart in the navigation, where it does not get in the way of reading. */
 function offerRestart(version) {
   const nav = document.getElementById('nav');
-  if (nav.querySelector('.update')) return;
+  if (document.querySelector('.update')) return;
+  if (isAndroid) {
+    document.querySelector('.top-search').after(button('Update', restart, { kind: 'update primary' }));
+    return;
+  }
   nav.querySelector('[data-nav=settings]').before(h('button', { type: 'button', class: 'update', title: `Version ${version} is ready. Restart to use it.`, onclick: restart },
     icon('renew'), h('span', { text: 'Restart to update' })));
 }
@@ -25,7 +29,7 @@ export async function autoUpdate() {
   if (!version) return;
   log('info', `version ${version} is ready`);
   offerRestart(version);
-  if (document.getElementById('reader').hidden) toast(`Rustatsu ${version} is ready. It starts the next time you open the app.`, 7000);
+  if (document.getElementById('reader').hidden) toast(`Rustatsu ${version} is ready. ${isAndroid ? 'Press “Update” at the top to install it.' : 'It starts the next time you open the app.'}`, 7000);
 }
 
 /** The section of the settings about the version. */
@@ -35,7 +39,7 @@ export async function updateSection(app) {
   const actions = h('div', { class: 'actions' });
   const show = (next) => {
     status.textContent = next ? `Version ${next} is ready. You are still using ${version}.` : `You are using version ${version}.`;
-    actions.replaceChildren(next ? button('Restart now', restart, { kind: 'primary' }) : supported ? check : releases);
+    actions.replaceChildren(next ? button(isAndroid ? 'Install now' : 'Restart now', restart, { kind: 'primary' }) : supported ? check : releases);
   };
   const releases = button('Open the download page', action(() => invoke('open_external', { url: PAGE })));
   const check = button('Check for a new version', action(async () => {

@@ -5,7 +5,7 @@
 // from it and call its functions, and never each other's, except for turning pages.
 
 import {
-  action, browserButton, button, chapterName, dialog, errorBox, h, iconButton, invoke, isAdultTitle, isOn, log, pauseImages, prefs,
+  action, browserButton, button, chapterName, colourBars, dialog, errorBox, h, iconButton, invoke, isAdultTitle, isAndroid, isOn, log, pauseImages, prefs,
   resumeImages, saveSetting, shown, state, toast,
 } from './core.js';
 import { createAutoScroll } from './reader/autoscroll.js';
@@ -23,6 +23,11 @@ let active = null;
 
 export function closeReader() {
   active?.close();
+}
+
+/** Android's back button: closes a panel, then the reader. */
+export function readerBack() {
+  if (active && !active.panels.close()) active.close();
 }
 
 // ---------- opening ----------
@@ -80,12 +85,15 @@ export async function openReader(manga, chapters, index, { page = 0, scroll = 0,
   addBars(r);
 
   const onKey = keyHandler(r);
+  // Sent by `MainActivity` while `set_reading` says so.
+  const onVolume = (e) => { if (!document.querySelector('dialog[open]')) r.layout?.step(e.detail); };
   let awake = null;
   r.close = async () => {
     if (r.closed) return;
     r.closed = true;
     active = null;
     document.removeEventListener('keydown', onKey);
+    window.removeEventListener('volume', onVolume);
     r.stopIdle();
     r.setAuto(false);
     awake?.release().catch(() => {});
@@ -93,6 +101,10 @@ export async function openReader(manga, chapters, index, { page = 0, scroll = 0,
     r.clearLayout();
     el.hidden = true;
     el.replaceChildren();
+    if (isAndroid) {
+      invoke('set_reading', { volumeKeys: false, keepAwake: false }).catch(() => {});
+      colourBars();
+    }
     resumeImages(document.getElementById('main'));
     opener?.focus?.();
     await r.save();
@@ -107,8 +119,13 @@ export async function openReader(manga, chapters, index, { page = 0, scroll = 0,
   pauseImages(document.getElementById('main'));
   r.body.focus();
   document.addEventListener('keydown', onKey);
+  if (isAndroid) {
+    window.addEventListener('volume', onVolume);
+    invoke('set_reading', { volumeKeys: prefs.get('volumeKeys'), keepAwake: prefs.get('keepAwake') }).catch((e) => log('warn', `reading: ${e}`));
+    colourBars();
+  }
   // Keeps the screen on. The lock ends by itself while the window is hidden.
-  if (prefs.get('keepAwake')) {
+  if (prefs.get('keepAwake') && !isAndroid) {
     navigator.wakeLock?.request('screen').then((lock) => {
       if (r.closed) lock.release();
       else awake = lock;
@@ -123,13 +140,15 @@ export async function openReader(manga, chapters, index, { page = 0, scroll = 0,
 
 /** On the very first chapter: how to turn pages and where the controls are. */
 function showHint(r) {
+  const side = r.mode === 'rtl' ? 'left' : 'right';
   const ways = r.mode === 'webtoon'
     ? 'Scroll to read. The next chapter follows by itself.'
-    : `Click the ${r.mode === 'rtl' ? 'left' : 'right'} side of the page, turn the mouse wheel or press ${r.mode === 'rtl' ? '←' : '→'} for the next page.`;
+    : isAndroid ? `Swipe, or tap the ${side} side of the page for the next one.` : `Click the ${side} side of the page, turn the mouse wheel or press ${r.mode === 'rtl' ? '←' : '→'} for the next page.`;
   const hint = h('div', { class: 'reader-hint', role: 'dialog', 'aria-label': 'How to read' },
     h('h2', { text: 'How to read' }), h('p', { text: ways }),
-    h('p', { text: 'Click the middle of the page, or move to the top or bottom, to show the bars. The one at the top has the layout, chapters and bookmarks.' }),
-    h('details', {}, h('summary', { text: 'Keys' }), keyList(READER_KEYS)),
+    h('p', { text: isAndroid ? 'Tap the middle of the page to show the bars. Double tap or pinch to zoom.'
+      : 'Click the middle of the page, or move to the top or bottom, to show the bars. The one at the top has the layout, chapters and bookmarks.' }),
+    isAndroid ? null : h('details', {}, h('summary', { text: 'Keys' }), keyList(READER_KEYS)),
     h('div', { class: 'actions end' }, button('Got it', () => {
       prefs.set('readerKnown', true);
       hint.remove();
@@ -149,21 +168,24 @@ function addBars(r) {
   const chapterLabel = h('button', { class: 'chapter-label', title: 'Chapters (C)', onclick: () => r.panels.toggle('chapters') });
   const markBtn = iconButton('bookmark', 'Bookmark this page (B)', () => r.toggleBookmark(), { 'aria-pressed': 'false' });
   const autoBtn = iconButton('play', 'Scroll by itself (A)', () => r.setAuto(!r.auto), { 'aria-pressed': 'false' });
-  const top = h('div', { class: 'rbar rbar-top' },
-    iconButton('back', 'Close (Esc)', () => r.close()),
-    h('div', { class: 'rtitle' }, title, chapterLabel, r.silent ? h('span', { class: 'silent', text: 'Not kept in history' }) : null),
+  const tools = [
     markBtn,
     iconButton('save', 'Save this page (S)', (e) => r.savePage(e)),
     autoBtn,
     iconButton('grid', 'Pages (G)', () => r.panels.toggle('pages')),
     iconButton('list', 'Chapters (C)', () => r.panels.toggle('chapters')),
     iconButton('tune', 'Layout', () => r.panels.toggle('layout')),
-    iconButton('fullscreen', 'Full screen (F)', () => r.toggleFullscreen()));
+    iconButton('fullscreen', 'Full screen (F)', () => r.toggleFullscreen())];
+  const top = h('div', { class: 'rbar rbar-top' },
+    iconButton('back', 'Close (Esc)', () => r.close()),
+    h('div', { class: 'rtitle' }, title, chapterLabel, r.silent ? h('span', { class: 'silent', text: 'Not kept in history' }) : null),
+    // A phone is too narrow for them; there they are at the bottom, near the thumb.
+    isAndroid ? null : tools);
   const slider = h('input', { type: 'range', min: 1, max: 1, value: 1, 'aria-label': 'Page', oninput: () => r.goPage(Number(slider.value) - 1) });
   const counter = h('span', { class: 'counter' });
   const prevBtn = iconButton('back', 'Previous chapter (P)', () => r.goChapter(-1));
   const nextBtn = iconButton('forward', 'Next chapter (N)', () => r.goChapter(1));
-  const bottom = h('div', { class: 'rbar rbar-bottom' }, prevBtn, slider, counter, nextBtn);
+  const bottom = h('div', { class: 'rbar rbar-bottom' }, prevBtn, slider, counter, nextBtn, isAndroid ? h('div', { class: 'rtools' }, tools) : null);
   const info = h('div', { class: 'rinfo', hidden: !prefs.get('readerInfo') });
   r.body = h('div', { class: 'rbody', tabindex: '-1' });
   r.panels = createPanels(r);
@@ -279,7 +301,7 @@ function addPages(r) {
     if (!p) return;
     const path = await invoke('save_page', { source: r.manga.source, url: p.url,
       name: `${shown(r.manga).title}, ${chapterName(r.chapters[r.index])}, page ${String(r.page + 1).padStart(3, '0')}` });
-    if (path) toast(`Saved to ${path}`, 5000);
+    if (path) toast(isAndroid ? 'Page saved' : `Saved to ${path}`, 5000);
   });
 
   let run = 0;
