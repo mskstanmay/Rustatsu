@@ -515,6 +515,11 @@ impl MangaParser for MangaDex {
             .collect()
     }
 
+    fn link_url(&self, link: &url::Url) -> Option<String> {
+        let is_id = |s: &str| s.len() >= 10 && s.chars().all(|c| c.is_ascii_hexdigit() || c == '-');
+        link.path_segments()?.find(|s| is_id(s)).map(str::to_owned)
+    }
+
     async fn get_details(&self, manga: &Manga) -> Result<Manga> {
         let id = manga.url.strip_prefix('/').unwrap_or(&manga.url);
         self.details_by_id(id).await
