@@ -130,7 +130,7 @@ code, kbd { padding: 2px 6px; border-radius: 3px; background: var(--raised-2); f
 .status ul { margin-top: 8px; list-style: none; }
 .status li { padding: 12px 0; border-bottom: 1px solid var(--line); }
 .status li:last-child { border: 0; }
-h2 + .measure { margin-top: 16px; }
+h2 + .measure, .measure + .measure { margin-top: 16px; }
 
 /* ---- build ---- */
 .steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; margin: 32px 0 36px; padding-left: 1.6em; max-width: 760px; }
@@ -156,7 +156,7 @@ footer details > * + * { margin-top: 12px; }
   .hero-text::before { inset: 0 0 -20px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px), 0 100%); }
   .hero-art { height: 62vw; margin: -14px 0 0; clip-path: polygon(0 44px, 100% 0, 100% 100%, 0 100%); }
   .split, .status { grid-template-columns: 1fr; }
-  .top nav { gap: 0 14px; font-size: .94rem; }
+  .top nav { gap: 0 12px; font-size: .88rem; }
   .stage { height: auto; }
   [data-mode=strip] .stage { height: 80vh; }
   .sheet { padding: 8px 0; }

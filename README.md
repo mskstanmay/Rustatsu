@@ -31,6 +31,12 @@ application first; see [ROADMAP.md](ROADMAP.md) for the plan and current status.
 - **JSON** field names (camelCase) and enum names (`POPULARITY_ASC`, ...) match the Kotlin model.
 - **Source names** (`MANGADEX`, `MANGAPILL`, ...) match upstream's `MangaParserSource` names.
 
+## Download (Windows)
+
+Get the `.exe` from the [latest release](https://github.com/mskstanmay/Rustatsu/releases/latest) and open it; there is nothing to install. The file is
+not signed, so Windows says "Windows protected your PC" the first time: choose "More info", then "Run anyway". Only do this
+with a file from that page; its SHA-256 checksum is listed there. If Smart App Control is on, Windows may block the app completely.
+
 ## Running the desktop app
 
 From PowerShell, build the current desktop app and launch the resulting executable:
