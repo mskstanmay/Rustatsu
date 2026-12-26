@@ -267,6 +267,19 @@ MANGA68                     # dead: lists no titles; marked broken upstream
 MANGA689                    # dead: server error
 MANGAACTION                 # dead: lists no titles; marked broken upstream
 MANGAATREND                 # dead: lists no titles
+MANGABALL_BN                # empty: the site has no titles in this language
+MANGABALL_CA                # empty: the site has no titles in this language
+MANGABALL_HE                # empty: one title, without chapters in this language
+MANGABALL_IS                # empty: the site has no titles in this language
+MANGABALL_KN                # empty: the site has no titles in this language
+MANGABALL_ML                # empty: the site has no titles in this language
+MANGABALL_NE                # empty: the site has no titles in this language
+MANGABALL_SK                # empty: the site has no titles in this language
+MANGABALL_SL                # empty: the site has no titles in this language
+MANGABALL_SQ                # empty: the site has no titles in this language
+MANGABALL_SR                # empty: the site has no titles in this language
+MANGABALL_TA                # empty: the site has no titles in this language
+MANGABALL_UK                # empty: one title, without chapters in this language
 MANGABOB                    # dead: lists no titles; marked broken upstream
 MANGACIX                    # dead: connection/DNS/TLS failure
 MANGACULTIVATOR             # dead: lists no titles; marked broken upstream

@@ -1,5 +1,6 @@
-//! VortexScans and HiveComic. Port of `site/iken/IkenParser.kt`; the other three upstream
-//! subclasses moved to other platforms or are gone (December 2026).
+//! VortexScans, HiveComic, NyxScans and SanaScans. Port of `site/iken/IkenParser.kt`; the other three
+//! upstream subclasses moved to other platforms or are gone (December 2026). NyxScans and SanaScans come
+//! from kotatsu-parsers-redo; its own code for them is not needed, the API answers like the others.
 //!
 //! Upstream stopped working when the list lost its `author` and `postContent` fields, the
 //! reader lost its embedded JSON and `/series` lost its genre menu. What is read
@@ -15,6 +16,11 @@ pub static SOURCES: &[(SourceInfo, &[&str])] = &[
     (
         SourceInfo::new("HIVECOMIC", "HiveComic", "en"),
         &["hivetoons.org"],
+    ),
+    (SourceInfo::new("NYXSCANS", "Nyx Scans", "en"), &["nyxscans.com"]),
+    (
+        SourceInfo::new("SANASCANS", "Sana Scans", "en"),
+        &["sanascans.com"],
     ),
 ];
 
@@ -108,7 +114,7 @@ impl Iken {
         json.arr("posts")
             .into_iter()
             .flatten()
-            .filter(|jo| !jo.bool_or("isNovel", false))
+            .filter(|jo| !is_novel(jo))
             .filter_map(|jo| self.parse_manga(jo))
             .collect()
     }
@@ -140,7 +146,13 @@ impl Iken {
         let post = &json["post"];
         let slug = post.str_or_null("slug");
         let items = post.arr("chapters").map(Vec::as_slice).unwrap_or_default();
+        // Like in the fork, which hides the chapters SanaScans sells. The other sites say so when one is
+        // opened.
+        let hide_locked = self.base.source.name == "SANASCANS";
         map_chapters(items, true, |_, jo| {
+            if hide_locked && (jo.bool_or("isLocked", false) || !jo.bool_or("isAccessible", true)) {
+                return Ok(None);
+            }
             let series = slug.clone().or_else(|| jo["mangaPost"].str_or_null("slug"));
             let Some((series, chapter)) = series.zip(jo.str_or_null("slug")) else {
                 return Ok(None);
@@ -169,6 +181,14 @@ impl Iken {
             .map(|img| Ok(self.base.page(img.require_src()?)))
             .collect()
     }
+}
+
+fn is_novel(jo: &Value) -> bool {
+    jo.bool_or("isNovel", false)
+        || jo.str_or_null("seriesType").as_deref() == Some("NOVEL")
+        || jo
+            .str_or_null("postTitle")
+            .is_some_and(|title| title.contains("[Novel]"))
 }
 
 #[async_trait]
@@ -301,6 +321,21 @@ mod tests {
             (12, "/series/a/chapter-2", 2.0)
         );
         assert_eq!(c[1].upload_date, 1_704_153_600_000);
+    }
+
+    #[test]
+    fn sanascans_hides_sold_chapters() {
+        let chapters = json!({ "post": { "slug": "a", "chapters": [
+            { "id": 2, "slug": "chapter-2", "number": 2, "isLocked": true, "isAccessible": false },
+            { "id": 1, "slug": "chapter-1", "number": 1, "isLocked": false, "isAccessible": true }] } });
+        let count = |name: &str| {
+            let (info, domains) = SOURCES.iter().find(|(s, _)| s.name == name).unwrap();
+            Iken::new(ctx(), info, domains)
+                .parse_chapters(&chapters)
+                .unwrap()
+                .len()
+        };
+        assert_eq!((count("SANASCANS"), count("NYXSCANS")), (1, 2));
     }
 
     #[test]

@@ -40,9 +40,11 @@ pub(crate) mod prelude {
 }
 
 pub mod all {
+    pub mod comick;
     pub mod hitomila;
     pub mod holoearth;
     pub mod imhentai;
+    pub mod mangaball;
     pub mod mangadex;
     pub mod manhwa210;
     pub mod misskon;
@@ -56,6 +58,8 @@ pub mod ar {
 }
 
 pub mod en {
+    pub mod asurascans;
+    pub mod atsumoe;
     pub mod batcave;
     pub mod clonemanga;
     pub mod demonicscans;
@@ -66,6 +70,8 @@ pub mod en {
     pub mod iken;
     pub mod kewnscans;
     pub mod magusmanga;
+    pub mod mangak;
+    pub mod mangakatana;
     pub mod mangapill;
     pub mod mangatown;
     pub mod manhwa18com;
@@ -138,6 +144,7 @@ macro_rules! entries {
 /// Every hand-ported source.
 pub fn entries() -> Vec<SourceEntry> {
     let mut all = entries![
+        all::comick => ComicK,
         all::mangadex => MangaDex,
         all::hitomila => HitomiLa,
         all::holoearth => HoloEarth,
@@ -147,6 +154,8 @@ pub fn entries() -> Vec<SourceEntry> {
         all::multporn => Multporn,
         all::myreadingmanga => MyReadingManga,
         ar::rocksmanga => RocksManga,
+        en::asurascans => AsuraScans,
+        en::atsumoe => AtsuMoe,
         en::batcave => BatCave,
         en::clonemanga => CloneManga,
         en::demonicscans => DemonicScans,
@@ -155,6 +164,7 @@ pub fn entries() -> Vec<SourceEntry> {
         en::magusmanga => MagusManga,
         en::hentalk => Hentalk,
         en::kewnscans => KewnScans,
+        en::mangakatana => MangaKatana,
         en::mangapill => MangaPill,
         en::mangatown => MangaTown,
         en::manhwa18com => Manhwa18Com,
@@ -216,6 +226,18 @@ pub fn entries() -> Vec<SourceEntry> {
         info,
         factory: Arc::new(move |ctx| Arc::new(en::iken::Iken::new(ctx, info, domains))),
     }));
+    all.extend(en::mangak::SOURCES.iter().map(|(info, domains)| SourceEntry {
+        info,
+        factory: Arc::new(move |ctx| Arc::new(en::mangak::MangaK::new(ctx, info, domains))),
+    }));
+    all.extend(
+        all::mangaball::SOURCES
+            .iter()
+            .map(|(info, languages)| SourceEntry {
+                info,
+                factory: Arc::new(move |ctx| Arc::new(all::mangaball::MangaBall::new(ctx, info, languages))),
+            }),
+    );
     all.extend(all::webtoons::SOURCES.iter().map(|info| SourceEntry {
         info,
         factory: Arc::new(move |ctx| Arc::new(all::webtoons::Webtoons::new(ctx, info))),
