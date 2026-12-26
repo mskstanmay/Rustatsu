@@ -105,7 +105,8 @@ pub fn show(app: &AppHandle, mut notification: Notification) {
     }
 }
 
-/// Brings the window forward and opens `route` in it.
+/// Brings the window forward and opens `route` in it. Only notifications on Windows can be clicked so far.
+#[cfg_attr(not(windows), allow(dead_code))]
 pub fn open_route(app: &AppHandle, route: &str) {
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.unminimize();
