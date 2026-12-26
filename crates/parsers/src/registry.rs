@@ -33,6 +33,18 @@ const ONEMANGA_PACK: &str = include_str!("../sources/onemanga.toml");
 const PIZZAREADER_PACK: &str = include_str!("../sources/pizzareader.toml");
 const FOOLSLIDE_PACK: &str = include_str!("../sources/foolslide.toml");
 
+/// Sources that Kotatsu 9.4.1 did not have, and new versions of ones whose site moved or changed,
+/// taken from maintained forks of kotatsu-parsers. They win over a source of the same name in the
+/// packs above, because `all_sources` keeps the first one.
+mod updates {
+    pub const MADARA: &str = include_str!("../sources/updates/madara.toml");
+    pub const MANGAREADER: &str = include_str!("../sources/updates/mangareader.toml");
+    pub const ZEISTMANGA: &str = include_str!("../sources/updates/zeistmanga.toml");
+    pub const ONEMANGA: &str = include_str!("../sources/updates/onemanga.toml");
+    pub const PIZZAREADER: &str = include_str!("../sources/updates/pizzareader.toml");
+    pub const FOOLSLIDE: &str = include_str!("../sources/updates/foolslide.toml");
+}
+
 /// Sources hidden from the app because they failed live checks (dead, anti-bot blocked,
 /// upstream-broken). One `NAME  # reason` per line; regenerate from a `check-reading`
 /// run rather than guessing. Rustatsu-only: upstream has no equivalent list.
@@ -98,23 +110,23 @@ pub fn all_sources() -> &'static [SourceEntry] {
     static SOURCES: OnceLock<Vec<SourceEntry>> = OnceLock::new();
     SOURCES.get_or_init(|| {
         let mut all = sites::entries();
-        extend::<Madara>(&mut all, "madara", &[MADARA_PACK, engines::madara::HAND_PACK]);
+        extend::<Madara>(&mut all, "madara", &[updates::MADARA, MADARA_PACK, engines::madara::HAND_PACK]);
         extend::<MangaReader>(
             &mut all,
             "mangareader",
-            &[MANGAREADER_PACK, engines::mangareader::HAND_PACK],
+            &[updates::MANGAREADER, MANGAREADER_PACK, engines::mangareader::HAND_PACK],
         );
         extend::<ZeistManga>(
             &mut all,
             "zeistmanga",
-            &[ZEISTMANGA_PACK, engines::zeistmanga::HAND_PACK],
+            &[updates::ZEISTMANGA, ZEISTMANGA_PACK, engines::zeistmanga::HAND_PACK],
         );
-        extend::<OneManga>(&mut all, "onemanga", &[ONEMANGA_PACK]);
-        extend::<PizzaReader>(&mut all, "pizzareader", &[PIZZAREADER_PACK]);
+        extend::<OneManga>(&mut all, "onemanga", &[updates::ONEMANGA, ONEMANGA_PACK]);
+        extend::<PizzaReader>(&mut all, "pizzareader", &[updates::PIZZAREADER, PIZZAREADER_PACK]);
         extend::<FoolSlide>(
             &mut all,
             "foolslide",
-            &[FOOLSLIDE_PACK, engines::foolslide::HAND_PACK],
+            &[updates::FOOLSLIDE, FOOLSLIDE_PACK, engines::foolslide::HAND_PACK],
         );
         extend::<FuzzyDoodle>(&mut all, "fuzzydoodle", &[engines::fuzzydoodle::HAND_PACK]);
         extend::<Gallery>(&mut all, "gallery", &[engines::gallery::HAND_PACK]);

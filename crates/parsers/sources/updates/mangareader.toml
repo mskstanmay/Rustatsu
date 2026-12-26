@@ -1,0 +1,675 @@
+# candidates
+
+[[source]]
+name = "ALCEASCAN__REDO"
+title = "AlceaScan"
+locale = "id"
+domains = ["alceacomic.my.id"]
+page_size = 20
+search_page_size = 10
+source_locale = "en"
+origin = "mangareader/id/AlceaScan.kt"
+
+[[source]]
+name = "APKOMIK__REDO"
+title = "Apkomik"
+locale = "id"
+domains = ["01.apkomik.com"]
+page_size = 20
+search_page_size = 10
+source_locale = "en"
+origin = "mangareader/id/Apkomik.kt"
+
+[[source]]
+name = "ARENASCANS__REDO"
+title = "Arenascans"
+locale = "en"
+domains = ["arenascan.com"]
+page_size = 20
+search_page_size = 10
+origin = "mangareader/en/ArenaScans.kt"
+
+[[source]]
+name = "ATHREASCANS__REDO"
+title = "AthreaScans"
+locale = "en"
+domains = ["athreascans.com"]
+page_size = 20
+search_page_size = 10
+select_test_script = "script:containsData(ts_reader.run)"
+origin = "mangareader/en/AthreaScans.kt"
+
+[[source]]
+name = "BIRDMANGA__REDO"
+title = "BirdManga"
+locale = "en"
+domains = ["birdmanga.com"]
+page_size = 20
+search_page_size = 10
+encoded_src = true
+tags_exclusion_supported = false
+origin = "mangareader/en/BirdManga.kt"
+
+[[source]]
+name = "CARTELDEMANHWAS__REDO"
+title = "Cartel De Manhwas"
+locale = "es"
+domains = ["cartelmanhwas.net"]
+page_size = 20
+search_page_size = 20
+date_pattern = "MMM d, yyyy"
+list_url = "/series"
+origin = "mangareader/es/CartelDeManhwas.kt"
+
+[[source]]
+name = "COMIC21__REDO"
+title = "Comic21"
+locale = "id"
+domains = ["comic21.me"]
+page_size = 20
+search_page_size = 10
+source_locale = "en"
+tags_exclusion_supported = false
+origin = "mangareader/id/Comic21.kt"
+
+[[source]]
+name = "CULTURESUBS__REDO"
+title = "CultureSubs"
+locale = "tr"
+domains = ["culturesubs.com"]
+page_size = 20
+search_page_size = 10
+multiple_tags_supported = false
+origin = "mangareader/tr/CultureSubs.kt"
+
+[[source]]
+name = "DRAGONMANGA__REDO"
+title = "DragonManga"
+locale = "th"
+content_type = "HENTAI"
+domains = ["www.dragon-manga.com"]
+page_size = 40
+search_page_size = 10
+origin = "mangareader/th/DragonManga.kt"
+
+[[source]]
+name = "FRANXXMANGAS__REDO"
+title = "FranxxMangas"
+locale = "pt"
+domains = ["franxxmangas.net"]
+page_size = 10
+search_page_size = 10
+origin = "mangareader/pt/FranxxMangas.kt"
+
+[[source]]
+name = "KOMIKINDO_LIVE__REDO"
+title = "Komikindo.live"
+locale = "id"
+content_type = "HENTAI"
+domains = ["komikindo.live"]
+page_size = 20
+search_page_size = 10
+date_pattern = "MMMM d, yyyy"
+origin = "mangareader/id/KomikIndoLive.kt"
+
+[[source]]
+name = "KOMIKLOKAL__REDO"
+title = "KomikLokal"
+locale = "id"
+domains = ["komikmu.top"]
+page_size = 20
+search_page_size = 10
+date_pattern = "MMM d, yyyy"
+list_url = "/komik"
+source_locale = "en"
+origin = "mangareader/id/KomikLokalParser.kt"
+
+[[source]]
+name = "KOMIKMAMA__REDO"
+title = "KomikMama"
+locale = "id"
+domains = ["komikmama.online"]
+page_size = 30
+search_page_size = 10
+list_url = "/komik"
+origin = "mangareader/id/KomikMama.kt"
+
+[[source]]
+name = "KOMIKSIN_CO__REDO"
+title = "Komiksin"
+locale = "id"
+domains = ["komiksin.net"]
+page_size = 20
+search_page_size = 10
+date_pattern = "MMM d, yyyy"
+tags_exclusion_supported = false
+origin = "mangareader/id/Komiksin.kt"
+
+[[source]]
+name = "LAGOONSCANS__REDO"
+title = "Lagoon Scans"
+locale = "en"
+domains = ["lagoonscans.com"]
+page_size = 20
+search_page_size = 10
+origin = "mangareader/en/LagoonScans.kt"
+
+[[source]]
+name = "LUNARHENTAI__REDO"
+title = "GloryScans"
+locale = "fr"
+domains = ["gloryscans.fr"]
+page_size = 40
+search_page_size = 10
+tags_exclusion_supported = false
+origin = "mangareader/fr/LunarHentai.kt"
+
+[[source]]
+name = "LUNARSCANS__REDO"
+title = "LunarScans"
+locale = "fr"
+domains = ["lunarscans.fr"]
+page_size = 20
+search_page_size = 10
+tags_exclusion_supported = false
+origin = "mangareader/fr/LunarScans.kt"
+
+[[source]]
+name = "LUVYAA__REDO"
+title = "Luvyaa"
+locale = "id"
+content_type = "HENTAI"
+domains = ["v4.luvyaa.co"]
+page_size = 20
+search_page_size = 10
+date_pattern = "MMM d, yyyy"
+tags_exclusion_supported = false
+origin = "mangareader/id/Luvyaa.kt"
+
+[[source]]
+name = "MANGACIM__REDO"
+title = "Mangacim"
+locale = "tr"
+domains = ["mangacim.com.tr"]
+page_size = 20
+search_page_size = 20
+date_pattern = "MMM d, yyyy"
+origin = "mangareader/tr/Mangacim.kt"
+
+[[source]]
+name = "MANGAGOJO__REDO"
+title = "MangaGojo"
+locale = "en"
+domains = ["mangagojo.com"]
+page_size = 30
+search_page_size = 20
+origin = "mangareader/en/MangaGojo.kt"
+
+[[source]]
+name = "MANGAJP__REDO"
+title = "MangaJp"
+locale = "ja"
+domains = ["mangajp.top"]
+page_size = 54
+search_page_size = 10
+source_locale = "en"
+tags_exclusion_supported = false
+origin = "mangareader/ja/MangaJp.kt"
+
+[[source]]
+name = "MANGAKINGS__REDO"
+title = "MangaKings"
+locale = "tr"
+domains = ["mangakings.com.tr"]
+page_size = 20
+search_page_size = 10
+tags_exclusion_supported = false
+origin = "mangareader/tr/MangaKings.kt"
+
+[[source]]
+name = "MANGAKITA__REDO"
+title = "MangaKita"
+locale = "id"
+domains = ["mangakita.id"]
+page_size = 20
+search_page_size = 10
+source_locale = "en"
+tags_exclusion_supported = false
+origin = "mangareader/id/MangakKita.kt"
+
+[[source]]
+name = "MANGAKOLEJI__REDO"
+title = "MangaKoleji"
+locale = "tr"
+domains = ["mangakoleji.com"]
+page_size = 20
+search_page_size = 10
+tags_exclusion_supported = true
+origin = "mangareader/tr/MangaKoleji.kt"
+
+[[source]]
+name = "MANGAMATE__REDO"
+title = "MangaMate"
+locale = "ja"
+domains = ["manga-mate.org"]
+page_size = 10
+search_page_size = 10
+date_pattern = "M月 d, yyyy"
+source_locale = "en"
+tags_exclusion_supported = false
+origin = "mangareader/ja/MangaMate.kt"
+
+[[source]]
+name = "MANGAOKUTR__REDO"
+title = "MangaOkuTr"
+locale = "tr"
+domains = ["mangaokutr.net"]
+page_size = 25
+search_page_size = 20
+origin = "mangareader/tr/Mangaokutr.kt"
+
+[[source]]
+name = "MANGASCHAN__REDO"
+title = "MangasChan"
+locale = "pt"
+domains = ["mangaschan.net"]
+page_size = 20
+search_page_size = 20
+date_pattern = "MMMM d, yyyy"
+origin = "mangareader/pt/MangasChan.kt"
+
+[[source]]
+name = "MANGASHIRO__REDO"
+title = "MangaShiro"
+locale = "id"
+domains = ["mangashiro.me"]
+page_size = 20
+search_page_size = 10
+source_locale = "en"
+tags_exclusion_supported = false
+origin = "mangareader/id/MangaShiro.kt"
+
+[[source]]
+name = "MANGASONLINE__REDO"
+title = "MangasOnline"
+locale = "pt"
+domains = ["mangasonline.cc"]
+page_size = 20
+search_page_size = 10
+tags_exclusion_supported = false
+origin = "mangareader/pt/MangasOnline.kt"
+
+[[source]]
+name = "MANHUASCANUS__REDO"
+title = "ManhuaScan.Us"
+locale = "en"
+content_type = "HENTAI"
+domains = ["manhuascan.us"]
+page_size = 30
+search_page_size = 30
+date_pattern = "dd-MM-yyyy"
+list_url = "/manga-list"
+origin = "mangareader/en/ManhuaScanUs.kt"
+
+[[source]]
+name = "MANHWAPLUS__REDO"
+title = "ManhwaPlus"
+locale = "id"
+content_type = "HENTAI"
+domains = ["manhwablue.com"]
+page_size = 20
+search_page_size = 10
+list_url = "/komik"
+source_locale = "en"
+tags_exclusion_supported = false
+origin = "mangareader/id/ManhwaPlus.kt"
+
+[[source]]
+name = "MANJANOON_EN__REDO"
+title = "NoonScan.net"
+locale = "en"
+domains = ["noonscan.net"]
+page_size = 20
+search_page_size = 10
+tags_exclusion_supported = false
+origin = "mangareader/en/Manjanoon.kt"
+
+[[source]]
+name = "MASTERKOMIK__REDO"
+title = "Tenshi"
+locale = "id"
+domains = ["tenshi01.id"]
+page_size = 20
+search_page_size = 20
+date_pattern = "MMM d, yyyy"
+list_url = "/komik"
+origin = "mangareader/id/MasterKomik.kt"
+
+[[source]]
+name = "MONZEEKOMIK__REDO"
+title = "MonzeeKomik"
+locale = "id"
+domains = ["monzee01.my.id"]
+page_size = 30
+search_page_size = 10
+source_locale = "en"
+tags_exclusion_supported = false
+origin = "mangareader/id/MonzeeKomik.kt"
+
+[[source]]
+name = "NGOMIK__REDO"
+title = "Ngomik"
+locale = "id"
+domains = ["id.ngomik.cloud"]
+page_size = 20
+search_page_size = 5
+source_locale = "en"
+origin = "mangareader/id/Ngomik.kt"
+
+[[source]]
+name = "NOONSCAN__REDO"
+title = "NoonScan.com"
+locale = "ar"
+domains = ["noonscan.com"]
+page_size = 20
+search_page_size = 10
+origin = "mangareader/ar/NoonScan.kt"
+
+[[source]]
+name = "NOROMAX__REDO"
+title = "Noromax"
+locale = "id"
+domains = ["noromax02.my.id"]
+page_size = 20
+search_page_size = 10
+source_locale = "en"
+tags_exclusion_supported = false
+origin = "mangareader/id/Noromax.kt"
+
+[[source]]
+name = "OTSUGAMI__REDO"
+title = "Otsugami"
+locale = "id"
+domains = ["otsugami.id"]
+page_size = 40
+search_page_size = 10
+source_locale = "en"
+origin = "mangareader/id/Otsugami.kt"
+
+[[source]]
+name = "PRUNUSSCANS__REDO"
+title = "PrunusScans"
+locale = "tr"
+domains = ["prunusscans.com"]
+page_size = 20
+search_page_size = 10
+origin = "mangareader/tr/PrunusScans.kt"
+
+[[source]]
+name = "RAVENSCANS__REDO"
+title = "RavenScans"
+locale = "en"
+domains = ["ravenscans.org"]
+page_size = 95
+search_page_size = 28
+date_pattern = "MMM d, yyyy"
+list_url = "/manga"
+tags_exclusion_supported = false
+origin = "mangareader/en/RavenScans.kt"
+
+[[source]]
+name = "SASANGEYOU__REDO"
+title = "Sasangeyou"
+locale = "id"
+domains = ["sasangeyou.net"]
+page_size = 25
+search_page_size = 10
+tags_exclusion_supported = false
+origin = "mangareader/id/Sasangeyou.kt"
+
+[[source]]
+name = "SIIKOMIK__REDO"
+title = "SiiKomik"
+locale = "id"
+domains = ["siikomik.fun"]
+page_size = 20
+search_page_size = 10
+search_supported = false
+tags_exclusion_supported = false
+origin = "mangareader/id/SiiKomik.kt"
+
+[[source]]
+name = "SILENCESCAN__REDO"
+title = "SilenceScan"
+locale = "pt"
+content_type = "HENTAI"
+domains = ["silencescan.com.br"]
+page_size = 35
+search_page_size = 35
+date_pattern = "MMM d, yyyy"
+origin = "mangareader/pt/Silencescan.kt"
+
+[[source]]
+name = "SKY_MANGA__REDO"
+title = "SkyManga"
+locale = "en"
+domains = ["skymanga.work"]
+page_size = 20
+search_page_size = 20
+date_pattern = "dd-MM-yyy"
+list_url = "/manga-list"
+origin = "mangareader/en/SkyManga.kt"
+
+[[source]]
+name = "SNOWMACHINETRANSLATION__REDO"
+title = "Snow Machine Translation"
+locale = "en"
+domains = ["snowmachinetranslation.com"]
+page_size = 24
+search_page_size = 10
+list_url = "/manga"
+origin = "mangareader/en/SnowMachineTranslation.kt"
+
+[[source]]
+name = "TECNOSCANS__REDO"
+title = "TecnoScans"
+locale = "en"
+domains = ["olyteconscans.xyz"]
+page_size = 20
+search_page_size = 10
+tags_exclusion_supported = false
+origin = "mangareader/en/TecnoScans.kt"
+
+[[source]]
+name = "UCHUUJINMANGAS__REDO"
+title = "Uchuujin Mangas"
+locale = "es"
+domains = ["uchuujinmangas.com"]
+page_size = 20
+search_page_size = 10
+date_pattern = "d 'de' MMMM 'de' yyyy"
+origin = "mangareader/es/UchuujinMangas.kt"
+
+[[source]]
+name = "VARNASCAN__REDO"
+title = "VarnaScan"
+locale = "en"
+domains = ["varnascan.xyz"]
+page_size = 20
+search_page_size = 10
+origin = "mangareader/en/VarnaScan.kt"
+
+[[source]]
+name = "VFSCAN__REDO"
+title = "VfScan"
+locale = "fr"
+domains = ["www.vfscan.net"]
+page_size = 18
+search_page_size = 18
+tags_exclusion_supported = false
+origin = "mangareader/fr/VfScan.kt"
+
+[[source]]
+name = "VIOLETSCANS__REDO"
+title = "VioletScans"
+locale = "en"
+domains = ["violetmanga.com"]
+page_size = 20
+search_page_size = 10
+list_url = "/comics"
+origin = "mangareader/en/VioletScans.kt"
+
+[[source]]
+name = "VOIDSCANS_CO__REDO"
+title = "VoidScans"
+locale = "en"
+domains = ["voidscans.co"]
+page_size = 30
+search_page_size = 42
+origin = "mangareader/en/VoidScansCo.kt"
+
+[[source]]
+name = "WITCHSCANS__REDO"
+title = "WitchScans"
+locale = "en"
+domains = ["witchscans.com"]
+page_size = 20
+search_page_size = 10
+tags_exclusion_supported = false
+origin = "mangareader/en/WitchScans.kt"
+
+[[source]]
+name = "WITCOMICS__REDO"
+title = "WitComics"
+locale = "it"
+domains = ["www.witcomics.net"]
+page_size = 5
+search_page_size = 10
+tags_exclusion_supported = false
+origin = "mangareader/it/WitComics.kt"
+
+[[source]]
+name = "YDCOMICS__REDO"
+title = "YdComics"
+locale = "en"
+domains = ["yd-comics.com"]
+page_size = 20
+search_page_size = 10
+list_url = "/index.php/series"
+origin = "mangareader/en/YdComics.kt"
+
+[[source]]
+name = "KOFISCANS__WAKEUP"
+title = "KofiScans"
+locale = "id"
+domains = ["ch1.isekaikomik.site"]
+page_size = 20
+search_page_size = 10
+source_locale = "en"
+origin = "mangareader/id/KofiScans.kt"
+
+[[source]]
+name = "KOMIKINDO_LIVE__WAKEUP"
+title = "Komikindo.live"
+locale = "id"
+content_type = "HENTAI"
+domains = ["komikindo.click"]
+page_size = 20
+search_page_size = 10
+date_pattern = "MMMM d, yyyy"
+origin = "mangareader/id/KomikIndoLive.kt"
+
+[[source]]
+name = "MADARASCANS__WAKEUP"
+title = "Madara Scans"
+locale = "en"
+domains = ["madarascans.net"]
+page_size = 30
+search_page_size = 10
+list_url = "/series"
+tags_exclusion_supported = false
+origin = "mangareader/en/MadaraScans.kt"
+
+[[source]]
+name = "MANGANOON__WAKEUP"
+title = "MangaNoon"
+locale = "ar"
+domains = ["vrnoin.site"]
+page_size = 24
+search_page_size = 10
+tags_exclusion_supported = false
+origin = "mangareader/ar/MangaNoon.kt"
+
+[[source]]
+name = "MANHWALIST_ORG__WAKEUP"
+title = "ManhwaList.org"
+locale = "id"
+domains = ["ch1.isekaikomik.site"]
+page_size = 30
+search_page_size = 10
+list_url = "/manga"
+source_locale = "en"
+tags_exclusion_supported = false
+origin = "mangareader/id/ManhwaListOrg.kt"
+
+[[source]]
+name = "POTATOMANGA__WAKEUP"
+title = "PotatoManga"
+locale = "ar"
+domains = ["potatomanga.xyz"]
+page_size = 30
+search_page_size = 10
+list_url = "/series"
+tags_exclusion_supported = false
+origin = "mangareader/ar/PotatoManga.kt"
+
+[[source]]
+name = "KOMIKMAMA__SHIRO"
+title = "KomikMama"
+locale = "id"
+domains = ["komikmama.lat"]
+page_size = 30
+search_page_size = 10
+list_url = "/komik"
+origin = "mangareader/id/KomikMama.kt"
+
+[[source]]
+name = "MANGAOKUTR__SHIRO"
+title = "MangaOkuTr"
+locale = "tr"
+domains = ["mangaokutr.com"]
+page_size = 25
+search_page_size = 20
+origin = "mangareader/tr/Mangaokutr.kt"
+
+[[source]]
+name = "NOROMAX__SHIRO"
+title = "Noromax"
+locale = "id"
+domains = ["noromax01.my.id"]
+page_size = 20
+search_page_size = 10
+source_locale = "en"
+tags_exclusion_supported = false
+origin = "mangareader/id/Noromax.kt"
+
+[[source]]
+name = "RIMUSCANS__SHIRO"
+title = "RimuScans"
+locale = "fr"
+domains = ["rimuscans.com"]
+page_size = 30
+search_page_size = 10
+origin = "mangareader/fr/RimuScans.kt"
+
+[[source]]
+name = "YURILAB__SHIRO"
+title = "YuriLab"
+locale = "id"
+content_type = "HENTAI"
+domains = ["yurilabs.my.id"]
+page_size = 20
+search_page_size = 10
+source_locale = "en"
+tags_exclusion_supported = false
+origin = "mangareader/id/YuriLab.kt"

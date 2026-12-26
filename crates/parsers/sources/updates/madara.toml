@@ -1,0 +1,934 @@
+# candidates
+
+[[source]]
+name = "ALLPORN_COMIC__REDO"
+title = "AllPornComic"
+locale = "en"
+content_type = "HENTAI"
+domains = ["allporncomic.com"]
+page_size = 24
+date_pattern = "MMMM dd, yyyy"
+list_url = "porncomic/"
+tag_prefix = "porncomic-cat/"
+without_ajax = true
+origin = "madara/en/AllPornComic.kt"
+
+[[source]]
+name = "ANCIENTCOMICS__REDO"
+title = "AncientComics"
+locale = "pt"
+domains = ["ancientcomics.com.br"]
+date_pattern = "dd/MM/yyyy"
+without_ajax = true
+origin = "madara/pt/AncientComics.kt"
+
+[[source]]
+name = "ASURASCANSTR__REDO"
+title = "AsuraScansTR"
+locale = "tr"
+domains = ["asurascans.com.tr"]
+tag_prefix = "tur/"
+origin = "madara/tr/AsuraScansTR.kt"
+
+[[source]]
+name = "BANANA_MANGA__REDO"
+title = "BananaManga"
+locale = "en"
+domains = ["bananamanga.net"]
+page_size = 20
+origin = "madara/en/BananaManga.kt"
+
+[[source]]
+name = "BLUESOLO__REDO"
+title = "BlueSolo"
+locale = "fr"
+domains = ["www1.bluesolo.org"]
+page_size = 10
+date_pattern = "d MMMM yyyy"
+origin = "madara/fr/BlueSolo.kt"
+
+[[source]]
+name = "BURNINGSCANS__REDO"
+title = "BurningScans"
+locale = "pt"
+domains = ["burningscans.com"]
+date_pattern = "dd/MM/yyyy"
+origin = "madara/pt/BurningScans.kt"
+
+[[source]]
+name = "CABAREDOWATAME__REDO"
+title = "DessertScan"
+locale = "pt"
+domains = ["cabaredowatame.site"]
+page_size = 10
+date_pattern = "dd/MM/yyyy"
+origin = "madara/pt/Cabaredowatame.kt"
+
+[[source]]
+name = "COMICARAB__REDO"
+title = "ComicArab"
+locale = "ar"
+domains = ["comicarab.com"]
+page_size = 24
+date_pattern = "d MMMM، yyyy"
+origin = "madara/ar/ComicArab.kt"
+
+[[source]]
+name = "COMIZ__REDO"
+title = "Comiz"
+locale = "en"
+content_type = "HENTAI"
+domains = ["v2.comiz.net"]
+page_size = 10
+origin = "madara/en/Comiz.kt"
+
+[[source]]
+name = "DECCALSCANS__REDO"
+title = "DeccalScans"
+locale = "tr"
+content_type = "HENTAI"
+domains = ["fuchscans.com"]
+tag_prefix = "turler/"
+origin = "madara/tr/DeccalScans.kt"
+
+[[source]]
+name = "DREAMSCAN__REDO"
+title = "DreamScan"
+locale = "pt"
+domains = ["fairydream.com.br"]
+origin = "madara/pt/DreamScan.kt"
+
+[[source]]
+name = "ELITEMANGA__REDO"
+title = "EliteManga"
+locale = "en"
+domains = ["www.beinmanga.com"]
+origin = "madara/en/EliteManga.kt"
+
+[[source]]
+name = "EMPERORSCAN__REDO"
+title = "EmperorScan"
+locale = "es"
+domains = ["imperiomanhua.com"]
+date_pattern = "MMMM dd, yyyy"
+select_desc = "div.summary_content div.post-content_item:has(h5:contains(Sinopsis)) div"
+without_ajax = true
+origin = "madara/es/EmperorScan.kt"
+
+[[source]]
+name = "EPSILONSCAN__REDO"
+title = "EpsilonScan"
+locale = "fr"
+content_type = "HENTAI"
+domains = ["beta.epsilonscan.to"]
+date_pattern = "dd/MM/yy"
+without_ajax = true
+origin = "madara/fr/EpsilonscanParser.kt"
+
+[[source]]
+name = "EPSILONSOFT__REDO"
+title = "EpsilonSoft"
+locale = "fr"
+domains = ["beta.epsilonsoft.to"]
+date_pattern = "dd/MM/yy"
+without_ajax = true
+origin = "madara/fr/EpsilonSoft.kt"
+
+[[source]]
+name = "EROMANHWA__REDO"
+title = "EroManhwa"
+locale = ""
+content_type = "HENTAI"
+domains = ["eromanhwa.org"]
+source_locale = "en"
+origin = "madara/all/EroManhwa.kt"
+
+[[source]]
+name = "FBSQUADS__REDO"
+title = "FbSquads"
+locale = "pt"
+content_type = "HENTAI"
+domains = ["fbsquadx.com"]
+date_pattern = "dd/MM/yyyy"
+origin = "madara/pt/Fbsquads.kt"
+
+[[source]]
+name = "FECOMICC__REDO"
+title = "Fecomic"
+locale = "vi"
+domains = ["mangasup.net"]
+page_size = 9
+date_pattern = "dd/MM/yyyy"
+list_url = "comic/"
+tag_prefix = "the-loai/"
+origin = "madara/vi/Fecomicc.kt"
+
+[[source]]
+name = "FOXWHITE__REDO"
+title = "FoxWhite"
+locale = "pt"
+domains = ["foxwhite.com.br"]
+origin = "madara/pt/FoxWhite.kt"
+
+[[source]]
+name = "GRIMELEK__REDO"
+title = "Grimelek"
+locale = "tr"
+domains = ["siyahmelek.org"]
+page_size = 20
+date_pattern = "d MMMM yyyy"
+list_url = "seri/"
+origin = "madara/tr/Grimelek.kt"
+
+[[source]]
+name = "HIKARISCAN__REDO"
+title = "HikariScan"
+locale = "pt"
+domains = ["hikariscan.org"]
+origin = "madara/pt/HikariScan.kt"
+
+[[source]]
+name = "HIPERCOOL__REDO"
+title = "Hipercool"
+locale = "pt"
+content_type = "HENTAI"
+domains = ["hiper.cool"]
+page_size = 20
+style_page = ""
+tag_prefix = "manga-tag/"
+origin = "madara/pt/Hipercool.kt"
+
+[[source]]
+name = "IMPARATORMANGA__REDO"
+title = "ImparatorManga"
+locale = "tr"
+domains = ["www.imparatormanga.com"]
+origin = "madara/tr/ImparatorManga.kt"
+
+[[source]]
+name = "IMPERIOSCANS__REDO"
+title = "ImperioScans"
+locale = "pt"
+domains = ["imperioscans.com.br"]
+date_pattern = "dd/MM/yyyy"
+origin = "madara/pt/ImperioScans.kt"
+
+[[source]]
+name = "JELLYRING__REDO"
+title = "Jellyring"
+locale = "tr"
+domains = ["jellyring.co"]
+origin = "madara/tr/Jellyring.kt"
+
+[[source]]
+name = "JIANGZAITOON__REDO"
+title = "JiangzaiToon"
+locale = "tr"
+content_type = "HENTAI"
+domains = ["jiangzaitoon.top"]
+date_pattern = "d MMMM yyyy"
+post_req = true
+origin = "madara/tr/Jiangzaitoon.kt"
+
+[[source]]
+name = "KEDI__REDO"
+title = "Kedi"
+locale = "tr"
+domains = ["kedi.to"]
+date_pattern = "d MMMM yyyy"
+tag_prefix = "tur/"
+origin = "madara/tr/Kedi.kt"
+
+[[source]]
+name = "KLIKMANGA__REDO"
+title = "KlikManga"
+locale = "id"
+content_type = "HENTAI"
+domains = ["klikmanga.org"]
+page_size = 36
+date_pattern = "MMM d, yyyy"
+tag_prefix = "genre/"
+origin = "madara/id/KlikManga.kt"
+
+[[source]]
+name = "LADYESTELARSCAN__REDO"
+title = "LadyEstelarScan"
+locale = "pt"
+domains = ["ladyestelarscan.com.br"]
+page_size = 10
+date_pattern = "dd/MM/yyyy"
+origin = "madara/pt/LadyestelarScan.kt"
+
+[[source]]
+name = "LILYUMFANSUB__REDO"
+title = "LilyumFansub"
+locale = "tr"
+domains = ["lilyumfansub.com.tr"]
+page_size = 16
+origin = "madara/tr/LilyumFansub.kt"
+
+[[source]]
+name = "LKSCANLATION__REDO"
+title = "LkScanlation"
+locale = "es"
+domains = ["lkscanlation.com"]
+list_url = "manhwa/"
+tag_prefix = "manhwa-genre/"
+origin = "madara/es/LkScanlation.kt"
+
+[[source]]
+name = "MANGABEE__REDO"
+title = "MangaBee"
+locale = "en"
+content_type = "HENTAI"
+domains = ["mangazin.org"]
+date_pattern = "MM/dd/yyyy"
+origin = "madara/en/MangaBee.kt"
+
+[[source]]
+name = "MANGACLASH__REDO"
+title = "ToonClash"
+locale = "en"
+domains = ["toonclash.com"]
+page_size = 18
+date_pattern = "MM/dd/yyyy"
+without_ajax = true
+origin = "madara/en/Mangaclash.kt"
+
+[[source]]
+name = "MANGAFORFREE__REDO"
+title = "MangaForFree"
+locale = "en"
+content_type = "HENTAI"
+domains = ["mangaforfree.com"]
+page_size = 20
+select_chapter = "li.wp-manga-chapter:not(:contains(Raw))"
+without_ajax = true
+origin = "madara/en/MangaForFree.kt"
+
+[[source]]
+name = "MANGAGEZGINI__REDO"
+title = "MangaGezgini"
+locale = "tr"
+domains = ["mangagezginim.com"]
+page_size = 20
+date_pattern = "dd/MM/yyyy"
+origin = "madara/tr/MangaGezgini.kt"
+
+[[source]]
+name = "MANGAHONA__REDO"
+title = "MangaHona"
+locale = "pl"
+domains = ["mangahona.pl"]
+date_pattern = "yyyy-MM-dd"
+origin = "madara/pl/MangaHona.kt"
+
+[[source]]
+name = "MANGALAND__REDO"
+title = "MangaLand"
+locale = "es"
+content_type = "HENTAI"
+domains = ["mangaland.net"]
+origin = "madara/es/MangaLand.kt"
+
+[[source]]
+name = "MANGAOWLBLOG__REDO"
+title = "MangaOwlnet.com"
+locale = "en"
+domains = ["mangaowlnet.com"]
+origin = "madara/en/MangaOwlBlog.kt"
+
+[[source]]
+name = "MANGAOWL_ONE__REDO"
+title = "MangaOwl.one"
+locale = "en"
+content_type = "HENTAI"
+domains = ["mangaowl.one"]
+post_req = true
+origin = "madara/en/MangaowlOne.kt"
+
+[[source]]
+name = "MANGAOWL_US__REDO"
+title = "MangaOwlYaoi"
+locale = "en"
+content_type = "HENTAI"
+domains = ["mangaowlyaoi.com"]
+origin = "madara/en/MangaOwlUs.kt"
+
+[[source]]
+name = "MANGAPEAK__REDO"
+title = "MangaPeak"
+locale = "ar"
+domains = ["mangapeak.org"]
+origin = "madara/ar/MangaPeak.kt"
+
+[[source]]
+name = "MANGARUBY__REDO"
+title = "MangaRuby"
+locale = "en"
+domains = ["mangaruby.com"]
+page_size = 10
+origin = "madara/en/MangaRuby.kt"
+
+[[source]]
+name = "MANGASEHRI__REDO"
+title = "MangaSehri.com"
+locale = "tr"
+domains = ["manga-sehri.com"]
+page_size = 18
+date_pattern = "dd/MM/yyyy"
+origin = "madara/tr/Mangasehri.kt"
+
+[[source]]
+name = "MANGASTARZ__REDO"
+title = "Manga-Starz"
+locale = "ar"
+domains = ["manga-starz.net"]
+page_size = 10
+date_pattern = "d MMMM، yyyy"
+style_page = ""
+without_ajax = true
+origin = "madara/ar/MangaStarz.kt"
+
+[[source]]
+name = "MANGATILKISI__REDO"
+title = "MangaTilkisi"
+locale = "tr"
+domains = ["www.mangatilkisi.net"]
+page_size = 18
+date_pattern = "dd/MM/yyyy"
+origin = "madara/tr/MangaTilkisi.kt"
+
+[[source]]
+name = "MANGATX_GG__REDO"
+title = "MangaTx.gg"
+locale = "en"
+domains = ["mangatx.gg"]
+origin = "madara/en/MangaTxGg.kt"
+
+[[source]]
+name = "MANGAYY__REDO"
+title = "MangaYY"
+locale = "en"
+domains = ["mangayy.org"]
+date_pattern = "dd MMMM, yyyy"
+origin = "madara/en/MangaYY.kt"
+
+[[source]]
+name = "MANGAZIN__REDO"
+title = "MangaZin"
+locale = "en"
+domains = ["mangazin.org"]
+origin = "madara/en/MangaZin.kt"
+
+[[source]]
+name = "MANHUASY__REDO"
+title = "ManhuaSy"
+locale = "en"
+domains = ["www.manhuasy.com"]
+list_url = "manhua/"
+tag_prefix = "manhua-genre/"
+origin = "madara/en/Manhuasy.kt"
+
+[[source]]
+name = "MANHWA18APP__REDO"
+title = "Manhwa18.app"
+locale = "en"
+content_type = "HENTAI"
+domains = ["manhwa18.app"]
+post_req = true
+origin = "madara/en/Manhwa18App.kt"
+
+[[source]]
+name = "MANHWANEW__REDO"
+title = "ManhwaNew"
+locale = "en"
+domains = ["manhwanew.com"]
+date_pattern = "MM/dd/yyyy"
+origin = "madara/en/ManhwaNew.kt"
+
+[[source]]
+name = "MANTRAZSCAN__REDO"
+title = "MantrazScan"
+locale = "es"
+domains = ["mantrazscan.org"]
+date_pattern = "dd/MM/yyyy"
+tag_prefix = "generos-de-manga/"
+origin = "madara/es/MantrazScan.kt"
+
+[[source]]
+name = "MANYTOON_CLUB__REDO"
+title = "ManyToon.club"
+locale = ""
+content_type = "HENTAI"
+domains = ["manytoon.club"]
+list_url = "manhwa-raw/"
+post_req = true
+source_locale = "en"
+tag_prefix = "manhwa-raw-genre/"
+origin = "madara/all/ManyToonClub.kt"
+
+[[source]]
+name = "MINDAFANSUB__REDO"
+title = "MindaFansub"
+locale = "tr"
+content_type = "HENTAI"
+domains = ["mindafansub.online"]
+origin = "madara/tr/MindaFansub.kt"
+
+[[source]]
+name = "MINITWOSCAN__REDO"
+title = "MiniTwoScan"
+locale = "pt"
+domains = ["minitwoscan.com"]
+post_req = true
+without_ajax = true
+origin = "madara/pt/MiniTwoScan.kt"
+
+[[source]]
+name = "MONARCAMANGA__REDO"
+title = "MonarcaManga"
+locale = "es"
+domains = ["visormonarca.com"]
+tag_prefix = "manga-generos/"
+origin = "madara/es/MonarcaManga.kt"
+
+[[source]]
+name = "MOONLOVERSSCAN__REDO"
+title = "MoonLoversScan"
+locale = "pt"
+content_type = "HENTAI"
+domains = ["moonloversscan.com.br"]
+page_size = 10
+origin = "madara/pt/MoonLoversScan.kt"
+
+[[source]]
+name = "MOONWITCHINLOVESCAN__REDO"
+title = "MoonWitchinScan"
+locale = "pt"
+domains = ["moonwitchscan.com.br"]
+page_size = 10
+date_pattern = "dd 'de' MMMMM 'de' yyyy"
+origin = "madara/pt/Moonwitchinlovescan.kt"
+
+[[source]]
+name = "NABISCANS__REDO"
+title = "NabiScans"
+locale = "tr"
+domains = ["nabiscans.com"]
+date_pattern = "d MMMM yyyy"
+origin = "madara/tr/NabiScans.kt"
+
+[[source]]
+name = "NEROXUS__REDO"
+title = "Neroxus"
+locale = "pt"
+domains = ["neroxus.com.br"]
+page_size = 10
+date_pattern = "MMM d, yyyy"
+origin = "madara/pt/Neroxus.kt"
+
+[[source]]
+name = "NORTEROSE__REDO"
+title = "Norterose"
+locale = "pt"
+domains = ["norterose.com.br"]
+page_size = 10
+date_pattern = "dd/MM/yyyy"
+without_ajax = true
+origin = "madara/pt/Norterose.kt"
+
+[[source]]
+name = "NOVELSTOWN__REDO"
+title = "NovelsTown"
+locale = "ar"
+domains = ["novelstown.com"]
+date_pattern = "d MMMM، yyyy"
+origin = "madara/ar/Novelstown.kt"
+
+[[source]]
+name = "NVMANGA__REDO"
+title = "NvManga"
+locale = "en"
+domains = ["1manhwa.com"]
+date_pattern = "dd/MM/yyyy"
+list_url = "webtoon/"
+tag_prefix = "genre/"
+origin = "madara/en/NvManga.kt"
+
+[[source]]
+name = "OPIATOON__REDO"
+title = "OpiaToon"
+locale = "tr"
+domains = ["opiatoon.art"]
+page_size = 20
+date_pattern = "d MMMM"
+origin = "madara/tr/OpiaToon.kt"
+
+[[source]]
+name = "POJOKMANGA__REDO"
+title = "PojokManga"
+locale = "id"
+domains = ["pojokmanga.info"]
+date_pattern = "MMM d, yyyy"
+list_url = "komik/"
+source_locale = "en"
+tag_prefix = "komik-genre/"
+origin = "madara/id/PojokManga.kt"
+
+[[source]]
+name = "PONYMANGA__REDO"
+title = "PonyManga"
+locale = "en"
+content_type = "HENTAI"
+domains = ["ponymanga.com"]
+page_size = 10
+origin = "madara/en/PonyManga.kt"
+
+[[source]]
+name = "PUSSYSUSSYTOONS__REDO"
+title = "PussySussyToons"
+locale = "pt"
+content_type = "HENTAI"
+domains = ["pussy.sussytoons.com"]
+origin = "madara/pt/PussySussyToons.kt"
+
+[[source]]
+name = "RAGNAROKSCAN__REDO"
+title = "RagnarokScan"
+locale = "es"
+domains = ["ragnarokscan.com"]
+list_url = "series/"
+style_page = ""
+tag_prefix = "genero/"
+origin = "madara/es/RagnarokScan.kt"
+
+[[source]]
+name = "RAINBOWFAIRYSCAN__REDO"
+title = "RainbowFairyScan"
+locale = "pt"
+domains = ["rainbowfairyscan.com"]
+page_size = 10
+date_pattern = "dd/MM/yyyy"
+origin = "madara/pt/RainbowFairyScan.kt"
+
+[[source]]
+name = "RAWMANGA__REDO"
+title = "RawManga"
+locale = "ja"
+domains = ["rawmanga.su"]
+page_size = 24
+list_url = "r/"
+select_page = "div.mg-item"
+origin = "madara/ja/RawManga.kt"
+
+[[source]]
+name = "RIGHTDARKSCAN__REDO"
+title = "RightDarkScan"
+locale = "es"
+domains = ["rsdleft.com"]
+page_size = 10
+origin = "madara/es/RightdarkScan.kt"
+
+[[source]]
+name = "RIO2MANGANET__REDO"
+title = "ZinchanManga.mobi"
+locale = "en"
+domains = ["zinchanmanga.mobi"]
+page_size = 10
+origin = "madara/en/Rio2MangaNet.kt"
+
+[[source]]
+name = "ROGMANGAS__REDO"
+title = "RogMangas"
+locale = "pt"
+domains = ["rogmangas.com"]
+page_size = 51
+date_pattern = "dd/MM/yyyy"
+origin = "madara/pt/RogMangas.kt"
+
+[[source]]
+name = "RUYAMANGA__REDO"
+title = "RuyaManga"
+locale = "tr"
+domains = ["ruyamanga.net"]
+page_size = 18
+date_pattern = "dd/MM/yyyy"
+tag_prefix = "manga-kategori/"
+origin = "madara/tr/RuyaManga.kt"
+
+[[source]]
+name = "S2MANGA__REDO"
+title = "S2Read"
+locale = "en"
+domains = ["s2read.com"]
+date_pattern = "MMMM dd, yyyy"
+origin = "madara/en/S2Manga.kt"
+
+[[source]]
+name = "SARCASMSCANS__REDO"
+title = "SarcasmScans"
+locale = "tr"
+content_type = "HENTAI"
+domains = ["sarcasmscans.com"]
+page_size = 16
+origin = "madara/tr/SarcasmScans.kt"
+
+[[source]]
+name = "SCANTRADVF__REDO"
+title = "Scantrad-Vf"
+locale = "fr"
+domains = ["scantrad-vf.me"]
+date_pattern = "d MMMM yyyy"
+tag_prefix = "genre/"
+origin = "madara/fr/ScantradVf.kt"
+
+[[source]]
+name = "SHADOWXMANGA__REDO"
+title = "ShadowXManga"
+locale = "ar"
+domains = ["www.shadowxmanga.com"]
+date_pattern = "yyyy/MM/dd"
+origin = "madara/ar/ShadowxManga.kt"
+
+[[source]]
+name = "SSREADING__REDO"
+title = "SsReading"
+locale = "pt"
+domains = ["ssreading.com.br"]
+date_pattern = "dd 'de' MMM 'de' yyyy"
+origin = "madara/pt/SsReading.kt"
+
+[[source]]
+name = "STKISSMANGABLOG__REDO"
+title = "1StKissManga.net"
+locale = "en"
+domains = ["1stkissmanga.org"]
+page_size = 20
+post_req = true
+origin = "madara/en/StkissMangaBlog.kt"
+
+[[source]]
+name = "VILLAINESSSCAN__REDO"
+title = "VillainessScan"
+locale = "pt"
+content_type = "HENTAI"
+domains = ["villainessscan.xyz"]
+page_size = 10
+date_pattern = "dd 'de' MMMM 'de' yyyy"
+origin = "madara/pt/VillainessScan.kt"
+
+[[source]]
+name = "VIYAFANSUB__REDO"
+title = "ViyaFansub"
+locale = "tr"
+content_type = "HENTAI"
+domains = ["viyafansub.com"]
+origin = "madara/tr/ViyaFansub.kt"
+
+[[source]]
+name = "YAOIBAR__REDO"
+title = "YaoiBar"
+locale = "tr"
+domains = ["yaoibar.gay"]
+page_size = 16
+date_pattern = "dd/MM/yyyy"
+origin = "madara/tr/YaoiBar.kt"
+
+[[source]]
+name = "YAOIFLIX__REDO"
+title = "YaoiFlix"
+locale = "tr"
+content_type = "HENTAI"
+domains = ["yaoiflix.me"]
+page_size = 16
+origin = "madara/tr/YaoiFlix.kt"
+
+[[source]]
+name = "YAOITR__REDO"
+title = "YaoiTr"
+locale = "tr"
+domains = ["yaoitr.fun"]
+page_size = 16
+date_pattern = "d MMMM yyyy"
+origin = "madara/tr/YaoiTr.kt"
+
+[[source]]
+name = "YETISKINRUYAMANGA__REDO"
+title = "Yetişkin Rüya Manga"
+locale = "tr"
+domains = ["www.yetiskinruyamanga.com"]
+page_size = 16
+date_pattern = "dD/MM/yyyy"
+origin = "madara/tr/YetiskinRuyaManga.kt"
+
+[[source]]
+name = "YUBIKIRI__REDO"
+title = "Yubikiri"
+locale = "id"
+domains = ["yubikiri.my.id"]
+page_size = 18
+date_pattern = "d MMMM"
+tag_prefix = "genre/"
+origin = "madara/id/Yubikiri.kt"
+
+[[source]]
+name = "YURILIVE__REDO"
+title = "YuriLive"
+locale = "pt"
+content_type = "HENTAI"
+domains = ["yuri.live"]
+date_pattern = "dd/MM/yyyy"
+tag_prefix = "manga-genero/"
+origin = "madara/pt/YuriLive.kt"
+
+[[source]]
+name = "ZANDYNOFANSUB__REDO"
+title = "Zandyno Fansub"
+locale = "en"
+domains = ["zandynofansub.aishiteru.org"]
+page_size = 20
+date_pattern = "dd.MM.yyyy"
+list_url = "series/"
+origin = "madara/en/ZandynoFansub.kt"
+
+[[source]]
+name = "ZEVEP__REDO"
+title = "Zevep"
+locale = "es"
+domains = ["zevep.com"]
+page_size = 16
+origin = "madara/es/Zevep.kt"
+
+[[source]]
+name = "ZINMANGA_CC__REDO"
+title = "ZinManga.cc"
+locale = "en"
+domains = ["zinmanga.cc"]
+origin = "madara/en/ZinMangaCc.kt"
+
+[[source]]
+name = "ZINMANGA_MS__REDO"
+title = "ZinManga.ms"
+locale = "en"
+domains = ["zinmanga.ms"]
+list_url = "manga-1/"
+tag_prefix = "manga-genre-1/"
+origin = "madara/en/ZinMangaMS.kt"
+
+[[source]]
+name = "ASQORG__WAKEUP"
+title = "3Asq"
+locale = "ar"
+domains = ["3asq.online"]
+date_pattern = "d MMMM، yyyy"
+without_ajax = true
+origin = "madara/ar/Asq.kt"
+
+[[source]]
+name = "GHOSTFANSUB__WAKEUP"
+title = "GhostFansub"
+locale = "tr"
+domains = ["ghostfansub.co"]
+page_size = 18
+origin = "madara/tr/GhostFansub.kt"
+
+[[source]]
+name = "HAYALISTIC__WAKEUP"
+title = "Hayalistic"
+locale = "tr"
+domains = ["hayalistic.site"]
+page_size = 16
+date_pattern = "d MMMM yyyy"
+origin = "madara/tr/Hayalistic.kt"
+
+[[source]]
+name = "HENTAIXYURI__WAKEUP"
+title = "HentaiXYuri"
+locale = "en"
+content_type = "HENTAI"
+domains = ["hentaixyuri.com"]
+page_size = 16
+origin = "madara/en/HentaixYuri.kt"
+
+[[source]]
+name = "JIMANGA__WAKEUP"
+title = "S2Manga.io"
+locale = "en"
+domains = ["s2read.com"]
+origin = "madara/en/JiManga.kt"
+
+[[source]]
+name = "MANGATOP__WAKEUP"
+title = "MangaTop"
+locale = ""
+content_type = "HENTAI"
+domains = ["mangatop.site"]
+date_pattern = "d MMMM yyyy"
+source_locale = "en"
+style_page = ""
+origin = "madara/all/MangaTop.kt"
+
+[[source]]
+name = "MANHUABUG__WAKEUP"
+title = "ManhuaBug"
+locale = "th"
+domains = ["www.manhuabug.com"]
+page_size = 10
+date_pattern = "d MMMM yyyy"
+select_page = "img"
+source_locale = "en"
+without_ajax = true
+origin = "madara/th/Manhuabug.kt"
+
+[[source]]
+name = "VYVYMANGA__WAKEUP"
+title = "VyvyManga"
+locale = "en"
+domains = ["vyvymanga.org"]
+origin = "madara/en/VyvyManga.kt"
+
+[[source]]
+name = "ANISASCANS__SHIRO"
+title = "AnisaScans"
+locale = "en"
+domains = ["anisascans.in"]
+page_size = 36
+date_pattern = "dd MMM, yyyy"
+origin = "madara/en/AnisaScans.kt"
+
+[[source]]
+name = "HIPERCOOL__SHIRO"
+title = "Hipercool"
+locale = "pt"
+content_type = "HENTAI"
+domains = ["hiper.cool"]
+page_size = 20
+tag_prefix = "manga-tag/"
+origin = "madara/pt/Hipercool.kt"
+
+[[source]]
+name = "HWAGO__SHIRO"
+title = "Hwago"
+locale = "id"
+domains = ["hwago01.xyz"]
+date_pattern = "d MMMM yyyy"
+origin = "madara/id/Hwago.kt"
+
+[[source]]
+name = "MANGACLASH__SHIRO"
+title = "ToonClash"
+locale = "en"
+domains = ["toonclash.com"]
+page_size = 18
+date_pattern = "MM/dd/yyyy"
+origin = "madara/en/Mangaclash.kt"
+
+[[source]]
+name = "MANGAFREAK__SHIRO"
+title = "MangaFreak"
+locale = "en"
+domains = ["mangafreak.online"]
+date_pattern = "dd MMMM، yyyy"
+post_req = true
+origin = "madara/en/MangaFreak.kt"

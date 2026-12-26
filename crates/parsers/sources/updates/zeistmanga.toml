@@ -1,0 +1,93 @@
+# candidates
+
+[[source]]
+name = "AIYUMANGASCANLATION__REDO"
+title = "AiyuManhua"
+locale = "es"
+domains = ["www.aiyumanhua.com"]
+select_page = "article.chapter img"
+origin = "zeistmanga/es/AiyuMangaScanlation.kt"
+
+[[source]]
+name = "ASUPANKOMIK__REDO"
+title = "AsupanKomik"
+locale = "id"
+domains = ["www.asupankomik.my.id"]
+origin = "zeistmanga/id/AsupanKomik.kt"
+
+[[source]]
+name = "ELEVENSCANLATOR__REDO"
+title = "ElevenScanlator"
+locale = "pt"
+domains = ["elevenscanlator.blogspot.com"]
+state_abandoned = "Dropado"
+state_finished = "Completo"
+state_ongoing = "Lançando"
+origin = "zeistmanga/pt/ElevenScanlator.kt"
+
+[[source]]
+name = "ICHIROMANGA__REDO"
+title = "IchiroManga"
+locale = "id"
+domains = ["ichiromanga.my.id"]
+origin = "zeistmanga/id/IchiroManga.kt"
+
+[[source]]
+name = "KISHISAN__REDO"
+title = "Kishisan"
+locale = "id"
+domains = ["www.kishisan.site"]
+origin = "zeistmanga/id/Kishisan.kt"
+
+[[source]]
+name = "LEPOYTL__REDO"
+title = "Lepoytl"
+locale = "id"
+domains = ["www.lepoytl.cloud"]
+origin = "zeistmanga/id/Lepoytl.kt"
+
+[[source]]
+name = "MAXGSSCAN__REDO"
+title = "MaxgsScan"
+locale = "pt"
+domains = ["www.maxgsscan.online"]
+origin = "zeistmanga/pt/MaxgsScan.kt"
+
+[[source]]
+name = "NIMEMOB__REDO"
+title = "Nimemob"
+locale = "id"
+domains = ["www.nimemob.my.id"]
+origin = "zeistmanga/id/Nimemob.kt"
+
+[[source]]
+name = "OKYYKOMIK__REDO"
+title = "OkyyKomik"
+locale = "id"
+domains = ["www.okyykomik.my.id"]
+origin = "zeistmanga/id/OkyyKomik.kt"
+
+[[source]]
+name = "SOBATMANKU__REDO"
+title = "Sobatmanku"
+locale = "id"
+domains = ["www.sobatmanku19.cab"]
+origin = "zeistmanga/id/Sobatmanku.kt"
+
+[[source]]
+name = "TYRANTSCANS__REDO"
+title = "TyrantScans"
+locale = "pt"
+domains = ["www.tyrantscans.com"]
+origin = "zeistmanga/pt/TyrantScans.kt"
+
+[[source]]
+name = "ZSCANLATION__REDO"
+title = "ZScanlation"
+locale = "pt"
+content_type = "HENTAI"
+domains = ["www.zscanlation.com"]
+state_abandoned = "Dropado"
+state_finished = "Completo"
+state_ongoing = "Em Lançamento"
+origin = "zeistmanga/pt/ZScanlation.kt"

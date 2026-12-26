@@ -1,0 +1,2363 @@
+{
+ "res": {
+  "01.apkomik.com": [
+   "challenge",
+   403
+  ],
+  "02.cosmicscans.to": [
+   "challenge",
+   403
+  ],
+  "02.hwago.xyz": [
+   "ok",
+   [
+    200,
+    "02.hwago.xyz",
+    6990,
+    ""
+   ]
+  ],
+  "02.lumosgg.com": [
+   "ok",
+   [
+    200,
+    "03.lumosgg.com",
+    21346,
+    "LumosKomik \u2014 Baca Komik Gratis Bahasa Indonesia"
+   ]
+  ],
+  "03.lumosgg.com": [
+   "ok",
+   [
+    200,
+    "03.lumosgg.com",
+    21346,
+    "LumosKomik \u2014 Baca Komik Gratis Bahasa Indonesia"
+   ]
+  ],
+  "04.cosmicscans.to": [
+   "challenge",
+   403
+  ],
+  "06.ikiru.wtf": [
+   "http",
+   [
+    521,
+    "06.ikiru.wtf",
+    6996,
+    "ikiru.wtf | 521: Web server is down"
+   ]
+  ],
+  "09.ikiru.wtf": [
+   "ok",
+   [
+    200,
+    "v1.ikiru.ws",
+    245576,
+    "Ikiru \u2014 Platform Baca Komik &amp; Novel Terjemahan"
+   ]
+  ],
+  "1.selfmanga.live": [
+   "ok",
+   [
+    200,
+    "1.selfmanga.live",
+    384361,
+    "\u0427\u0438\u0442\u0430\u0439 \u043e\u043d\u043b\u0430\u0439\u043d \u0440\u0443\u0441\u0441\u043a\u0443\u044e \u0430\u0432\u0442\u043e\u0440\u0441\u043a\u0443\u044e \u041c\u0430\u043d\u0433\u0443 \u0438 \u0436\u0443\u0440\u043d\u0430\u043b\u044b \u043e\u0431 "
+   ]
+  ],
+  "3asq.online": [
+   "ok",
+   [
+    200,
+    "3asq.online",
+    228317,
+    "\u0645\u0627\u0646\u062c\u0627 \u0627\u0644\u0639\u0627\u0634\u0642 | \u0645\u0627\u0646\u062c\u0627 \u0645\u062a\u0631\u062c\u0645\u0629 \u0644\u0644\u0639\u0631\u0628\u064a\u0629"
+   ]
+  ],
+  "allmanga.to": [
+   "down",
+   "TimeoutError"
+  ],
+  "anime-sama.eu": [
+   "down",
+   "URLError"
+  ],
+  "aniverse.fr": [
+   "challenge",
+   403
+  ],
+  "annas-archive.gl": [
+   "ok",
+   [
+    200,
+    "annas-archive.gl",
+    3122,
+    ""
+   ]
+  ],
+  "api.ainzscans01.com": [
+   "down",
+   "URLError"
+  ],
+  "api.voratoon.com": [
+   "ok",
+   [
+    200,
+    "api.voratoon.com",
+    129,
+    ""
+   ]
+  ],
+  "aquamanga.io": [
+   "ok",
+   [
+    200,
+    "aquamanga.io",
+    322884,
+    "Aqua Manga \u2013 Read Manhwa, Manga &amp; Manhua Onlin"
+   ]
+  ],
+  "aquareader.org": [
+   "down",
+   "TimeoutError"
+  ],
+  "arenascan.com": [
+   "ok",
+   [
+    200,
+    "arenascan.com",
+    271439,
+    "Arenascans - Arena Scans - Read Manhwa free online"
+   ]
+  ],
+  "arvenscans.net": [
+   "ok",
+   [
+    200,
+    "arvenscans.net",
+    870,
+    "Notice"
+   ]
+  ],
+  "asurascans.com": [
+   "ok",
+   [
+    200,
+    "asurascans.com",
+    396575,
+    "Asura Scans - Read Manga, Manhwa &amp; Manhua Onli"
+   ]
+  ],
+  "athreascans.com": [
+   "ok",
+   [
+    200,
+    "athreascans.com",
+    399996,
+    "Athrea Scans"
+   ]
+  ],
+  "atsu.moe": [
+   "ok",
+   [
+    200,
+    "atsu.moe",
+    122116,
+    "Atsumaru"
+   ]
+  ],
+  "azorafly.com": [
+   "ok",
+   [
+    200,
+    "azorafly.com",
+    278003,
+    "Azora Manga - \u0627\u0632\u0648\u0631\u0627 \u0645\u0627\u0646\u062c\u0627 - AZORA MANGA \u0627\u0632\u0648\u0631\u0627 \u0645\u0627\u0646\u062c"
+   ]
+  ],
+  "b.zazaza.me": [
+   "ok",
+   [
+    200,
+    "b.zazaza.me",
+    379930,
+    "\u0427\u0438\u0442\u0430\u0439 \u043c\u0430\u043d\u0433\u0443, \u043c\u0430\u043d\u0445\u0432\u0443, \u043c\u0430\u043d\u044c\u0445\u0443\u0430 \u0438 \u043a\u043e\u043c\u0438\u043a\u0441\u044b \u043d\u0430 \u0440\u0443\u0441\u0441\u043a\u043e\u043c "
+   ]
+  ],
+  "bacakomik.my": [
+   "ok",
+   [
+    200,
+    "bacakomik.cx",
+    202938,
+    "BacaKomik - Baca Komik Manga Terbaru Hari Ini"
+   ]
+  ],
+  "baetoon.com": [
+   "ok",
+   [
+    200,
+    "baetoon.com",
+    171690,
+    "BaeToon - Read Korean Manhwa &amp; Webtoons Online"
+   ]
+  ],
+  "baka.in.ua": [
+   "ok",
+   [
+    200,
+    "baka.in.ua",
+    153056,
+    "\u0411\u0430\u043a\u0430 \u2014 \u0440\u0430\u043d\u043e\u0431\u0435 \u0443\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u043e\u044e"
+   ]
+  ],
+  "beta.epsilonscan.to": [
+   "challenge",
+   403
+  ],
+  "beta.epsilonsoft.to": [
+   "challenge",
+   403
+  ],
+  "bkkmanga.com": [
+   "ok",
+   [
+    200,
+    "bkkmanga.com",
+    168113,
+    "Manga - Bkkmanga"
+   ]
+  ],
+  "bookwalker.com": [
+   "ok",
+   [
+    200,
+    "bookwalker.com",
+    399991,
+    "BookWalker"
+   ]
+  ],
+  "br.niadd.com": [
+   "down",
+   "URLError"
+  ],
+  "br.novelcool.com": [
+   "down",
+   "URLError"
+  ],
+  "cgbum.com": [
+   "ok",
+   [
+    200,
+    "cgbum.com",
+    101125,
+    "CGBUM - Komik Berbahasa Indonesia Terbaik"
+   ]
+  ],
+  "ch1.isekaikomik.site": [
+   "http",
+   [
+    523,
+    "ch1.isekaikomik.site",
+    7244,
+    "isekaikomik.site | 523: Origin is unreachable"
+   ]
+  ],
+  "chikari.moe": [
+   "ok",
+   [
+    200,
+    "chikari.moe",
+    26414,
+    "chikari.moe"
+   ]
+  ],
+  "com-x.life": [
+   "http",
+   [
+    403,
+    "com-x.life",
+    548,
+    "403 Forbidden"
+   ]
+  ],
+  "comic.naver.com": [
+   "ok",
+   [
+    200,
+    "comic.naver.com",
+    2602,
+    "\ub124\uc774\ubc84\uc6f9\ud230"
+   ]
+  ],
+  "comicazen.com": [
+   "down",
+   "URLError"
+  ],
+  "comichubfree.com": [
+   "ok",
+   [
+    200,
+    "comichubfree.com",
+    232283,
+    "ComicHubFree - Read Free Comics Online, Latest Upd"
+   ]
+  ],
+  "comick.live": [
+   "ok",
+   [
+    200,
+    "comick.live",
+    89695,
+    "ComicK - Comick.io"
+   ]
+  ],
+  "comikuro.to": [
+   "ok",
+   [
+    200,
+    "comikuro.to",
+    2747,
+    "Under construction..."
+   ]
+  ],
+  "comix.li": [
+   "ok",
+   [
+    200,
+    "comix.li",
+    390309,
+    "Comix - Read Comics online for free"
+   ]
+  ],
+  "comix.to": [
+   "ok",
+   [
+    200,
+    "comix.to",
+    22694,
+    "We're moving to a new domain - Comix"
+   ]
+  ],
+  "comix.ws": [
+   "ok",
+   [
+    200,
+    "comix.ws",
+    390163,
+    "Comix - Read Comics online for free"
+   ]
+  ],
+  "comizy.io": [
+   "ok",
+   [
+    200,
+    "comizy.io",
+    20645,
+    "COMIZY.io \u2014 Read Comics &amp; Manga Online Free, N"
+   ]
+  ],
+  "cubari.moe": [
+   "ok",
+   [
+    200,
+    "cubari.moe",
+    25078,
+    "Cubari"
+   ]
+  ],
+  "cuutruyen.net": [
+   "ok",
+   [
+    200,
+    "cuutruyen.net",
+    3532,
+    "C\u1ee9u Truy\u1ec7n"
+   ]
+  ],
+  "de.niadd.com": [
+   "down",
+   "URLError"
+  ],
+  "de.novelcool.com": [
+   "down",
+   "URLError"
+  ],
+  "desu.uno": [
+   "ok",
+   [
+    200,
+    "desu.uno",
+    75955,
+    "\u041c\u0430\u043d\u0433\u0430 \u043e\u043d\u043b\u0430\u0439\u043d \u043d\u0430 \u0440\u0443\u0441\u0441\u043a\u043e\u043c | Desu.Me"
+   ]
+  ],
+  "dgmanga.app": [
+   "ok",
+   [
+    200,
+    "dgmanga.app",
+    24721,
+    "DGMANGA - \u041c\u0430\u043d\u0491\u0430, \u041c\u0430\u043d\u0445\u0432\u0430, \u041c\u0430\u043d\u044c\u0445\u0432\u0430, \u0420\u043e\u043c\u0430\u043d\u0438 \u0443\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a"
+   ]
+  ],
+  "divascans.org": [
+   "ok",
+   [
+    200,
+    "divascans.org",
+    399905,
+    "DivaScans \u2014 Read Novels, Manhwa &amp; Comics Onlin"
+   ]
+  ],
+  "doujin.desu.xxx": [
+   "ok",
+   [
+    200,
+    "doujin.desu.xxx",
+    5087,
+    "Doujindesu.XXX - Baca &amp; Download Doujinshi, Ma"
+   ]
+  ],
+  "doujindesu.tv": [
+   "ok",
+   [
+    200,
+    "doujin.desu.xxx",
+    5087,
+    "Doujindesu.XXX - Baca &amp; Download Doujinshi, Ma"
+   ]
+  ],
+  "drakecomic.net": [
+   "ok",
+   [
+    200,
+    "drakecomic.net",
+    399907,
+    "Drake Scans \u2014 Read Novels, Manhwa &amp; Comics Onl"
+   ]
+  ],
+  "dynasty-scans.com": [
+   "ok",
+   [
+    200,
+    "dynasty-scans.com",
+    24969,
+    "Dynasty Reader &raquo; Recently Released"
+   ]
+  ],
+  "elftoon.com": [
+   "ok",
+   [
+    200,
+    "elftoon.net",
+    399921,
+    "Elf Toon \u2014 Read Manhwa &amp; Comics Online Free"
+   ]
+  ],
+  "elftoon.net": [
+   "ok",
+   [
+    200,
+    "elftoon.net",
+    399921,
+    "Elf Toon \u2014 Read Manhwa &amp; Comics Online Free"
+   ]
+  ],
+  "es.niadd.com": [
+   "down",
+   "URLError"
+  ],
+  "es.novelcool.com": [
+   "down",
+   "URLError"
+  ],
+  "fenrirealm.com": [
+   "ok",
+   [
+    200,
+    "fenrirealm.com",
+    348118,
+    "Fenrir Realm - Your gateway to the realm of fantas"
+   ]
+  ],
+  "foxtruyen2.com": [
+   "challenge",
+   403
+  ],
+  "fr.niadd.com": [
+   "down",
+   "URLError"
+  ],
+  "fr.novelcool.com": [
+   "down",
+   "URLError"
+  ],
+  "gafeland.com": [
+   "challenge",
+   403
+  ],
+  "geasscomics.xyz": [
+   "ok",
+   [
+    200,
+    "geasscomics.xyz",
+    399694,
+    "Geass Comics"
+   ]
+  ],
+  "genztoons.org": [
+   "ok",
+   [
+    200,
+    "genztoons.net",
+    399773,
+    "Genz Toon \u2013 Read Manhwa, Manhua &amp; Manga Online"
+   ]
+  ],
+  "goctruyentranhvui41.com": [
+   "challenge",
+   403
+  ],
+  "greedscans.com": [
+   "ok",
+   [
+    200,
+    "greedscans.com",
+    114,
+    ""
+   ]
+  ],
+  "hayalistic.site": [
+   "ok",
+   [
+    200,
+    "hayalistic.site",
+    242771,
+    "Hayalistic - T\u00fcrk\u00e7e Webtoon Oku | G\u00fcncel Manga ve "
+   ]
+  ],
+  "hentai-origines.com": [
+   "ok",
+   [
+    200,
+    "hentai-origines.com",
+    227401,
+    "Accueil - Hentai Origines"
+   ]
+  ],
+  "hentaipaw.com": [
+   "challenge",
+   403
+  ],
+  "hizomanga.net": [
+   "ok",
+   [
+    200,
+    "hizomanga.net",
+    166115,
+    "\u0623\u062d\u062f\u062b \u0627\u0644\u0641\u0635\u0648\u0644 | Hizo Manga"
+   ]
+  ],
+  "id.ngomik.cloud": [
+   "ok",
+   [
+    200,
+    "id.ngomik.cloud",
+    5152,
+    "Redirecting..."
+   ]
+  ],
+  "im.manga-chan.me": [
+   "ok",
+   [
+    200,
+    "im.manga-chan.me",
+    115963,
+    "\u041c\u0430\u043d\u0433\u0430-\u0442\u044f\u043d - \u043c\u0430\u043d\u0433\u0430 \u043e\u043d\u043b\u0430\u0439\u043d \u0431\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u043e"
+   ]
+  ],
+  "imparatorscans.com": [
+   "ok",
+   [
+    200,
+    "imparatorscans.com",
+    63412,
+    "Manga Oku, Webtoon Oku \u2014 T\u00fcrk\u00e7e Manga Sitesi"
+   ]
+  ],
+  "imperiodabritannia.net": [
+   "ok",
+   [
+    200,
+    "imperiodabritannia.net",
+    194830,
+    "In\u00edcio - Imperio da Britannia"
+   ]
+  ],
+  "imperiomanhua.com": [
+   "down",
+   "URLError"
+  ],
+  "inkstory.net": [
+   "ok",
+   [
+    200,
+    "inkstory.net",
+    386080,
+    "\u0427\u0438\u0442\u0430\u0442\u044c \u043c\u0430\u043d\u0433\u0443 \u0438 \u043c\u0430\u043d\u0445\u0432\u0443 \u043e\u043d\u043b\u0430\u0439\u043d \u0431\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u043e \u043d\u0430 \u0440\u0443\u0441\u0441\u043a\u043e\u043c "
+   ]
+  ],
+  "it.niadd.com": [
+   "down",
+   "URLError"
+  ],
+  "it.novelcool.com": [
+   "down",
+   "URLError"
+  ],
+  "ithinkilikeyou.net": [
+   "ok",
+   [
+    200,
+    "ithinkilikeyou.net",
+    171088,
+    "I Think I Like You &#8211; The most wholesome comi"
+   ]
+  ],
+  "joilmang.com": [
+   "http",
+   [
+    403,
+    "joilmang.com",
+    7655,
+    "403: Forbidden"
+   ]
+  ],
+  "kagane.moe": [
+   "challenge",
+   403
+  ],
+  "kagane.to": [
+   "down",
+   "URLError"
+  ],
+  "kappabeast.com": [
+   "ok",
+   [
+    200,
+    "kappabeast.com",
+    2043,
+    "KappaBeast - Read Manga Online"
+   ]
+  ],
+  "klikmanga.org": [
+   "ok",
+   [
+    200,
+    "v1.klikmanga.net",
+    7604,
+    "Something Big Will Happening Here"
+   ]
+  ],
+  "komikapk.app": [
+   "ok",
+   [
+    200,
+    "komikapk.app",
+    53421,
+    "KomikAPK - Komunitas Baca Komik Manga Bahasa Indon"
+   ]
+  ],
+  "komikindo.ch": [
+   "ok",
+   [
+    200,
+    "komikindo.sh",
+    312634,
+    "KomikIndo - Baca Komik Manga Bahasa Indonesia"
+   ]
+  ],
+  "komikindo.click": [
+   "ok",
+   [
+    200,
+    "komikindo.blog",
+    202167,
+    "Komikindo - Baca Komik Manga Bahasa Indonesia"
+   ]
+  ],
+  "komikindo.live": [
+   "ok",
+   [
+    200,
+    "komikindo.blog",
+    202167,
+    "Komikindo - Baca Komik Manga Bahasa Indonesia"
+   ]
+  ],
+  "komikmama.online": [
+   "ok",
+   [
+    200,
+    "komikmama.online",
+    4728,
+    ""
+   ]
+  ],
+  "komiksin.net": [
+   "down",
+   "URLError"
+  ],
+  "kuramanga.com": [
+   "ok",
+   [
+    200,
+    "kuramanga.com",
+    148579,
+    "KuraManga - Free Manga, Manhwa &amp; Webtoons Read"
+   ]
+  ],
+  "lagoonscans.com": [
+   "ok",
+   [
+    200,
+    "lagoonscans.com",
+    25221,
+    "Lagoon Scans"
+   ]
+  ],
+  "lekmanga.site": [
+   "ok",
+   [
+    200,
+    "lekmanga.site",
+    226022,
+    "\u0645\u0627\u0646\u062c\u0627 \u0644\u064a\u0643 Mangalek | \u0627\u0641\u0636\u0644 \u0645\u0648\u0642\u0639 \u0644\u0644\u0645\u0627\u0646\u062c\u0627 \u0627\u0644\u0645\u062a\u0631\u062c\u0645\u0629"
+   ]
+  ],
+  "lerhentais.com": [
+   "ok",
+   [
+    200,
+    "lerhentais.com",
+    377671,
+    "Leia Mang\u00e1 Manhwa e Manhua Online | LerHentais"
+   ]
+  ],
+  "libgen.bz": [
+   "down",
+   "URLError"
+  ],
+  "likemanga.ink": [
+   "challenge",
+   403
+  ],
+  "luacomic.com": [
+   "down",
+   "TimeoutError"
+  ],
+  "luacomic.org": [
+   "ok",
+   [
+    200,
+    "luacomic.org",
+    399789,
+    "Lua Comic"
+   ]
+  ],
+  "lunarx.to": [
+   "ok",
+   [
+    200,
+    "lunarx.cz",
+    312588,
+    "Lunar"
+   ]
+  ],
+  "m.comic.naver.com": [
+   "ok",
+   [
+    200,
+    "m.comic.naver.com",
+    10707,
+    "\ub124\uc774\ubc84\uc6f9\ud230"
+   ]
+  ],
+  "madarascans.com": [
+   "ok",
+   [
+    200,
+    "madarascans.net",
+    245863,
+    "Madarascans &#8211; Read the Best Manga, Manhwa, M"
+   ]
+  ],
+  "madarascans.net": [
+   "ok",
+   [
+    200,
+    "madarascans.net",
+    245812,
+    "Madarascans &#8211; Read the Best Manga, Manhwa, M"
+   ]
+  ],
+  "manga-leko.site": [
+   "ok",
+   [
+    200,
+    "manga-leko.site",
+    191040,
+    "\u0645\u0627\u0646\u062c\u0627 \u0644\u064a\u0643 Mangalek - \u0627\u0641\u0636\u0644 \u0645\u0648\u0642\u0639 \u0644\u0644\u0645\u0627\u0646\u062c\u0627 \u0627\u0644\u0645\u062a\u0631\u062c\u0645\u0629"
+   ]
+  ],
+  "manga-lib.com": [
+   "ok",
+   [
+    200,
+    "manga-lib.com",
+    82944,
+    "\u041c\u0430\u043d\u0433\u0430. \u0427\u0438\u0442\u0430\u0442\u044c \u043c\u0430\u043d\u0433\u0443 \u043e\u043d\u043b\u0430\u0439\u043d \u043d\u0430 \u0440\u0443\u0441\u0441\u043a\u043e\u043c. \ud83d\udc98 \u041c\u0430\u043d\u0445\u0432\u0430 \u043c\u0430"
+   ]
+  ],
+  "manga-oni.com": [
+   "ok",
+   [
+    200,
+    "manga-oni.com",
+    44148,
+    "MangaOni \u2014 Manga en l\u00ednea"
+   ]
+  ],
+  "manga-scantrad.com": [
+   "ok",
+   [
+    200,
+    "manga-scantrad.com",
+    219993,
+    "Manga Scantrad - Site de manga et de Scantrad"
+   ]
+  ],
+  "manga-starz.net": [
+   "ok",
+   [
+    200,
+    "starzmanga.org",
+    142248,
+    "\u0645\u0627\u0646\u062c\u0627 \u0633\u062a\u0627\u0631\u0632 Mangastarz | \u0645\u0627\u0646\u062c\u0627 \u0645\u062a\u0631\u062c\u0645\u0629"
+   ]
+  ],
+  "manga.h-chan.me": [
+   "ok",
+   [
+    200,
+    "x17.h-chan.me",
+    193130,
+    "\u0425\u0435\u043d\u0442\u0430\u0439-\u0442\u044f\u043d! - \u0431\u043e\u043b\u044c\u0448\u043e\u0439 \u043a\u0430\u0442\u0430\u043b\u043e\u0433 \u0445\u0435\u043d\u0442\u0430\u0439 \u043c\u0430\u043d\u0433\u0430 \u0441 \u0443\u0434\u043e\u0431\u043d"
+   ]
+  ],
+  "mangaball.net": [
+   "ok",
+   [
+    200,
+    "mangaball.net",
+    398395,
+    "MangaBall - Read Free Korean Manhwa, Webtoons &amp"
+   ]
+  ],
+  "mangabuff.ru": [
+   "http",
+   [
+    403,
+    "mangabuff.ru",
+    1606,
+    "DDoS-Guard"
+   ]
+  ],
+  "mangacix.net": [
+   "ok",
+   [
+    200,
+    "mangacix.net",
+    68380,
+    "MangaciX - T\u00fcrk\u00e7e manga, novel, manhua, manhwa oku"
+   ]
+  ],
+  "mangacloud.org": [
+   "ok",
+   [
+    200,
+    "mangacloud.org",
+    3143,
+    "MangaCloud"
+   ]
+  ],
+  "mangadot.net": [
+   "challenge",
+   403
+  ],
+  "mangafire.to": [
+   "ok",
+   [
+    200,
+    "mangafire.to",
+    5120,
+    "MangaFire - Read Manga Online Free"
+   ]
+  ],
+  "mangahub.io": [
+   "ok",
+   [
+    200,
+    "mangahub.io",
+    88524,
+    "MangaHub.io - Read Manga Online for free - MangaHu"
+   ]
+  ],
+  "mangak.io": [
+   "ok",
+   [
+    200,
+    "mangak.io",
+    22722,
+    "MangaK.io \u2014 Read Manga Online Free | Manhwa &amp; "
+   ]
+  ],
+  "mangakatana.com": [
+   "ok",
+   [
+    200,
+    "mangakatana.com",
+    142548,
+    "MangaKatana - Read Manga Online"
+   ]
+  ],
+  "mangakoma01.top": [
+   "ok",
+   [
+    200,
+    "mangakoma01.top",
+    362242,
+    "\u7121\u6599\u6f2b\u753b\uff08\u6f2b\u753b\uff09mangakoma - manga1001 - \u6f2b\u753b\u30ed\u30a6, mangaraw, ma"
+   ]
+  ],
+  "mangalik.net": [
+   "ok",
+   [
+    200,
+    "mangaleknet.com",
+    171575,
+    "\u0645\u0627\u0646\u062c\u0627 \u0644\u064a\u0643 Mangalek"
+   ]
+  ],
+  "mangalivre.tv": [
+   "down",
+   "URLError"
+  ],
+  "mangamori.dev": [
+   "ok",
+   [
+    200,
+    "mangamori.dev",
+    163817,
+    "MangaMori"
+   ]
+  ],
+  "mangaokutr.net": [
+   "down",
+   "URLError"
+  ],
+  "mangaonelove.space": [
+   "ok",
+   [
+    200,
+    "mangaonelove.space",
+    191573,
+    "\u0413\u043b\u0430\u0432\u043d\u0430\u044f - Manga One Love"
+   ]
+  ],
+  "mangapark.tv": [
+   "ok",
+   [
+    200,
+    "mangapark.tv",
+    166326,
+    "MangaPark is Back \u2013 Read Manga, Manhwa &amp; Manhu"
+   ]
+  ],
+  "mangaplus.shueisha.co.jp": [
+   "ok",
+   [
+    200,
+    "mangaplus.shueisha.co.jp",
+    2350,
+    "MANGA Plus by SHUEISHA"
+   ]
+  ],
+  "mangaskai.com": [
+   "ok",
+   [
+    200,
+    "mangaskai.com",
+    193830,
+    "Mangas Ka\u00ef \u2014 Mangas, manhwas et webnovels en fran\u00e7"
+   ]
+  ],
+  "mangataro.org": [
+   "ok",
+   [
+    200,
+    "mangataro.org",
+    75742,
+    "MangaTaro | Read Manga Online Free"
+   ]
+  ],
+  "mangatop.org": [
+   "ok",
+   [
+    200,
+    "mangatop.org",
+    159109,
+    "HOME MANGATOP\u26a1 Top Manhwa | Top Manga | Top Manhua"
+   ]
+  ],
+  "mangatuk.com": [
+   "ok",
+   [
+    200,
+    "mangatuk.com",
+    372901,
+    "\u0645\u0627\u0646\u062c\u0627\u062a\u0643"
+   ]
+  ],
+  "mangatv.net": [
+   "ok",
+   [
+    200,
+    "mangatv.net",
+    101795,
+    "Leer Manga Online en Espa\u00f1ol Gratis | MangaTV"
+   ]
+  ],
+  "mangavyvy.com": [
+   "http",
+   [
+    403,
+    "mangavyvy.com",
+    4938,
+    "Attention Required! | Cloudflare"
+   ]
+  ],
+  "mangavyvy.net": [
+   "http",
+   [
+    403,
+    "mangavyvy.net",
+    4938,
+    "Attention Required! | Cloudflare"
+   ]
+  ],
+  "mangaworld.mx": [
+   "ok",
+   [
+    200,
+    "www.mangaworld.me",
+    182469,
+    "MangaWorld - Manga Scan ITA"
+   ]
+  ],
+  "mangayy.org": [
+   "down",
+   "URLError"
+  ],
+  "manhuaus.club": [
+   "ok",
+   [
+    200,
+    "manhuaus.club",
+    93033,
+    "Manhuaus &#8211; Read Manga, Manhwa &amp; Manhua O"
+   ]
+  ],
+  "manhwa-online.com": [
+   "challenge",
+   403
+  ],
+  "manhwa68.org": [
+   "ok",
+   [
+    200,
+    "manhwa68.org",
+    136624,
+    "Manhwa68 \u2013 Read Free Pornhwa &amp; Hentai Manhwa ("
+   ]
+  ],
+  "manhwadesu.im": [
+   "challenge",
+   403
+  ],
+  "manhwaread.com": [
+   "challenge",
+   403
+  ],
+  "manhwatop.com": [
+   "ok",
+   [
+    200,
+    "manhwatop.com",
+    148402,
+    "MANHWATOP - Read HOT manga, manhwa, manhua update "
+   ]
+  ],
+  "manhwaz.cc": [
+   "ok",
+   [
+    200,
+    "manhwaz.cc",
+    77773,
+    "ManhwaZ \u2014 Read Manhwa, Manga &amp; Webtoons Online"
+   ]
+  ],
+  "medusascans.pro": [
+   "down",
+   "URLError"
+  ],
+  "merlintoon.com": [
+   "ok",
+   [
+    200,
+    "merlintoon.net",
+    398046,
+    "MerlinToon | Webtoon Oku, T\u00fcrk\u00e7e Manga ve Manhwa O"
+   ]
+  ],
+  "merlintoon.net": [
+   "ok",
+   [
+    200,
+    "merlintoon.net",
+    398046,
+    "MerlinToon | Webtoon Oku, T\u00fcrk\u00e7e Manga ve Manhwa O"
+   ]
+  ],
+  "meshmanga.com": [
+   "ok",
+   [
+    200,
+    "meshmanga.com",
+    70869,
+    "Swat Manga"
+   ]
+  ],
+  "mgread.io": [
+   "challenge",
+   403
+  ],
+  "mhscans.com": [
+   "ok",
+   [
+    200,
+    "mhscans.com",
+    392672,
+    "MHScans Oficial | Lee Manhua y Manhwa en Espa\u00f1ol"
+   ]
+  ],
+  "mikoroku.com": [
+   "ok",
+   [
+    200,
+    "mikoroku.com",
+    102490,
+    "Mikoroku - Borderline H scans"
+   ]
+  ],
+  "minitwoscan.com": [
+   "challenge",
+   403
+  ],
+  "mistscans.org": [
+   "ok",
+   [
+    200,
+    "mistscans.org",
+    399866,
+    "Mist Scans \u2013 Read Manhwa, Manhua &amp; Manga Onlin"
+   ]
+  ],
+  "mkissa.to": [
+   "ok",
+   [
+    200,
+    "mkissa.to",
+    21035,
+    "MKissa \u2014 M.Kissa"
+   ]
+  ],
+  "natsu.tv": [
+   "ok",
+   [
+    200,
+    "natsu.tv",
+    5136,
+    "Redirecting..."
+   ]
+  ],
+  "neumanga.id": [
+   "ok",
+   [
+    200,
+    "01.neumanga.id",
+    94133,
+    "Neumanga - Baca Komik Bahasa Indonesia"
+   ]
+  ],
+  "noromax02.my.id": [
+   "ok",
+   [
+    200,
+    "noromax02.my.id",
+    326053,
+    "Noromax &#8211; Baca Komik Size Kecil Kualitas Jos"
+   ]
+  ],
+  "novelarchive.st": [
+   "ok",
+   [
+    200,
+    "novelarchive.st",
+    36237,
+    "Novel Archive | Home"
+   ]
+  ],
+  "novelping.com": [
+   "ok",
+   [
+    200,
+    "novelping.com",
+    138526,
+    "Read Free Light Novel Online - NovelPing"
+   ]
+  ],
+  "nude-moon.org": [
+   "challenge",
+   403
+  ],
+  "nyxscans.com": [
+   "ok",
+   [
+    200,
+    "nyxscans.com",
+    399889,
+    "Nyx Scans - Immerse Yourself in Comics, Manga, Man"
+   ]
+  ],
+  "okutoon.net": [
+   "challenge",
+   403
+  ],
+  "olympusbiblioteca.com": [
+   "ok",
+   [
+    200,
+    "olympusxyz.com",
+    127256,
+    "Olympus Scanlation | Lee cientos de c\u00f3mics gratis "
+   ]
+  ],
+  "olympusxyz.com": [
+   "ok",
+   [
+    200,
+    "olympusxyz.com",
+    127256,
+    "Olympus Scanlation | Lee cientos de c\u00f3mics gratis "
+   ]
+  ],
+  "one.mgkomik.to": [
+   "ok",
+   [
+    200,
+    "one.mgkomik.to",
+    263779,
+    "MGKOMIK - Baca Komik Online Bahasa Indonesia"
+   ]
+  ],
+  "onisaga.com": [
+   "challenge",
+   403
+  ],
+  "p.nimanga.com": [
+   "ok",
+   [
+    200,
+    "p.nimanga.com",
+    5148,
+    "Redirecting..."
+   ]
+  ],
+  "platinumlilyscan.com": [
+   "ok",
+   [
+    200,
+    "platinumlilyscan.com",
+    124897,
+    "Platinum Lily Scan"
+   ]
+  ],
+  "prochan.pro": [
+   "ok",
+   [
+    200,
+    "procomic.pro",
+    389152,
+    "ProComic \u2014 \u0645\u0627\u0646\u062c\u0627 \u0648\u0645\u0627\u0646\u0647\u0648\u0627 \u0648\u0645\u0627\u0646\u0647\u0627 \u0645\u062a\u0631\u062c\u0645\u0629 \u0623\u0648\u0646\u0644\u0627\u064a\u0646"
+   ]
+  ],
+  "projectsuki.com": [
+   "ok",
+   [
+    200,
+    "projectsuki.com",
+    71477,
+    "Project Suki - Your next favorite read is just a c"
+   ]
+  ],
+  "proxy.cubari.moe": [
+   "ok",
+   [
+    200,
+    "proxy.cubari.moe",
+    1600,
+    "Cubari Proxy"
+   ]
+  ],
+  "qimanhwa.com": [
+   "ok",
+   [
+    200,
+    "qimanga.com",
+    399939,
+    "Qi Manga \u2013 Read Manhwa, Manga &amp; Manhua Online"
+   ]
+  ],
+  "qtoon.org": [
+   "ok",
+   [
+    200,
+    "qtoon.org",
+    347872,
+    "Qtoon - Read Free Comics, Manga, Manhwa, Webtoon"
+   ]
+  ],
+  "ragnarscans2.com": [
+   "http",
+   [
+    403,
+    "ragnarscans2.com",
+    4941,
+    "Attention Required! | Cloudflare"
+   ]
+  ],
+  "ranobe.me": [
+   "ok",
+   [
+    200,
+    "ranobe.me",
+    51276,
+    "Ranobe.me"
+   ]
+  ],
+  "ranobelib.me": [
+   "ok",
+   [
+    200,
+    "ranobelib.me",
+    30999,
+    "\u0427\u0438\u0442\u0430\u0442\u044c \u0440\u0430\u043d\u043e\u0431\u044d \u0438 \u043d\u043e\u0432\u0435\u043b\u043b\u044b \u043e\u043d\u043b\u0430\u0439\u043d \u043d\u0430 \u0440\u0443\u0441\u0441\u043a\u043e\u043c. \u0420\u0430\u043d\u043e\u0431\u044d "
+   ]
+  ],
+  "ranobes.com": [
+   "ok",
+   [
+    200,
+    "ranobes.com",
+    80386,
+    "\u0420\u0430\u043d\u043e\u0431\u044d \u043e\u043d\u043b\u0430\u0439\u043d - RANOBES.COM - \u0420\u0430\u043d\u043e\u0431\u044d\u0441"
+   ]
+  ],
+  "ravenscans.net": [
+   "challenge",
+   403
+  ],
+  "ravenscans.org": [
+   "challenge",
+   403
+  ],
+  "rawkuma.net": [
+   "ok",
+   [
+    200,
+    "rawkuma.net",
+    223730,
+    "Read Manga Raw Online | Rawkuma"
+   ]
+  ],
+  "readcomiconline.li": [
+   "down",
+   "URLError"
+  ],
+  "readmanga.me": [
+   "ok",
+   [
+    200,
+    "readmanga.me",
+    380589,
+    "\u041c\u0430\u043d\u0445\u0432\u0430, \u043c\u0430\u043d\u0433\u0430, \u043c\u0430\u043d\u044c\u0445\u0443\u0430 \u0438 \u043a\u043e\u043c\u0438\u043a\u0441\u044b \u043e\u043d\u043b\u0430\u0439\u043d - RM.me"
+   ]
+  ],
+  "recomics.org": [
+   "down",
+   "TimeoutError"
+  ],
+  "rimucomics.com": [
+   "ok",
+   [
+    200,
+    "rimucomics.com",
+    396589,
+    "Rimu Scans - Lire Scan Manhwa, Webtoon &amp; Manga"
+   ]
+  ],
+  "rimuscan.fr": [
+   "ok",
+   [
+    200,
+    "rimuscan.fr",
+    54068,
+    "Rimu Scans \u2014 Nouvelle adresse : rimucomics.com"
+   ]
+  ],
+  "rinkocomics.com": [
+   "ok",
+   [
+    200,
+    "rinkocomics.com",
+    255742,
+    "Rinko Comics - Read Manhwa, Comics, Manga &amp; Ma"
+   ]
+  ],
+  "rocksmanga.com": [
+   "ok",
+   [
+    200,
+    "rocksmanga.com",
+    60317,
+    "\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629 | \u0631\u0648\u0643\u0633 \u0645\u0627\u0646\u062c\u0627"
+   ]
+  ],
+  "roseveil.org": [
+   "down",
+   "URLError"
+  ],
+  "ru.niadd.com": [
+   "down",
+   "URLError"
+  ],
+  "ru.novelcool.com": [
+   "down",
+   "URLError"
+  ],
+  "ryukomik.my.id": [
+   "down",
+   "URLError"
+  ],
+  "ryzukomik.my.id": [
+   "down",
+   "URLError"
+  ],
+  "s1.shinigami.mx": [
+   "http",
+   [
+    403,
+    "s1.shinigami.mx",
+    19,
+    ""
+   ]
+  ],
+  "s2read.com": [
+   "down",
+   "URLError"
+  ],
+  "sadscans.net": [
+   "challenge",
+   403
+  ],
+  "sanascans.com": [
+   "ok",
+   [
+    200,
+    "sanascans.com",
+    399600,
+    "Sana Scans - sana scans"
+   ]
+  ],
+  "sasangeyou.net": [
+   "ok",
+   [
+    200,
+    "sasangeyou.net",
+    370460,
+    "sasangeyou.net | Web Doujin Bahasa Indonesia"
+   ]
+  ],
+  "sektekomik.id": [
+   "challenge",
+   403
+  ],
+  "senkuro.com": [
+   "ok",
+   [
+    200,
+    "senkuro.com",
+    247060,
+    "Senkuro \u2014 \u041f\u043b\u0430\u0442\u0444\u043e\u0440\u043c\u0430 \u043c\u0430\u043d\u0433\u0438, \u0440\u0430\u043d\u043e\u0431\u044d \u0438 \u043a\u043e\u043c\u0438\u043a\u0441\u043e\u0432"
+   ]
+  ],
+  "silentquill.net": [
+   "ok",
+   [
+    200,
+    "silentquill.net",
+    150234,
+    ""
+   ]
+  ],
+  "snowmachinetranslation.com": [
+   "ok",
+   [
+    200,
+    "expireddomains.com",
+    41331,
+    "snowmachinetranslation.com for sale \u2014 descriptive "
+   ]
+  ],
+  "softkomik.app": [
+   "ok",
+   [
+    200,
+    "softkomik.app",
+    123375,
+    "Softkomik \u2014 Baca Manga, Manhwa, dan Manhua Bahasa "
+   ]
+  ],
+  "softkomik.co": [
+   "ok",
+   [
+    200,
+    "softkomik.app",
+    123375,
+    "Softkomik \u2014 Baca Manga, Manhwa, dan Manhua Bahasa "
+   ]
+  ],
+  "swarm.ws": [
+   "ok",
+   [
+    200,
+    "swarm.ws",
+    378564,
+    "Swarm"
+   ]
+  ],
+  "tapas.io": [
+   "http",
+   [
+    500,
+    "tapas.io",
+    3296,
+    "Tapas: Stories You Crave"
+   ]
+  ],
+  "templecomic.com": [
+   "ok",
+   [
+    200,
+    "templecomic.com",
+    399491,
+    "Temple Scan - Read Manhwa Online in English"
+   ]
+  ],
+  "thrive.moe": [
+   "ok",
+   [
+    200,
+    "thrive.moe",
+    141633,
+    "thrive.moe - Tempat Baca Manga Gratis Tanpa Iklan"
+   ]
+  ],
+  "tomilo-lib.ru": [
+   "ok",
+   [
+    200,
+    "tomilo-lib.ru",
+    140757,
+    "\u0427\u0438\u0442\u0430\u0442\u044c \u043c\u0430\u043d\u0433\u0443 \u043e\u043d\u043b\u0430\u0439\u043d \u043d\u0430 \u0440\u0443\u0441\u0441\u043a\u043e\u043c \u2014 \u043c\u0430\u043d\u0445\u0432\u0430 \u0438 \u043c\u0430\u043d\u044c\u0445\u0443\u0430 "
+   ]
+  ],
+  "toomics.com": [
+   "ok",
+   [
+    200,
+    "toomics.com",
+    317417,
+    "Toomics - Read unlimited VIP comics online"
+   ]
+  ],
+  "toon18x.com": [
+   "ok",
+   [
+    200,
+    "toon18x.com",
+    323015,
+    "Read Adult Webtoons, Manhwa &amp; Manga Online Fre"
+   ]
+  ],
+  "toonily.com": [
+   "ok",
+   [
+    200,
+    "toonily.com",
+    91903,
+    "Read Manhwa Online Free - Latest Chapters &amp; We"
+   ]
+  ],
+  "toonkotsu.com": [
+   "challenge",
+   403
+  ],
+  "toontop.io": [
+   "ok",
+   [
+    200,
+    "toontop.io",
+    15567,
+    "ToonTop \u2014 Read Manga &amp; Webtoons Online Free, U"
+   ]
+  ],
+  "trmanga.com": [
+   "ok",
+   [
+    200,
+    "trmanga.com",
+    281465,
+    "Webtoon Oku - T\u00fcrk\u00e7e Manga ve Manhwa Oku | TRManga"
+   ]
+  ],
+  "twokinds.keenspot.com": [
+   "ok",
+   [
+    200,
+    "twokinds.keenspot.com",
+    15987,
+    "Twokinds - 23 Years on the Net!"
+   ]
+  ],
+  "twokinds.ru": [
+   "ok",
+   [
+    200,
+    "twokinds.ru",
+    7871,
+    "Twokinds \u043d\u0430 \u0440\u0443\u0441\u0441\u043a\u043e\u043c"
+   ]
+  ],
+  "uchuujinmangas.com": [
+   "ok",
+   [
+    200,
+    "uchuujinmangas.com",
+    183394,
+    "Uchuujin Mangas &#8211; Lee manga online en espa\u00f1o"
+   ]
+  ],
+  "user.email": [
+   "ok",
+   [
+    200,
+    "user.email",
+    114,
+    ""
+   ]
+  ],
+  "v1.ainzscans.uk": [
+   "ok",
+   [
+    200,
+    "v1.ainzscans.uk",
+    87630,
+    "Ainz Scans ID - Comic"
+   ]
+  ],
+  "v1.holotoon.site": [
+   "down",
+   "URLError"
+  ],
+  "v1.ikiru.wtf": [
+   "ok",
+   [
+    200,
+    "v1.ikiru.ws",
+    245575,
+    "Ikiru \u2014 Platform Baca Komik &amp; Novel Terjemahan"
+   ]
+  ],
+  "v1.soulscans.asia": [
+   "down",
+   "URLError"
+  ],
+  "v1.soulscans.org": [
+   "down",
+   "URLError"
+  ],
+  "v1.westmanga.cc": [
+   "http",
+   [
+    404,
+    "v1.westmanga.cc",
+    0,
+    ""
+   ]
+  ],
+  "v1.westmanga.my": [
+   "ok",
+   [
+    200,
+    "v1.westmanga.my",
+    12299,
+    "Home - Westmanga"
+   ]
+  ],
+  "v18.yaoi-chan.me": [
+   "down",
+   "TimeoutError"
+  ],
+  "v2.dilar.tube": [
+   "ok",
+   [
+    200,
+    "dilar.tube",
+    51240,
+    "Dilar - \u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629"
+   ]
+  ],
+  "v2.hentailib.org": [
+   "challenge",
+   403
+  ],
+  "v2.shlib.life": [
+   "ok",
+   [
+    200,
+    "v2.shlib.life",
+    30823,
+    "\u0427\u0438\u0442\u0430\u0442\u044c \u044f\u043e\u0439 \u0438 \u044e\u0440\u0438 \u043c\u0430\u043d\u0433\u0443 \u043e\u043d\u043b\u0430\u0439\u043d \u043d\u0430 \u0440\u0443\u0441\u0441\u043a\u043e\u043c. \u042f\u043e\u0439 \u0438 \u044e\u0440"
+   ]
+  ],
+  "v4.luvyaa.co": [
+   "challenge",
+   403
+  ],
+  "v6.kiryuu.to": [
+   "ok",
+   [
+    200,
+    "v8.kiryuu.to",
+    399912,
+    "Baca Manga, Manhwa &amp; Manhua Bahasa Indonesia |"
+   ]
+  ],
+  "v7.kiryuu.to": [
+   "ok",
+   [
+    200,
+    "v8.kiryuu.to",
+    399912,
+    "Baca Manga, Manhwa &amp; Manhua Bahasa Indonesia |"
+   ]
+  ],
+  "v8.kiryuu.to": [
+   "ok",
+   [
+    200,
+    "v8.kiryuu.to",
+    399912,
+    "Baca Manga, Manhwa &amp; Manhua Bahasa Indonesia |"
+   ]
+  ],
+  "verdinha.wtf": [
+   "ok",
+   [
+    200,
+    "verdinha.wtf",
+    1980,
+    "Verdinha"
+   ]
+  ],
+  "violetmanga.com": [
+   "ok",
+   [
+    200,
+    "violetmanga.com",
+    297225,
+    "Violet Scans &#8211; Read Romance Manga, Manhwa &a"
+   ]
+  ],
+  "violetscans.org": [
+   "ok",
+   [
+    200,
+    "violetmanga.com",
+    297229,
+    "Violet Scans &#8211; Read Romance Manga, Manhwa &a"
+   ]
+  ],
+  "vipmanga.org": [
+   "down",
+   "TimeoutError"
+  ],
+  "voratoon.co": [
+   "ok",
+   [
+    200,
+    "voratoon.co",
+    397424,
+    "VoraToon - Baca Komik Online Bahasa Indonesia"
+   ]
+  ],
+  "waveteamy.com": [
+   "challenge",
+   403
+  ],
+  "webnex.cc": [
+   "ok",
+   [
+    200,
+    "webnex.cc",
+    399746,
+    "Webnex | Read comics for free"
+   ]
+  ],
+  "webtoons.com": [
+   "ok",
+   [
+    200,
+    "www.webtoons.com",
+    242660,
+    "WEBTOON - Read Comics, Manga &amp; Manhwa"
+   ]
+  ],
+  "weebcentral.com": [
+   "ok",
+   [
+    200,
+    "weebcentral.com",
+    167242,
+    "Weeb Central"
+   ]
+  ],
+  "weebdex.org": [
+   "down",
+   "URLError"
+  ],
+  "welib.gl": [
+   "ok",
+   [
+    200,
+    "welib.gl",
+    395374,
+    "WeLib - 43 million books, 98 million papers. All f"
+   ]
+  ],
+  "weloma.net": [
+   "ok",
+   [
+    200,
+    "weloma.net",
+    138381,
+    "WeLoMa - Read Manga Raw Free Online Hight Quality"
+   ]
+  ],
+  "wetriedtls.com": [
+   "ok",
+   [
+    200,
+    "wetriedtls.com",
+    399929,
+    "We Tried TLs"
+   ]
+  ],
+  "witchscans.com": [
+   "down",
+   "URLError"
+  ],
+  "ww2.mangafreak.me": [
+   "ok",
+   [
+    200,
+    "ww3.mangafreak.me",
+    178212,
+    "Read Free Manga Online - MangaFreak"
+   ]
+  ],
+  "www.inu-manga.net": [
+   "ok",
+   [
+    200,
+    "www.inu-manga.net",
+    2963,
+    ""
+   ]
+  ],
+  "www.kobo.com": [
+   "http",
+   [
+    403,
+    "www.kobo.com",
+    49974,
+    "Challenged | Kobo.com"
+   ]
+  ],
+  "www.lepoytl.my.id": [
+   "ok",
+   [
+    200,
+    "www.lepoytl.my.id",
+    244961,
+    "Lepoy TL"
+   ]
+  ],
+  "www.mangaddict.com": [
+   "ok",
+   [
+    200,
+    "www.mangaddict.com",
+    133936,
+    "Mangaddict \u2014 Read Manga Online Free | Updated Dail"
+   ]
+  ],
+  "www.mangago.me": [
+   "ok",
+   [
+    200,
+    "www.mangago.me",
+    326422,
+    "Read Manga Online For Free - Mangago"
+   ]
+  ],
+  "www.mangahere.cc": [
+   "ok",
+   [
+    200,
+    "www.mangahere.cc",
+    152885,
+    "Manga Here - Read English Manga Free Online. Manga"
+   ]
+  ],
+  "www.mangakakalot.gg": [
+   "ok",
+   [
+    200,
+    "www.mangakakalot.gg",
+    291523,
+    "MangaKakalot | Mangakakalot.com | Read Manga Onlin"
+   ]
+  ],
+  "www.mangakawaii.fr": [
+   "ok",
+   [
+    200,
+    "www.mangakawaii.fr",
+    231323,
+    "MangaKawaii \u2014 Lire des mangas, manhwas &amp; webto"
+   ]
+  ],
+  "www.manganato.gg": [
+   "ok",
+   [
+    200,
+    "www.manganato.gg",
+    260276,
+    "MangaNato - MangaNato.Com | Read Free Manga & Manh"
+   ]
+  ],
+  "www.mangaworld.me": [
+   "ok",
+   [
+    200,
+    "www.mangaworld.me",
+    182469,
+    "MangaWorld - Manga Scan ITA"
+   ]
+  ],
+  "www.mangaworldadult.org": [
+   "ok",
+   [
+    200,
+    "www.mangaworldadult.org",
+    181471,
+    "MangaWorldAdult - Manga Hentai Scan ITA"
+   ]
+  ],
+  "www.manhwaindo.my": [
+   "ok",
+   [
+    200,
+    "www.manhwaindo.my",
+    128248,
+    "ManhwaIndo &#8211; Baca Manga, Manhwa &#038; Manhu"
+   ]
+  ],
+  "www.mikoroku.com": [
+   "ok",
+   [
+    200,
+    "mikoroku.com",
+    102490,
+    "Mikoroku - Borderline H scans"
+   ]
+  ],
+  "www.nabicix.com": [
+   "ok",
+   [
+    200,
+    "www.nabicix.com",
+    173199,
+    "Nabicix - Manga Oku, Webtoon Oku, G\u00fcncel Manga &am"
+   ]
+  ],
+  "www.niadd.com": [
+   "down",
+   "URLError"
+  ],
+  "www.novelcool.com": [
+   "down",
+   "URLError"
+  ],
+  "www.tappytoon.com": [
+   "ok",
+   [
+    200,
+    "www.tappytoon.com",
+    399614,
+    "Stories that change your world, Tappytoon Comics &"
+   ]
+  ],
+  "www.tilkiscans.com": [
+   "ok",
+   [
+    200,
+    "www.tilkiscans.com",
+    196623,
+    "Manga Oku, Webtoon Oku ve Manhwa Oku | Tilki Scans"
+   ]
+  ],
+  "www.ulascomic01.xyz": [
+   "ok",
+   [
+    200,
+    "www.ulascomic01.xyz",
+    16966,
+    "DESEMBER"
+   ]
+  ],
+  "www.zinmanga.net": [
+   "ok",
+   [
+    200,
+    "www.zinmanga.net",
+    341104,
+    "ZinManga | Manga Free - High Quality Images"
+   ]
+  ],
+  "x17.h-chan.me": [
+   "ok",
+   [
+    200,
+    "x17.h-chan.me",
+    193129,
+    "\u0425\u0435\u043d\u0442\u0430\u0439-\u0442\u044f\u043d! - \u0431\u043e\u043b\u044c\u0448\u043e\u0439 \u043a\u0430\u0442\u0430\u043b\u043e\u0433 \u0445\u0435\u043d\u0442\u0430\u0439 \u043c\u0430\u043d\u0433\u0430 \u0441 \u0443\u0434\u043e\u0431\u043d"
+   ]
+  ],
+  "xbato.co.uk": [
+   "ok",
+   [
+    200,
+    "xbato.co.uk",
+    16759,
+    "Batoto - Your Ultimate Manga Reading Platform | Fr"
+   ]
+  ],
+  "xcat.tv": [
+   "ok",
+   [
+    200,
+    "xcat.tv",
+    18,
+    ""
+   ]
+  ],
+  "xcomic.me": [
+   "ok",
+   [
+    200,
+    "xcomic.me",
+    398458,
+    "XCOMIC.ME :: Read Free Comic Online"
+   ]
+  ],
+  "yakshacomics.com": [
+   "ok",
+   [
+    200,
+    "yakshacomics.com",
+    177649,
+    "YakshaComics - The Briskest Scans"
+   ]
+  ],
+  "yaoi.me": [
+   "ok",
+   [
+    200,
+    "yaoi.me",
+    399988,
+    "yaoi.me - Read Yaoi Manga &amp; BL Manhwa Online"
+   ]
+  ],
+  "yaoifanclub.com": [
+   "challenge",
+   403
+  ],
+  "yaoimangaonline.com": [
+   "ok",
+   [
+    200,
+    "yaoimangaonline.com",
+    181490,
+    "Yaoi Manga Online - Read yaoi doujinshi, bara mang"
+   ]
+  ],
+  "yomumangas.com": [
+   "ok",
+   [
+    200,
+    "global.yomumangas.com",
+    23452,
+    "Home \u2022 YomuMang\u00e1s"
+   ]
+  ],
+  "yuri-online.com": [
+   "ok",
+   [
+    200,
+    "yuri-online.com",
+    259846,
+    "Yuri Online"
+   ]
+  ],
+  "yuribase.id": [
+   "http",
+   [
+    404,
+    "yuribase.id",
+    8486,
+    "404: NOT_FOUND"
+   ]
+  ],
+  "yurilab.top": [
+   "ok",
+   [
+    200,
+    "yurilab.top",
+    228733,
+    "YuriLabs &#8211; Tempat Baca Yuri Indo Terlengkap"
+   ]
+  ],
+  "yurionair.top": [
+   "ok",
+   [
+    200,
+    "yurionair.top",
+    319815,
+    "Seu leitor online de Mang\u00e1s, Manhwas, Manhuas e We"
+   ]
+  ],
+  "z-lib.gd": [
+   "challenge",
+   503
+  ],
+  "zenko.online": [
+   "ok",
+   [
+    200,
+    "zenko.online",
+    360469,
+    "\u0417\u0435\u043d\u043a\u043e | \u0427\u0438\u0442\u0430\u0442\u0438 \u043c\u0430\u043d\u0491\u0443 \u0443\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u043e\u044e \u043e\u043d\u043b\u0430\u0439\u043d | \u0427\u0438\u0442\u0430\u0442\u0438 \u043c"
+   ]
+  ]
+ },
+ "moe": {
+  "Comix": [
+   "manga",
+   "comix.ws"
+  ],
+  "Mangadot": [
+   "manga",
+   "mangadot.net"
+  ],
+  "MangaFire": [
+   "manga",
+   "mangafire.to"
+  ],
+  "Atsumaru": [
+   "manga",
+   "atsu.moe"
+  ],
+  "Mangaball": [
+   "manga",
+   "mangaball.net"
+  ],
+  "Toonkotsu": [
+   "manga",
+   "toonkotsu.com"
+  ],
+  "Weeb Central": [
+   "manga",
+   "weebcentral.com"
+  ],
+  "yaoi.me": [
+   "manga",
+   "yaoi.me"
+  ],
+  "Mangago": [
+   "manga",
+   "www.mangago.me"
+  ],
+  "MKissa Manga": [
+   "manga",
+   "mkissa.to"
+  ],
+  "chikari.moe": [
+   "manga",
+   "chikari.moe"
+  ],
+  "OniSaga": [
+   "manga",
+   "onisaga.com"
+  ],
+  "Bookwalker": [
+   "manga",
+   "bookwalker.com"
+  ],
+  "Rakuten Kobo": [
+   "manga",
+   "www.kobo.com"
+  ],
+  "MangaK": [
+   "manga",
+   "mangak.io"
+  ],
+  "XComic": [
+   "manga",
+   "xcomic.me"
+  ],
+  "Webnex": [
+   "manga",
+   "webnex.cc"
+  ],
+  "MangaTaro": [
+   "manga",
+   "mangataro.org"
+  ],
+  "MangaKatana": [
+   "manga",
+   "mangakatana.com"
+  ],
+  "Cubari Proxy": [
+   "manga",
+   "proxy.cubari.moe"
+  ],
+  "VyManga": [
+   "manga",
+   "mangavyvy.com"
+  ],
+  "LikeManga": [
+   "manga",
+   "likemanga.ink"
+  ],
+  "MANGA Plus": [
+   "manga",
+   "mangaplus.shueisha.co.jp"
+  ],
+  "MangaCloud": [
+   "manga",
+   "mangacloud.org"
+  ],
+  "Swarm": [
+   "manga",
+   "swarm.ws"
+  ],
+  "MangaHub": [
+   "manga",
+   "mangahub.io"
+  ],
+  "Dynasty Reader": [
+   "manga",
+   "dynasty-scans.com"
+  ],
+  "Manganato.gg": [
+   "manga",
+   "www.manganato.gg"
+  ],
+  "BaeToon": [
+   "manhwa",
+   "baetoon.com"
+  ],
+  "Webtoons": [
+   "manhwa",
+   "webtoons.com"
+  ],
+  "Tapas": [
+   "manhwa",
+   "tapas.io"
+  ],
+  "Tappytoon": [
+   "manhwa",
+   "www.tappytoon.com"
+  ],
+  "Toomics": [
+   "manhwa",
+   "toomics.com"
+  ],
+  "Toon18x": [
+   "manhwa",
+   "toon18x.com"
+  ],
+  "Manhwatop": [
+   "manhwa",
+   "manhwatop.com"
+  ],
+  "Toonily": [
+   "manhwa",
+   "toonily.com"
+  ],
+  "KuraManga": [
+   "manhwa",
+   "kuramanga.com"
+  ],
+  "Lunar - Manga": [
+   "manhwa",
+   "lunarx.to"
+  ]
+ }
+}
