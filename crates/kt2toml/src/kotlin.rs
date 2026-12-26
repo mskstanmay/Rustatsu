@@ -10,9 +10,11 @@ pub enum Value {
     Str(String),
     Bool(bool),
     Int(i64),
+    SortOrders(Vec<String>),
     /// BCP-47 tag (`""` for `Locale.ROOT`).
     Locale(String),
     Domains(Vec<String>),
+    FilterCapabilities(Vec<(String, bool)>),
 }
 
 #[derive(Debug)]
@@ -24,6 +26,7 @@ pub struct SourceFile {
     pub broken: bool,
     pub domain: String,
     pub page_size: Option<u32>,
+    pub search_page_size: Option<u32>,
     pub overrides: Vec<(String, Value)>,
 }
 
@@ -48,7 +51,7 @@ pub fn parse_source_file(text: &str, base_class: &str) -> Result<SourceFile, Str
         .ok_or_else(|| format!("does not extend {base_class} directly"))?;
     let args_end = matching(&text, header.end() - 1, '(', ')').ok_or("unbalanced constructor call")?;
     let args = split_top_level(&text[header.end()..args_end]);
-    let (domain, page_size) = constructor_args(&args)?;
+    let (domain, page_size, search_page_size) = constructor_args(&args)?;
 
     let after = text[args_end + 1..].trim_start();
     let overrides = if after.starts_with('{') {
@@ -67,36 +70,53 @@ pub fn parse_source_file(text: &str, base_class: &str) -> Result<SourceFile, Str
             || text[..header.start()].contains("@Broken"),
         domain,
         page_size,
+        search_page_size,
         overrides,
     })
 }
 
-fn constructor_args(args: &[String]) -> Result<(String, Option<u32>), String> {
+fn constructor_args(args: &[String]) -> Result<(String, Option<u32>, Option<u32>), String> {
     let positional: Vec<&str> = args.iter().map(|a| a.trim()).filter(|a| !a.is_empty()).collect();
-    if positional.len() < 3 || positional[0] != "context" || !positional[1].starts_with("MangaParserSource.")
+    if positional.len() < 3
+        || !matches!(positional[0], "context" | "context = context")
+        || !positional[1]
+            .strip_prefix("source = ")
+            .unwrap_or(positional[1])
+            .starts_with("MangaParserSource.")
     {
         return Err(format!("unexpected constructor arguments {positional:?}"));
     }
-    let domain = match parse_value(positional[2])? {
+    let domain = match parse_value(positional[2].strip_prefix("domain = ").unwrap_or(positional[2]))? {
         Value::Str(s) => s,
         other => return Err(format!("domain is not a string literal: {other:?}")),
     };
-    let page_size = match positional.get(3) {
-        None => None,
-        Some(arg) => {
-            let raw = arg
-                .strip_prefix("pageSize")
-                .map_or(*arg, |r| r.trim_start().trim_start_matches('=').trim());
-            match parse_value(raw)? {
-                Value::Int(n) => Some(u32::try_from(n).map_err(|e| e.to_string())?),
-                other => return Err(format!("page size is not an integer: {other:?}")),
-            }
-        }
-    };
-    if positional.len() > 4 {
+    if positional.len() > 5 {
         return Err("extra constructor arguments".into());
     }
-    Ok((domain, page_size))
+    let mut sizes = [None, None];
+    let mut next_positional = 0;
+    for arg in positional.iter().skip(3) {
+        let (index, raw) = if let Some((name, value)) = arg.split_once('=') {
+            let index = match name.trim() {
+                "pageSize" => 0,
+                "searchPageSize" => 1,
+                other => return Err(format!("unknown constructor argument `{other}`")),
+            };
+            (index, value.trim())
+        } else {
+            let index = next_positional;
+            next_positional += 1;
+            (index, *arg)
+        };
+        if index >= sizes.len() || sizes[index].is_some() {
+            return Err("duplicate or extra constructor argument".into());
+        }
+        sizes[index] = Some(match parse_value(raw)? {
+            Value::Int(n) => u32::try_from(n).map_err(|e| e.to_string())?,
+            other => return Err(format!("page size is not an integer: {other:?}")),
+        });
+    }
+    Ok((domain, sizes[0], sizes[1]))
 }
 
 /// Statements in the class body: only `override val name(: T)? = literal` (possibly
@@ -135,6 +155,13 @@ fn parse_body(body: &str) -> Result<Vec<(String, Value)>, String> {
         LazyLock::new(|| Regex::new(r"override\s+(?:suspend\s+)?fun\s+(\w+)").expect("regex"));
     let mut out = Vec::new();
     for stmt in statements {
+        // Only this exact initializer is data; other init side effects must be ported.
+        if stmt.split_whitespace().collect::<Vec<_>>().join(" ")
+            == "init { paginator.firstPage = 1 searchPaginator.firstPage = 1 }"
+        {
+            out.push(("firstPage".into(), Value::Int(1)));
+            continue;
+        }
         if let Some(fun) = FUN.captures(&stmt) {
             return Err(format!("overrides function `{}`", &fun[1]));
         }
@@ -185,6 +212,54 @@ pub fn parse_value(expr: &str) -> Result<Value, String> {
     if let Some(args) = call_args(expr, "ConfigKey.Domain") {
         return Ok(Value::Domains(string_args(&args)?));
     }
+    if let Some(args) = call_args(expr, "EnumSet.of") {
+        let mut orders = Vec::new();
+        for arg in args.iter().filter(|a| !a.trim().is_empty()) {
+            let name = arg
+                .trim()
+                .strip_prefix("SortOrder.")
+                .ok_or("expected SortOrder constant")?;
+            let order = rustatsu_model::SortOrder::ALL
+                .iter()
+                .copied()
+                .find(|o| o.as_str() == name)
+                .ok_or("unknown SortOrder constant")?;
+            orders.push(order);
+        }
+        if orders.is_empty() {
+            return Err("empty EnumSet.of".into());
+        }
+        // Java EnumSet iterates in declaration order, regardless of argument order.
+        orders.sort();
+        orders.dedup();
+        return Ok(Value::SortOrders(
+            orders.iter().map(ToString::to_string).collect(),
+        ));
+    }
+    if let Some(args) = call_args(expr, "super.filterCapabilities.copy") {
+        let mut values = Vec::new();
+        for arg in args.iter().filter(|a| !a.trim().is_empty()) {
+            let (name, raw) = arg
+                .split_once('=')
+                .ok_or("filterCapabilities.copy needs named arguments")?;
+            let name = name.trim();
+            if !matches!(
+                name,
+                "isMultipleTagsSupported"
+                    | "isTagsExclusionSupported"
+                    | "isSearchSupported"
+                    | "isSearchWithFiltersSupported"
+            ) || values.iter().any(|(n, _)| n == name)
+            {
+                return Err(format!("unsupported or duplicate filter capability `{name}`"));
+            }
+            match parse_value(raw.trim())? {
+                Value::Bool(b) => values.push((name.to_owned(), b)),
+                _ => return Err(format!("filter capability `{name}` is not a boolean")),
+            }
+        }
+        return Ok(Value::FilterCapabilities(values));
+    }
     // String concatenation.
     let parts = split_top_level_on(expr, '+');
     let mut s = String::new();
@@ -201,6 +276,9 @@ pub fn parse_value(expr: &str) -> Result<Value, String> {
 fn call_args(expr: &str, name: &str) -> Option<Vec<String>> {
     let rest = expr.strip_prefix(name)?.trim_start();
     if !rest.starts_with('(') || !rest.ends_with(')') {
+        return None;
+    }
+    if matching(rest, 0, '(', ')') != Some(rest.len() - 1) {
         return None;
     }
     Some(split_top_level(&rest[1..rest.len() - 1]))
@@ -429,7 +507,11 @@ mod tests {
             Value::Domains(vec!["a.com".into(), "b.com".into()])
         );
         assert!(parse_value(r#""$domain/x""#).is_err());
-        assert!(parse_value("EnumSet.of(SortOrder.UPDATED)").is_err());
+        assert_eq!(
+            parse_value("EnumSet.of(SortOrder.UPDATED)").unwrap(),
+            Value::SortOrders(vec!["UPDATED".into()])
+        );
+        assert!(parse_value("EnumSet.of(SortOrder.NOT_A_REAL_ORDER)").is_err());
         assert_eq!(
             parse_value(r#""price: \$5""#).unwrap(),
             Value::Str("price: $5".into())
@@ -450,5 +532,28 @@ mod tests {
             strip_comments("a // x \"y\"\nb /* c */ d \"//e\""),
             "a \nb  d \"//e\""
         );
+    }
+
+    #[test]
+    fn rejects_unsupported_filter_copies() {
+        for expr in [
+            "super.filterCapabilities.copy(isUnknown = false)",
+            "super.filterCapabilities.copy(isSearchSupported = enabled)",
+            "super.filterCapabilities.copy(isSearchSupported = true, isSearchSupported = false)",
+            "super.filterCapabilities.copy(isSearchSupported = true).copy(isSearchSupported = false)",
+        ] {
+            assert!(parse_value(expr).is_err(), "accepted {expr}");
+        }
+    }
+
+    #[test]
+    fn initializer_only_accepts_known_paginator_assignments() {
+        assert_eq!(
+            parse_body("init {\n paginator.firstPage = 1\n searchPaginator.firstPage = 1\n}").unwrap(),
+            vec![("firstPage".into(), Value::Int(1))]
+        );
+        assert!(parse_body("init { paginator.firstPage = 1 }").is_err());
+        assert!(parse_body("init { context.cookieJar.clear() }").is_err());
+        assert!(parse_body("init {\n paginator.firstPage = 1\n searchPaginator.firstPage = 1\n}\noverride fun getPages() = TODO()").is_err());
     }
 }

@@ -12,6 +12,7 @@ name = "kt2toml"
 path = "src/main.rs"
 
 [dependencies]
+rustatsu-model = { path = "../model" }
 anyhow.workspace = true
 clap.workspace = true
 regex.workspace = true
