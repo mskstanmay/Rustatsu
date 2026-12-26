@@ -1,0 +1,91 @@
+2026-12-15T22:45:27.382288Z  INFO rustatsu_app::state: data directory dir=C:\Users\mskst\AppData\Roaming\org.rustatsu.app
+2026-12-15T22:45:27.955902Z  INFO rustatsu::ui: boot: ipc=object __TAURI__=object
+2026-12-15T22:45:27.971886Z  WARN rustatsu_parsers::engines: skipping source: invalid selector "manhua-genre/": "manhua-genre/": Token was not expected source=MSYPUBLISHER
+2026-12-15T22:45:27.990799Z  INFO rustatsu::ui: route #/browse/MANGAPILL
+2026-12-15T22:45:28.650100Z DEBUG rustatsu_net: http status=200 OK url=https://mangapill.com/search
+2026-12-15T22:45:28.976516Z DEBUG rustatsu_net: http status=200 OK url=https://mangapill.com/search?type=&status=publishing&page=1
+2026-12-15T22:45:28.999796Z DEBUG rustatsu_app::commands: browse source=MANGAPILL offset=0 count=50
+2026-12-15T22:45:31.916811Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/8.jpeg
+2026-12-15T22:45:31.916814Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/114.jpg
+2026-12-15T22:45:31.916789Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/31.jpg
+2026-12-15T22:45:31.917952Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=51407
+2026-12-15T22:45:31.916913Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/16.jpg
+2026-12-15T22:45:31.916944Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/112.jpg
+2026-12-15T22:45:31.916966Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/35.jpg
+2026-12-15T22:45:31.916998Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/118.jpg
+2026-12-15T22:45:31.917039Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/53.jpg
+2026-12-15T22:45:31.917078Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/69.jpg
+2026-12-15T22:45:31.917095Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/111.jpg
+2026-12-15T22:45:31.917146Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/100.jpg
+2026-12-15T22:45:31.917173Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/85.jpg
+2026-12-15T22:45:31.917222Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/120.jpg
+2026-12-15T22:45:31.917262Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/28.jpg
+2026-12-15T22:45:31.917277Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/2.webp?h=01971742-5d7f-7f32-8d2b-d038279f8a73
+2026-12-15T22:45:31.917357Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=89146
+2026-12-15T22:45:31.917709Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=24684
+2026-12-15T22:45:31.916803Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/101.jpg
+2026-12-15T22:45:31.918507Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=27618
+2026-12-15T22:45:31.918802Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=35977
+2026-12-15T22:45:31.924024Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/32.jpg
+2026-12-15T22:45:31.919237Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/106.jpg
+2026-12-15T22:45:31.919323Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=14184
+2026-12-15T22:45:31.919605Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=132576
+2026-12-15T22:45:31.929481Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/89.jpg
+2026-12-15T22:45:31.920187Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=31266
+2026-12-15T22:45:31.920406Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=24874
+2026-12-15T22:45:31.920749Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=125500
+2026-12-15T22:45:31.920981Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=116796
+2026-12-15T22:45:31.921325Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=75482
+2026-12-15T22:45:31.921523Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=91162
+2026-12-15T22:45:31.922170Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=27255
+2026-12-15T22:45:31.919034Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=15592
+2026-12-15T22:45:31.925177Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=49737
+2026-12-15T22:45:31.926339Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=13791
+2026-12-15T22:45:31.919883Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=92169
+2026-12-15T22:45:31.930849Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/29.jpg
+2026-12-15T22:45:31.948580Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=23637
+2026-12-15T22:45:31.949220Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/102.jpg
+2026-12-15T22:45:31.935543Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/72.jpg
+2026-12-15T22:45:31.936845Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/95.jpg
+2026-12-15T22:45:31.951163Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=22431
+2026-12-15T22:45:31.951404Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/107.jpg
+2026-12-15T22:45:31.947647Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/49.jpg
+2026-12-15T22:45:31.955795Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=59176
+2026-12-15T22:45:31.947781Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/88.jpg
+2026-12-15T22:45:31.948989Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/55.jpg
+2026-12-15T22:45:31.930879Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=21810
+2026-12-15T22:45:31.932576Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/34.jpg
+2026-12-15T22:45:31.958969Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=94100
+2026-12-15T22:45:31.950612Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=93247
+2026-12-15T22:45:31.945702Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/60.jpg
+2026-12-15T22:45:31.955115Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=29782
+2026-12-15T22:45:31.947117Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/30.jpg
+2026-12-15T22:45:31.957310Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=28868
+2026-12-15T22:45:31.957562Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/56.jpg
+2026-12-15T22:45:31.957925Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=11293
+2026-12-15T22:45:31.959542Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/43.jpg
+2026-12-15T22:45:31.966559Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=28654
+2026-12-15T22:45:31.960106Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/84.jpg
+2026-12-15T22:45:31.968657Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/1.jpeg
+2026-12-15T22:45:31.969545Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=49952
+2026-12-15T22:45:31.963108Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/26.jpg
+2026-12-15T22:45:31.970738Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=80249
+2026-12-15T22:45:31.964271Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/23.jpg
+2026-12-15T22:45:31.964288Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/39.jpg
+2026-12-15T22:45:31.972844Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=31976
+2026-12-15T22:45:31.950094Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=25344
+2026-12-15T22:45:31.967656Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/38.jpg
+2026-12-15T22:45:31.976132Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/22.jpg
+2026-12-15T22:45:31.977309Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=31080
+2026-12-15T22:45:31.970584Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/14.jpeg
+2026-12-15T22:45:31.963554Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=120332
+2026-12-15T22:45:31.972173Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=23354
+2026-12-15T22:45:31.965222Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=26304
+2026-12-15T22:45:31.974891Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/94.jpg
+2026-12-15T22:45:31.974920Z DEBUG rustatsu_net: http status=200 OK url=https://cdn.readdetectiveconan.com/file/mangapill/i/10.jpeg
+2026-12-15T22:45:31.975966Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=96637
+2026-12-15T22:45:31.969918Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=21294
+2026-12-15T22:45:31.962326Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=80784
+2026-12-15T22:45:31.980733Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=36469
+2026-12-15T22:45:31.985072Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=16569
+2026-12-15T22:45:31.985659Z DEBUG rustatsu_app::images: image source=MANGAPILL bytes=55063

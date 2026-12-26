@@ -1,0 +1,1155 @@
+﻿[
+    {
+        "domain":  "1manhwa.com",
+        "sources":  [
+                        "NVMANGA"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "1stkissmanga.org",
+        "sources":  [
+                        "STKISSMANGABLOG"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "alceacomic.my.id",
+        "sources":  [
+                        "ALCEASCAN"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "ancientcomics.com.br",
+        "sources":  [
+                        "ANCIENTCOMICS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "anisascans.in",
+        "sources":  [
+                        "ANISASCANS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "asurascans.com.tr",
+        "sources":  [
+                        "ASURASCANSTR"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "bananamanga.net",
+        "sources":  [
+                        "BANANA_MANGA"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "birdmanga.com",
+        "sources":  [
+                        "BIRDMANGA"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "burningscans.com",
+        "sources":  [
+                        "BURNINGSCANS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "cabaredowatame.site",
+        "sources":  [
+                        "CABAREDOWATAME"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "cartelmanhwas.net",
+        "sources":  [
+                        "CARTELDEMANHWAS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "comic21.me",
+        "sources":  [
+                        "COMIC21"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "culturesubs.com",
+        "sources":  [
+                        "CULTURESUBS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "coffeemanga.io",
+        "sources":  [
+                        "COFFEE_MANGA"
+                    ],
+        "status":  "resolved_on_recheck",
+        "detail":  "2606:4700:3036::ac43:8723,2606:4700:3032::6815:1a0f,104.21.26.15,172.67.135.35"
+    },
+    {
+        "domain":  "eromanhwa.org",
+        "sources":  [
+                        "EROMANHWA"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "fairydream.com.br",
+        "sources":  [
+                        "DREAMSCAN"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "fbsquadx.com",
+        "sources":  [
+                        "FBSQUADS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "franxxmangas.net",
+        "sources":  [
+                        "FRANXXMANGAS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "foxwhite.com.br",
+        "sources":  [
+                        "FOXWHITE"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "fuchscans.com",
+        "sources":  [
+                        "DECCALSCANS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "ghostfansub.co",
+        "sources":  [
+                        "GHOSTFANSUB"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "comicarab.com",
+        "sources":  [
+                        "COMICARAB"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "This is usually a temporary error during hostname resolution and means that the local server did not receive a response from an authoritative server"
+    },
+    {
+        "domain":  "gloryscans.fr",
+        "sources":  [
+                        "LUNARHENTAI"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "hayalistic.com.tr",
+        "sources":  [
+                        "HAYALISTIC"
+                    ],
+        "status":  "resolved_on_recheck",
+        "detail":  "2606:4700:3031::6815:3bcd,2606:4700:3037::ac43:b789,172.67.183.137,104.21.59.205"
+    },
+    {
+        "domain":  "hikariscan.org",
+        "sources":  [
+                        "HIKARISCAN"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "hwago01.xyz",
+        "sources":  [
+                        "HWAGO"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "hiper.cool",
+        "sources":  [
+                        "HIPERCOOL"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "ichiromanga.my.id",
+        "sources":  [
+                        "ICHIROMANGA"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "imperioscans.com.br",
+        "sources":  [
+                        "IMPERIOSCANS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "jiangzaitoon.top",
+        "sources":  [
+                        "JIANGZAITOON"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "jellyring.co",
+        "sources":  [
+                        "JELLYRING"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "kedi.to",
+        "sources":  [
+                        "KEDI"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "komikmama.lat",
+        "sources":  [
+                        "KOMIKMAMA"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "ladyestelarscan.com.br",
+        "sources":  [
+                        "LADYESTELARSCAN"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "lilyumfansub.com.tr",
+        "sources":  [
+                        "LILYUMFANSUB"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "lkscanlation.com",
+        "sources":  [
+                        "LKSCANLATION"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "lunarscans.fr",
+        "sources":  [
+                        "LUNARSCANS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "manga-mate.org",
+        "sources":  [
+                        "MANGAMATE"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "manga-sehri.com",
+        "sources":  [
+                        "MANGASEHRI"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangacim.com.tr",
+        "sources":  [
+                        "MANGACIM"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangacix.com",
+        "sources":  [
+                        "MANGACIX"
+                    ],
+        "status":  "resolved_on_recheck",
+        "detail":  "2606:4700:3032::ac43:b466,2606:4700:3035::6815:1232,172.67.180.102,104.21.18.50"
+    },
+    {
+        "domain":  "mangafreak.online",
+        "sources":  [
+                        "MANGAFREAK"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangagezginim.com",
+        "sources":  [
+                        "MANGAGEZGINI"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangagojo.com",
+        "sources":  [
+                        "MANGAGOJO"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangahona.pl",
+        "sources":  [
+                        "MANGAHONA"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangajp.top",
+        "sources":  [
+                        "MANGAJP"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangakings.com.tr",
+        "sources":  [
+                        "MANGAKINGS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangakita.id",
+        "sources":  [
+                        "MANGAKITA"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangakoleji.com",
+        "sources":  [
+                        "MANGAKOLEJI"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangaland.net",
+        "sources":  [
+                        "MANGALAND"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangaokutr.com",
+        "sources":  [
+                        "MANGAOKUTR"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangaowl.one",
+        "sources":  [
+                        "MANGAOWL_ONE"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangaowlnet.com",
+        "sources":  [
+                        "MANGAOWLBLOG"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangaowlyaoi.com",
+        "sources":  [
+                        "MANGAOWL_US"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangapeak.org",
+        "sources":  [
+                        "MANGAPEAK"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangaruby.com",
+        "sources":  [
+                        "MANGARUBY"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangaschan.net",
+        "sources":  [
+                        "MANGASCHAN"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangashiro.me",
+        "sources":  [
+                        "MANGASHIRO"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangasonline.cc",
+        "sources":  [
+                        "MANGASONLINE"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangasup.net",
+        "sources":  [
+                        "FECOMICC"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangatop.site",
+        "sources":  [
+                        "MANGATOP"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangatx.gg",
+        "sources":  [
+                        "MANGATX_GG"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mangazin.org",
+        "sources":  [
+                        "MANGABEE",
+                        "MANGAZIN"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "manhuascan.us",
+        "sources":  [
+                        "MANHUASCANUS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "manhwa18.app",
+        "sources":  [
+                        "MANHWA18APP"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "manhwablue.com",
+        "sources":  [
+                        "MANHWAPLUS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "manhwanew.com",
+        "sources":  [
+                        "MANHWANEW"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mantrazscan.org",
+        "sources":  [
+                        "MANTRAZSCAN"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "manytoon.club",
+        "sources":  [
+                        "MANYTOON_CLUB"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "mindafansub.online",
+        "sources":  [
+                        "MINDAFANSUB"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "monzee01.my.id",
+        "sources":  [
+                        "MONZEEKOMIK"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "moonloversscan.com.br",
+        "sources":  [
+                        "MOONLOVERSSCAN"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "moonwitchscan.com.br",
+        "sources":  [
+                        "MOONWITCHINLOVESCAN"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "nabiscans.com",
+        "sources":  [
+                        "NABISCANS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "neroxus.com.br",
+        "sources":  [
+                        "NEROXUS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "noonscan.com",
+        "sources":  [
+                        "NOONSCAN"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "noonscan.net",
+        "sources":  [
+                        "MANJANOON_EN"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "noromax01.my.id",
+        "sources":  [
+                        "NOROMAX"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "norterose.com.br",
+        "sources":  [
+                        "NORTEROSE"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "novelstown.com",
+        "sources":  [
+                        "NOVELSTOWN"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "olyteconscans.xyz",
+        "sources":  [
+                        "TECNOSCANS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "opiatoon.art",
+        "sources":  [
+                        "OPIATOON"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "otsugami.id",
+        "sources":  [
+                        "OTSUGAMI"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "pojokmanga.info",
+        "sources":  [
+                        "POJOKMANGA"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "ponymanga.com",
+        "sources":  [
+                        "PONYMANGA"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "prunusscans.com",
+        "sources":  [
+                        "PRUNUSSCANS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "pussy.sussytoons.com",
+        "sources":  [
+                        "PUSSYSUSSYTOONS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "ragnarokscan.com",
+        "sources":  [
+                        "RAGNAROKSCAN"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "rainbowfairyscan.com",
+        "sources":  [
+                        "RAINBOWFAIRYSCAN"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "rawmanga.su",
+        "sources":  [
+                        "RAWMANGA"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "rogmangas.com",
+        "sources":  [
+                        "ROGMANGAS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "rsdleft.com",
+        "sources":  [
+                        "RIGHTDARKSCAN"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "ruyamanga.net",
+        "sources":  [
+                        "RUYAMANGA"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "sarcasmscans.com",
+        "sources":  [
+                        "SARCASMSCANS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "scantrad-vf.me",
+        "sources":  [
+                        "SCANTRADVF"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "siikomik.fun",
+        "sources":  [
+                        "SIIKOMIK"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "silencescan.com.br",
+        "sources":  [
+                        "SILENCESCAN"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "siyahmelek.org",
+        "sources":  [
+                        "GRIMELEK"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "ssreading.com.br",
+        "sources":  [
+                        "SSREADING"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "tenshi01.id",
+        "sources":  [
+                        "MASTERKOMIK"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "rimuscans.com",
+        "sources":  [
+                        "RIMUSCANS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "This is usually a temporary error during hostname resolution and means that the local server did not receive a response from an authoritative server"
+    },
+    {
+        "domain":  "v2.comiz.net",
+        "sources":  [
+                        "COMIZ"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "varnascan.xyz",
+        "sources":  [
+                        "VARNASCAN"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "villainessscan.xyz",
+        "sources":  [
+                        "VILLAINESSSCAN"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "visormonarca.com",
+        "sources":  [
+                        "MONARCAMANGA"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "vrnoin.site",
+        "sources":  [
+                        "MANGANOON"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "viyafansub.com",
+        "sources":  [
+                        "VIYAFANSUB"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "voidscans.co",
+        "sources":  [
+                        "VOIDSCANS_CO"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "vyvymanga.org",
+        "sources":  [
+                        "VYVYMANGA"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "www.aiyumanhua.com",
+        "sources":  [
+                        "AIYUMANGASCANLATION"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "www.asupankomik.my.id",
+        "sources":  [
+                        "ASUPANKOMIK"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "www.beinmanga.com",
+        "sources":  [
+                        "ELITEMANGA"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "www.imparatormanga.com",
+        "sources":  [
+                        "IMPARATORMANGA"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "www.kishisan.site",
+        "sources":  [
+                        "KISHISAN"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "www.lepoytl.cloud",
+        "sources":  [
+                        "LEPOYTL"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "skymanga.work",
+        "sources":  [
+                        "SKY_MANGA"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "This is usually a temporary error during hostname resolution and means that the local server did not receive a response from an authoritative server"
+    },
+    {
+        "domain":  "www.mangatilkisi.net",
+        "sources":  [
+                        "MANGATILKISI"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "www.manhuasy.com",
+        "sources":  [
+                        "MANHUASY"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "www.maxgsscan.online",
+        "sources":  [
+                        "MAXGSSCAN"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "www.nimemob.my.id",
+        "sources":  [
+                        "NIMEMOB"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "www.okyykomik.my.id",
+        "sources":  [
+                        "OKYYKOMIK"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "www.shadowxmanga.com",
+        "sources":  [
+                        "SHADOWXMANGA"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "www.sobatmanku19.cab",
+        "sources":  [
+                        "SOBATMANKU"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "www.vfscan.net",
+        "sources":  [
+                        "VFSCAN"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "www.witcomics.net",
+        "sources":  [
+                        "WITCOMICS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "www.yetiskinruyamanga.com",
+        "sources":  [
+                        "YETISKINRUYAMANGA"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "www.zscanlation.com",
+        "sources":  [
+                        "ZSCANLATION"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "www1.bluesolo.org",
+        "sources":  [
+                        "BLUESOLO"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "toonclash.com",
+        "sources":  [
+                        "MANGACLASH"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "This is usually a temporary error during hostname resolution and means that the local server did not receive a response from an authoritative server"
+    },
+    {
+        "domain":  "yaoiflix.me",
+        "sources":  [
+                        "YAOIFLIX"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "yaoibar.gay",
+        "sources":  [
+                        "YAOIBAR"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "yaoitr.fun",
+        "sources":  [
+                        "YAOITR"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "yd-comics.com",
+        "sources":  [
+                        "YDCOMICS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "yubikiri.my.id",
+        "sources":  [
+                        "YUBIKIRI"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "yuri.live",
+        "sources":  [
+                        "YURILIVE"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "zandynofansub.aishiteru.org",
+        "sources":  [
+                        "ZANDYNOFANSUB"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "yurilabs.my.id",
+        "sources":  [
+                        "YURILAB"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "zevep.com",
+        "sources":  [
+                        "ZEVEP"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "zinchanmanga.mobi",
+        "sources":  [
+                        "RIO2MANGANET"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "zinmanga.cc",
+        "sources":  [
+                        "ZINMANGA_CC"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "zinmanga.ms",
+        "sources":  [
+                        "ZINMANGA_MS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "No such host is known"
+    },
+    {
+        "domain":  "webtoonscan.com",
+        "sources":  [
+                        "WEBTOONSCAN"
+                    ],
+        "status":  "resolved_on_recheck",
+        "detail":  "5.182.209.177"
+    },
+    {
+        "domain":  "www.dragon-manga.com",
+        "sources":  [
+                        "DRAGONMANGA"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "This is usually a temporary error during hostname resolution and means that the local server did not receive a response from an authoritative server"
+    },
+    {
+        "domain":  "www.tyrantscans.com",
+        "sources":  [
+                        "TYRANTSCANS"
+                    ],
+        "status":  "dns_failure_reconfirmed",
+        "detail":  "This is usually a temporary error during hostname resolution and means that the local server did not receive a response from an authoritative server"
+    }
+]
