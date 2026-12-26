@@ -13,6 +13,7 @@ rustatsu-model = { path = "crates/model" }
 rustatsu-net = { path = "crates/net" }
 rustatsu-parsers = { path = "crates/parsers" }
 rustatsu-storage = { path = "crates/storage" }
+rustatsu-services = { path = "crates/services" }
 
 anyhow = "1.0"
 async-trait = "0.1"
@@ -22,12 +23,18 @@ aes = "0.8"
 base64 = "0.22"
 cbc = { version = "0.1", features = ["alloc"] }
 md-5 = "0.10"
+sha2 = "0.10"
+# Scripts from websites run in this interpreter, which has no access to anything outside it.
+boa_engine = { version = "0.21", default-features = false }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
 clap = { version = "4.6", features = ["derive"] }
 form_urlencoded = "1.2"
 futures = "0.3"
 indexmap = { version = "2.15", features = ["serde"] }
 regex = "1.13"
-reqwest = { version = "0.13", features = ["cookies", "gzip", "brotli", "json", "form"] }
+reqwest = { version = "0.13", features = ["cookies", "gzip", "brotli", "json", "form", "query", "socks"] }
+# Same version as scraper uses; needed to parse `<noscript>` like Jsoup.
+html5ever = "0.40"
 scraper = "0.29"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0", features = ["preserve_order"] }
@@ -48,3 +55,9 @@ all = { level = "warn", priority = -1 }
 
 [profile.release]
 lto = "thin"
+
+# Unlocking the app takes seconds in debug builds otherwise.
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3
