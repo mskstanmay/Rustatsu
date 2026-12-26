@@ -1,5 +1,7 @@
 //! MangaKatana (HTML). Port of `site/en/MangaKatana.kt` of kotatsu-parsers-redo.
 
+use rustatsu_net::NetError;
+
 use crate::sites::prelude::*;
 
 pub static SOURCE: SourceInfo = SourceInfo::new("MANGAKATANA", "MangaKatana", "en");
@@ -203,8 +205,12 @@ impl MangaParser for MangaKatana {
     ) -> Result<Vec<Manga>> {
         let paginator = self.paged.for_query(filter.query().is_some());
         let page = paginator.page_for(offset);
-        let doc = self.base.get_doc(&self.list_url(page, order, filter)).await?;
-        let list = self.parse_list(&doc);
+        let list = match self.base.get_doc(&self.list_url(page, order, filter)).await {
+            Ok(doc) => self.parse_list(&doc),
+            // A search without a result leads to a page that does not exist. Upstream shows an error.
+            Err(Error::Net(NetError::NotFound { .. })) if filter.query().is_some() => Vec::new(),
+            Err(e) => return Err(e),
+        };
         paginator.on_list_received(offset, page, list.len());
         Ok(list)
     }
