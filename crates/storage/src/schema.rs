@@ -108,4 +108,112 @@ pub const MIGRATIONS: &[&str] = &[
         PRIMARY KEY (source, key)
     );
     "#,
+    // 2: values from Kotatsu's settings and reader-grid backup sections.
+    r#"
+    CREATE TABLE backup_settings (
+        section TEXT NOT NULL,
+        key     TEXT NOT NULL,
+        value   TEXT NOT NULL,
+        PRIMARY KEY (section, key)
+    );
+    "#,
+    // 3: retain Kotatsu backup sections until their features are implemented.
+    r#"
+    CREATE TABLE preserved_backup_sections (
+        name TEXT PRIMARY KEY NOT NULL,
+        json TEXT NOT NULL
+    );
+    "#,
+    // 4: new-chapter tracker (Kotatsu `TrackEntity` / `TrackLogEntity`).
+    r#"
+    CREATE TABLE tracks (
+        manga_id          INTEGER PRIMARY KEY NOT NULL REFERENCES manga(manga_id) ON DELETE CASCADE,
+        last_chapter_id   INTEGER NOT NULL,
+        chapters_new      INTEGER NOT NULL,
+        last_check_time   INTEGER NOT NULL,
+        last_chapter_date INTEGER NOT NULL,
+        last_result       INTEGER NOT NULL,
+        last_error        TEXT
+    );
+    CREATE TABLE track_logs (
+        id         INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+        manga_id   INTEGER NOT NULL REFERENCES manga(manga_id) ON DELETE CASCADE,
+        chapters   TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        unread     INTEGER NOT NULL DEFAULT 1
+    );
+    CREATE INDEX index_track_logs_manga_id ON track_logs(manga_id);
+    "#,
+    // 5: settings of the app itself (Kotatsu keeps these in SharedPreferences).
+    r#"
+    CREATE TABLE app_settings (
+        key   TEXT PRIMARY KEY NOT NULL,
+        value TEXT NOT NULL
+    );
+    "#,
+    // 6: statistics, tracker links and suggestions, with the records kept from backups.
+    // `stats` hangs on `manga` instead of `history` (deviation): clearing old history rows
+    // after a sync must not take the statistics with it.
+    r#"
+    CREATE TABLE stats (
+        manga_id   INTEGER NOT NULL REFERENCES manga(manga_id) ON DELETE CASCADE,
+        started_at INTEGER NOT NULL,
+        duration   INTEGER NOT NULL,
+        pages      INTEGER NOT NULL,
+        PRIMARY KEY (manga_id, started_at)
+    );
+    CREATE TABLE scrobblings (
+        scrobbler INTEGER NOT NULL,
+        id        INTEGER NOT NULL,
+        manga_id  INTEGER NOT NULL,
+        target_id INTEGER NOT NULL,
+        status    TEXT,
+        chapter   INTEGER NOT NULL,
+        comment   TEXT,
+        rating    REAL NOT NULL,
+        PRIMARY KEY (scrobbler, id, manga_id)
+    );
+    CREATE TABLE suggestions (
+        manga_id   INTEGER PRIMARY KEY NOT NULL REFERENCES manga(manga_id) ON DELETE CASCADE,
+        relevance  REAL NOT NULL,
+        created_at INTEGER NOT NULL
+    );
+    INSERT OR IGNORE INTO stats (manga_id, started_at, duration, pages)
+        SELECT value ->> 'manga_id', value ->> 'started_at', value ->> 'duration', value ->> 'pages'
+        FROM preserved_backup_sections AS kept, json_each(kept.json)
+        WHERE name = 'statistics' AND value ->> 'manga_id' IN (SELECT manga_id FROM manga);
+    INSERT OR IGNORE INTO scrobblings (scrobbler, id, manga_id, target_id, status, chapter, comment, rating)
+        SELECT value ->> 'scrobbler', value ->> 'id', value ->> 'manga_id', value ->> 'target_id',
+               value ->> 'status', value ->> 'chapter', value ->> 'comment', value ->> 'rating'
+        FROM preserved_backup_sections AS kept, json_each(kept.json) WHERE name = 'scrobbling';
+    DELETE FROM preserved_backup_sections WHERE name IN ('statistics', 'scrobbling');
+    "#,
+    // 7: per-title settings (Kotatsu `MangaPrefsEntity`) and saved filters.
+    r#"
+    CREATE TABLE preferences (
+        manga_id                INTEGER PRIMARY KEY NOT NULL REFERENCES manga(manga_id) ON DELETE CASCADE,
+        cf_brightness           REAL NOT NULL,
+        cf_contrast             REAL NOT NULL,
+        cf_invert               INTEGER NOT NULL,
+        cf_grayscale            INTEGER NOT NULL,
+        cf_book                 INTEGER NOT NULL,
+        title_override          TEXT,
+        cover_override          TEXT,
+        content_rating_override TEXT
+    );
+    CREATE TABLE saved_filters (
+        source TEXT NOT NULL,
+        name   TEXT NOT NULL,
+        filter TEXT NOT NULL,
+        PRIMARY KEY (source, name)
+    );
+    INSERT OR IGNORE INTO saved_filters (source, name, filter)
+        SELECT value ->> 'source', value ->> 'name', value -> 'filter'
+        FROM preserved_backup_sections AS kept, json_each(kept.json) WHERE kept.name = 'saved_filters';
+    DELETE FROM preserved_backup_sections WHERE name = 'saved_filters';
+    "#,
+    // 8: the reader layout of a title, which the page kept in its own storage until then.
+    r#"
+    ALTER TABLE preferences ADD COLUMN mode INTEGER;
+    "#,
 ];

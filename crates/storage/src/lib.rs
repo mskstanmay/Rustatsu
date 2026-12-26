@@ -8,13 +8,29 @@
 //! The API is synchronous; async callers should use `spawn_blocking`.
 
 pub mod backup;
+mod library;
+mod prefs;
 mod schema;
+mod scrobblings;
+mod stats;
+mod suggestions;
+mod sync;
+mod tracks;
+
+pub use library::LibraryRow;
+pub use prefs::{MangaPrefs, SavedFilter};
+pub use scrobblings::Scrobbling;
+pub use stats::{ReadingSession, ReadingTime};
+pub use sync::SyncData;
+pub use tracks::{Track, TrackLogItem, TrackResult};
 
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use rusqlite::{Connection, OptionalExtension, Row, params};
-use rustatsu_model::{ContentRating, Manga, MangaChapter, MangaState, MangaTag, OrderedSet, long_hash_code};
+use rustatsu_model::{
+    ContentRating, Manga, MangaChapter, MangaState, MangaTag, OrderedSet, generate_uid, long_hash_code,
+};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, thiserror::Error)]
@@ -23,6 +39,8 @@ pub enum Error {
     Sqlite(#[from] rusqlite::Error),
     #[error("backup error: {0}")]
     Backup(String),
+    #[error("This file is not a Kotatsu or Rustatsu backup. Nothing was imported.")]
+    NotABackup,
     #[error("not found: {0}")]
     NotFound(String),
 }
@@ -31,6 +49,7 @@ pub type Result<T, E = Error> = std::result::Result<T, E>;
 
 /// Reading progress for one title (Kotatsu `HistoryEntity`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct HistoryEntry {
     pub manga_id: i64,
     pub created_at: i64,
@@ -45,6 +64,7 @@ pub struct HistoryEntry {
 
 /// A favourites category (Kotatsu `FavouriteCategoryEntity`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Category {
     pub id: i64,
     pub title: String,
@@ -58,6 +78,7 @@ pub struct Category {
 
 /// A bookmarked page (Kotatsu `BookmarkEntity`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Bookmark {
     pub manga_id: i64,
     pub page_id: i64,
@@ -151,6 +172,78 @@ impl Storage {
                 Err(e)
             }
         }
+    }
+
+    /// Restores ids that an early version rounded by passing them through JavaScript
+    /// numbers. The exact id is recomputed from the source and URL, and only replaces a
+    /// stored id that equals its rounded form. Returns the number of repaired titles.
+    pub fn repair_rounded_ids(&mut self) -> Result<usize> {
+        const SAFE: i64 = 1 << 53;
+        let rounds_to = |exact: i64, stored: i64| exact != stored && exact as f64 == stored as f64;
+        self.transaction(|s| {
+            let mut stmt = s.conn.prepare("SELECT manga_id, source, url FROM manga")?;
+            let rows = stmt.query_map([], |r| {
+                Ok((
+                    r.get::<_, i64>(0)?,
+                    r.get::<_, String>(1)?,
+                    r.get::<_, String>(2)?,
+                ))
+            })?;
+            let mut repaired = 0;
+            // Child rows move after the parent; checked again when the transaction ends.
+            s.conn.execute_batch("PRAGMA defer_foreign_keys = ON")?;
+            for row in rows.collect::<rusqlite::Result<Vec<_>>>()? {
+                let (stored, source, url) = row;
+                let exact = generate_uid(&source, &url);
+                if stored.abs() < SAFE || !rounds_to(exact, stored) {
+                    continue;
+                }
+                if s.get_manga(exact)?.is_none() {
+                    s.conn.execute(
+                        "UPDATE manga SET manga_id = ?2 WHERE manga_id = ?1",
+                        [stored, exact],
+                    )?;
+                }
+                for table in [
+                    "manga_tags",
+                    "chapters",
+                    "history",
+                    "favourites",
+                    "bookmarks",
+                    "tracks",
+                    "track_logs",
+                    "stats",
+                    "scrobblings",
+                    "suggestions",
+                    "preferences",
+                ] {
+                    // IGNORE: the exact title may already have its own row.
+                    s.conn.execute(
+                        &format!("UPDATE OR IGNORE {table} SET manga_id = ?2 WHERE manga_id = ?1"),
+                        [stored, exact],
+                    )?;
+                    s.conn
+                        .execute(&format!("DELETE FROM {table} WHERE manga_id = ?1"), [stored])?;
+                }
+                s.conn
+                    .execute("DELETE FROM manga WHERE manga_id = ?1", [stored])?;
+                if let Some(history) = s.history_for(exact)?
+                    && let Some(manga) = s.get_manga(exact)?
+                    && let Some(chapter) = manga
+                        .chapters
+                        .iter()
+                        .flatten()
+                        .find(|c| rounds_to(c.id, history.chapter_id))
+                {
+                    s.conn.execute(
+                        "UPDATE history SET chapter_id = ?2 WHERE manga_id = ?1",
+                        [exact, chapter.id],
+                    )?;
+                }
+                repaired += 1;
+            }
+            Ok(repaired)
+        })
     }
 
     // ---- manga ----
@@ -327,11 +420,32 @@ impl Storage {
         Ok(out)
     }
 
+    /// Stored name and number of a chapter, if the chapter list was ever loaded.
+    pub fn chapter_label(&self, manga_id: i64, chapter_id: i64) -> Result<Option<(String, f32)>> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT name, number FROM chapters WHERE manga_id = ?1 AND chapter_id = ?2",
+                [manga_id, chapter_id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?)
+    }
+
     /// Soft delete, like Kotatsu (lets sync propagate removals).
     pub fn delete_history(&self, manga_id: i64) -> Result<()> {
         self.conn.execute(
             "UPDATE history SET deleted_at = ?2 WHERE manga_id = ?1",
             params![manga_id, now_millis()],
+        )?;
+        Ok(())
+    }
+
+    /// Undoes [`Storage::delete_history`]. Port of `HistoryDao.recover`.
+    pub fn restore_history(&self, manga_id: i64) -> Result<()> {
+        self.conn.execute(
+            "UPDATE history SET deleted_at = 0 WHERE manga_id = ?1",
+            [manga_id],
         )?;
         Ok(())
     }
@@ -388,6 +502,23 @@ impl Storage {
             })
         })?;
         Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    pub fn rename_category(&self, id: i64, title: &str) -> Result<()> {
+        self.conn.execute(
+            "UPDATE favourite_categories SET title = ?2 WHERE category_id = ?1",
+            params![id, title],
+        )?;
+        Ok(())
+    }
+
+    /// Whether the tracker checks this category for new chapters.
+    pub fn set_category_track(&self, id: i64, track: bool) -> Result<()> {
+        self.conn.execute(
+            "UPDATE favourite_categories SET track = ?2 WHERE category_id = ?1",
+            params![id, track],
+        )?;
+        Ok(())
     }
 
     pub fn delete_category(&self, id: i64) -> Result<()> {
@@ -468,6 +599,26 @@ impl Storage {
         Ok(())
     }
 
+    pub fn remove_bookmark(&self, manga_id: i64, page_id: i64) -> Result<()> {
+        self.conn.execute(
+            "DELETE FROM bookmarks WHERE manga_id = ?1 AND page_id = ?2",
+            [manga_id, page_id],
+        )?;
+        Ok(())
+    }
+
+    /// Titles that have bookmarks, most recently bookmarked first.
+    pub fn bookmarked_manga(&self) -> Result<Vec<Manga>> {
+        let mut stmt = self.conn.prepare_cached(
+            "SELECT m.* FROM manga m
+             JOIN (SELECT manga_id, MAX(created_at) AS latest FROM bookmarks GROUP BY manga_id) b
+               ON b.manga_id = m.manga_id
+             ORDER BY b.latest DESC",
+        )?;
+        let rows = stmt.query_map([], manga_from_row)?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
     pub fn bookmarks(&self, manga_id: i64) -> Result<Vec<Bookmark>> {
         let mut stmt = self.conn.prepare_cached(
             "SELECT manga_id, page_id, chapter_id, page, scroll, image, created_at, percent
@@ -515,6 +666,38 @@ impl Storage {
         Ok(())
     }
 
+    /// Forgets the logins of all sources that keep them as a setting. Returns their names.
+    pub fn take_source_sessions(&self, key: &str) -> Result<Vec<String>> {
+        let mut stmt = self
+            .conn
+            .prepare("DELETE FROM source_settings WHERE key = ?1 RETURNING source")?;
+        let names = stmt.query_map([key], |r| r.get(0))?;
+        Ok(names.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// A setting of the app itself, `None` if it was never changed.
+    pub fn app_setting(&self, key: &str) -> Result<Option<String>> {
+        Ok(self
+            .conn
+            .query_row("SELECT value FROM app_settings WHERE key = ?1", [key], |r| {
+                r.get(0)
+            })
+            .optional()?)
+    }
+
+    pub fn set_app_setting(&self, key: &str, value: Option<&str>) -> Result<()> {
+        match value {
+            Some(v) => self.conn.execute(
+                "INSERT OR REPLACE INTO app_settings (key, value) VALUES (?1, ?2)",
+                params![key, v],
+            )?,
+            None => self
+                .conn
+                .execute("DELETE FROM app_settings WHERE key = ?1", [key])?,
+        };
+        Ok(())
+    }
+
     pub fn upsert_source(&self, name: &str, enabled: bool, sort_key: i32, pinned: bool) -> Result<()> {
         self.conn.execute(
             "INSERT INTO sources (source, enabled, sort_key, pinned) VALUES (?1, ?2, ?3, ?4)
@@ -523,6 +706,35 @@ impl Storage {
             params![name, enabled, sort_key, pinned],
         )?;
         Ok(())
+    }
+
+    /// Pins or unpins a source, adding it if it was never used.
+    pub fn set_source_pinned(&self, name: &str, pinned: bool) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO sources (source, enabled, sort_key, pinned) VALUES (?1, 1, 0, ?2)
+             ON CONFLICT(source) DO UPDATE SET pinned = excluded.pinned",
+            params![name, pinned],
+        )?;
+        Ok(())
+    }
+
+    /// Records that a source was opened (Kotatsu `sources.used_at`).
+    pub fn mark_source_used(&self, name: &str) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO sources (source, enabled, sort_key, used_at) VALUES (?1, 1, 0, ?2)
+             ON CONFLICT(source) DO UPDATE SET used_at = excluded.used_at",
+            params![name, now_millis()],
+        )?;
+        Ok(())
+    }
+
+    /// `(name, pinned, used_at)` of every source the user pinned or opened.
+    pub fn source_usage(&self) -> Result<Vec<(String, bool, i64)>> {
+        let mut stmt = self
+            .conn
+            .prepare_cached("SELECT source, pinned, used_at FROM sources WHERE pinned = 1 OR used_at > 0")?;
+        let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?;
+        Ok(rows.collect::<Result<_, _>>()?)
     }
 
     pub fn enabled_sources(&self) -> Result<Vec<String>> {
@@ -580,6 +792,37 @@ fn history_from_row(r: &Row<'_>) -> rusqlite::Result<HistoryEntry> {
         percent: r.get("percent")?,
         chapters_count: r.get("chapters")?,
     })
+}
+
+#[cfg(test)]
+pub(crate) mod testing {
+    use rustatsu_model::{Manga, MangaTag, OrderedSet};
+
+    pub fn manga(id: i64) -> Manga {
+        Manga {
+            id,
+            title: format!("Title {id}"),
+            alt_titles: OrderedSet::new(),
+            url: format!("/{id}"),
+            public_url: format!("https://site.test/{id}"),
+            rating: 0.5,
+            content_rating: None,
+            cover_url: None,
+            tags: [MangaTag {
+                title: "Action".into(),
+                key: "action".into(),
+                source: "TEST".into(),
+            }]
+            .into_iter()
+            .collect(),
+            state: None,
+            authors: OrderedSet::new(),
+            large_cover_url: None,
+            description: None,
+            chapters: None,
+            source: "TEST".into(),
+        }
+    }
 }
 
 #[cfg(test)]
@@ -676,6 +919,8 @@ mod tests {
         s.delete_history(2).unwrap();
         assert_eq!(s.history(10).unwrap().len(), 1);
         assert!(s.history_for(2).unwrap().is_none());
+        s.restore_history(2).unwrap();
+        assert_eq!(s.history_for(2).unwrap().unwrap().page, 3);
 
         let cat = s.create_category("Reading").unwrap();
         s.add_favourite(1, cat.id).unwrap();
@@ -687,8 +932,77 @@ mod tests {
     }
 
     #[test]
+    fn repairs_ids_rounded_by_javascript() {
+        let mut s = Storage::open_in_memory().unwrap();
+        let exact = generate_uid("TEST", "/manga/1");
+        // What `JSON.stringify(JSON.parse(id))` produces.
+        let rounded: i64 = format!("{}", exact as f64).parse().unwrap();
+        assert_ne!(exact, rounded);
+        let mut m = sample_manga(1);
+        m.id = rounded;
+        s.upsert_manga(&m).unwrap();
+        let chapter_id = generate_uid("TEST", "/c/1");
+        let mut c = chapter(chapter_id);
+        c.url = "/c/1".into();
+        s.save_chapters(rounded, &[c]).unwrap();
+        s.upsert_history(&HistoryEntry {
+            manga_id: rounded,
+            created_at: 1,
+            updated_at: 1,
+            chapter_id: format!("{}", chapter_id as f64).parse().unwrap(),
+            page: 4,
+            scroll: 0.0,
+            percent: 0.5,
+            chapters_count: 1,
+        })
+        .unwrap();
+        // An imported title with another id scheme is left alone.
+        s.upsert_manga(&sample_manga(2)).unwrap();
+
+        assert_eq!(s.repair_rounded_ids().unwrap(), 1);
+        assert!(s.get_manga(rounded).unwrap().is_none());
+        let history = s.history_for(exact).unwrap().unwrap();
+        assert_eq!((history.chapter_id, history.page), (chapter_id, 4));
+        assert_eq!(s.get_manga(exact).unwrap().unwrap().tags, m.tags);
+        assert!(s.get_manga(2).unwrap().is_some());
+        assert_eq!(s.repair_rounded_ids().unwrap(), 0);
+    }
+
+    #[test]
+    fn bookmarks_and_source_usage() {
+        let s = Storage::open_in_memory().unwrap();
+        s.upsert_manga(&sample_manga(1)).unwrap();
+        s.add_bookmark(&Bookmark {
+            manga_id: 1,
+            page_id: 7,
+            chapter_id: 10,
+            page: 2,
+            scroll: 0,
+            image_url: "p.jpg".into(),
+            created_at: 5,
+            percent: 0.1,
+        })
+        .unwrap();
+        assert_eq!(s.bookmarked_manga().unwrap()[0].id, 1);
+        s.remove_bookmark(1, 7).unwrap();
+        assert!(s.bookmarks(1).unwrap().is_empty());
+        assert!(s.bookmarked_manga().unwrap().is_empty());
+
+        s.mark_source_used("A").unwrap();
+        s.set_source_pinned("A", true).unwrap();
+        s.set_source_pinned("B", false).unwrap();
+        let usage = s.source_usage().unwrap();
+        assert_eq!(usage.len(), 1);
+        assert!(usage[0].1 && usage[0].2 > 0);
+    }
+
+    #[test]
     fn source_settings() {
         let s = Storage::open_in_memory().unwrap();
+        s.set_source_setting("MANGALIB", "session_storage", Some("x"))
+            .unwrap();
+        assert_eq!(s.take_source_sessions("session_storage").unwrap(), ["MANGALIB"]);
+        assert!(s.take_source_sessions("session_storage").unwrap().is_empty());
         s.set_source_setting("MANGADEX", "domain", Some("mangadex.org"))
             .unwrap();
         assert_eq!(
@@ -697,5 +1011,11 @@ mod tests {
         );
         s.set_source_setting("MANGADEX", "domain", None).unwrap();
         assert!(s.source_setting("MANGADEX", "domain").unwrap().is_none());
+
+        assert_eq!(s.app_setting("k").unwrap(), None);
+        s.set_app_setting("k", Some("v")).unwrap();
+        assert_eq!(s.app_setting("k").unwrap().as_deref(), Some("v"));
+        s.set_app_setting("k", None).unwrap();
+        assert_eq!(s.app_setting("k").unwrap(), None);
     }
 }
