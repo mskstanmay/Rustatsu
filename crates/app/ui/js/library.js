@@ -1,16 +1,18 @@
 // Library, reading history and bookmarks.
 
 import {
-  action, askConfirm, askText, button, cover, dialog, downloadedChapters, empty, errorText, h, iconButton, img, invoke, isAdultTitle,
-  mangaCard, menuButton, openManga, plural, preferredBranch, prefs, reload, searchForm, shown, sourceInfo, sourceTitle, state,
+  LOCAL, action, askConfirm, askText, button, cover, dialog, downloadedChapters, empty, errorText, h, holdButton, icon, iconButton, img, invoke, isAdultTitle,
+  mangaCard, menuButton, openManga, placeToContinue, plural, preferredBranch, prefs, reload, searchForm, shown, sourceInfo, sourceTitle, state,
   timeAgo, toast,
 } from './core.js';
+import { slide, tiltDrag } from './motion.js';
 import { openReader } from './reader.js';
+import { viewWelcome } from './welcome.js';
 
 // ---------- continue reading ----------
 
 /** Opens the reader where the user stopped; falls back to the title page. */
-async function resume(manga) {
+export async function resume(manga) {
   toast(`Opening ${shown(manga).title}…`);
   let details = await invoke('cached_manga', { id: manga.id });
   try {
@@ -19,9 +21,16 @@ async function resume(manga) {
     const branch = preferredBranch(all, details.history?.chapterId);
     const local = await downloadedChapters(manga.id);
     const chapters = all.filter((c) => c.branch === branch).map((c) => local.get(c.id) || c);
-    const index = chapters.findIndex((c) => c.id === details.history?.chapterId);
-    if (index < 0) return openManga(manga);
-    openReader(details.manga, chapters, index, { page: details.history.page, scroll: details.history.scroll });
+    const place = placeToContinue(chapters, details.history);
+    // Everything stored was read, so ask whether there is more.
+    if (place && place.index === chapters.length - 1 && details.history.percent >= 1 && manga.source !== LOCAL) {
+      const fresh = await invoke('details', { manga }).catch(() => null);
+      const list = (fresh?.manga.chapters || []).filter((c) => c.branch === branch);
+      const next = placeToContinue(list, details.history);
+      if (next && next.index > place.index) return openReader(fresh.manga, list, next.index);
+    }
+    if (!place) return openManga(manga);
+    openReader(details.manga, chapters, place.index, { page: place.page, scroll: place.scroll });
   } catch (e) {
     toast(errorText(e), 6000);
     openManga(manga);
@@ -46,7 +55,7 @@ function continueStrip(items) {
         art,
         h('span', { class: 'koma-text' },
           h('strong', { text: manga.title }),
-          h('span', { text: position(entry, chapter) })));
+          h('span', { text: `Continue: ${position(entry, chapter)}` })));
     }));
 }
 
@@ -113,6 +122,7 @@ export async function viewLibrary(root, categoryId) {
   const current = categories.find((c) => String(c.id) === categoryId) || (withAll ? null : categories[0]);
   const name = current?.title || 'All';
   const items = await invoke('library', { categoryId: current?.id ?? null });
+  if (!items.length && !history.length && categories.length === 1 && !downloaded.size) return viewWelcome(root);
   // Titles whose source is gone cannot be opened from here; they stay in History.
   const recent = history.filter((x) => sourceInfo(x.manga.source) && x.entry.percent < 1).slice(0, 3);
 
@@ -150,6 +160,7 @@ export async function viewLibrary(root, categoryId) {
         e.preventDefault(); // A link would scroll the page.
         card.click();
       });
+      if (categories.length > 1) dragToCategory(card, x);
       cards.set(x.manga.id, card);
     }
     if (choosing) {
@@ -160,6 +171,23 @@ export async function viewLibrary(root, categoryId) {
       card.removeAttribute('aria-checked');
     }
     return card;
+  };
+  /** A cover can be dragged onto the name of another category. */
+  const dragToCategory = (card, x) => {
+    const tabs = () => root.querySelector('.tabs');
+    const under = (px, py) => document.elementsFromPoint(px, py).find((el) => el.dataset?.category && el.dataset.category !== String(current?.id));
+    const mark = (target) => tabs().querySelectorAll('[data-category]').forEach((el) => el.classList.toggle('over', el === target));
+    tiltDrag(card, card, {
+      when: () => !choosing,
+      onstart: () => tabs().classList.add('targets'),
+      onmove: (px, py) => mark(under(px, py)),
+      onend: () => { mark(null); tabs().classList.remove('targets'); },
+      ondrop: (px, py) => {
+        const category = categories.find((c) => String(c.id) === under(px, py)?.dataset.category);
+        if (category) moveTo(x.manga, category, current).catch((err) => toast(errorText(err), 6000));
+        return !!category;
+      },
+    });
   };
   const render = () => {
     const list = visible();
@@ -186,29 +214,42 @@ export async function viewLibrary(root, categoryId) {
         reload();
       }],
     ] : []),
-    ['Open a random title', () => {
+    ...(items.length ? [['Open a random title', () => {
       const list = visible();
       if (list.length) openManga(list[Math.floor(Math.random() * list.length)].manga);
-    }],
+    }]] : []),
   ]);
 
-  const tab = (href, label, on) => h('a', { href, 'aria-current': on ? 'page' : null, text: label });
+  const tab = (href, label, on, category) => h('a', { href, 'aria-current': on ? 'page' : null, 'data-category': category, text: label });
   root.append(
     h('header', { class: 'head' }, h('h1', { text: 'Library' }), searchForm()),
     continueStrip(recent) || '',
     h('div', { class: 'tabs' },
       withAll ? tab('#/library/all', 'All', !current) : null,
-      categories.map((c) => tab(`#/library/${c.id}`, c.title, c.id === current?.id)),
+      categories.map((c) => tab(`#/library/${c.id}`, c.title, c.id === current?.id, c.id)),
       more, h('span', { class: 'spacer' }),
       items.length > 1 ? [filter, sort] : null),
     quick.el || '', bar.el);
   if (items.length) root.append(none, grid);
   else {
-    root.append(empty(`Nothing in “${name}” yet`, 'Find a title in Sources and add it here, or import your Kotatsu backup.',
-      button('Browse sources', () => (location.hash = '#/sources'), { kind: 'primary' }),
+    root.append(empty(`Nothing in “${name}” yet`, 'Search for a title and press “Add to library” on its page, or import your Kotatsu backup.',
+      button('Search', () => (location.hash = '#/search'), { kind: 'primary' }),
+      button('Browse sources', () => (location.hash = '#/sources')),
       button('Import a backup', () => (location.hash = '#/settings/data'))));
   }
   render();
+}
+
+/** Puts a title into `category`: out of the one on screen, or in addition when all titles are shown. */
+async function moveTo(manga, category, from) {
+  const before = (await invoke('cached_manga', { id: manga.id }))?.categories || [];
+  const after = [...new Set([...before.filter((id) => id !== from?.id), category.id])];
+  await saveCategories(manga, before, after);
+  toast(from ? `Moved to “${category.title}”` : `Added to “${category.title}”`, 6000, async () => {
+    await saveCategories(manga, after, before);
+    reload();
+  });
+  reload();
 }
 
 /** What can be done with several titles at once. */
@@ -257,6 +298,23 @@ export async function markCompleted(manga) {
   return invoke('mark_completed', { mangaId: manga.id });
 }
 
+/** Lets the user drag `row` by its grip to another place among `rows`. `save` is called when it was dropped there. */
+function dragRow(rows, row, grip, save) {
+  const others = () => [...rows.children].filter((el) => el !== row);
+  const put = (next) => row.nextElementSibling !== next && slide(others(), () => rows.insertBefore(row, next));
+  let home = null;
+  tiltDrag(grip, row, {
+    onstart: () => { home = row.nextElementSibling; },
+    onmove: (_, y) => {
+      const at = y - rows.getBoundingClientRect().top;
+      // Not the drawn places: those are still moving.
+      put(others().find((el) => at < el.offsetTop - rows.offsetTop + el.offsetHeight / 2) || null);
+    },
+    ondrop: () => { if (row.nextElementSibling !== home) save(); return true; },
+    onend: (dropped) => dropped || put(home),
+  });
+}
+
 /** Dialog to add, order, rename, hide and delete categories. */
 async function manageCategories() {
   let list = await invoke('categories');
@@ -269,25 +327,36 @@ async function manageCategories() {
       await invoke('reorder_categories', { ids });
       await reread();
     });
-    const draw = () => rows.replaceChildren(...list.map((c, i) => h('div', { class: 'row' },
-      h('div', { class: 'grow name', text: c.title }),
-      h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: c.showInLibrary, onchange: action(async (e) => {
-        await invoke('set_category_visible', { id: c.id, visible: e.target.checked });
-        c.showInLibrary = e.target.checked;
-      }) }), h('span', { text: 'Under “All”' })),
-      iconButton('up', `Move ${c.title} up`, move(i, -1), { disabled: i === 0 }),
-      iconButton('down', `Move ${c.title} down`, move(i, 1), { disabled: i === list.length - 1 }),
-      iconButton('edit', `Rename ${c.title}`, action(async () => {
-        const title = await askText('Rename category', { value: c.title, label: 'Category name', confirm: 'Rename' });
-        if (!title) return;
-        await invoke('rename_category', { id: c.id, title });
+    const rowOf = (c, i) => {
+      const grip = h('span', { class: 'grip', title: 'Drag to change the order', hidden: list.length < 2 }, icon('grip'));
+      const row = h('div', { class: 'row', 'data-id': c.id }, grip,
+        h('div', { class: 'grow name', text: c.title }),
+        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: c.showInLibrary, onchange: action(async (e) => {
+          await invoke('set_category_visible', { id: c.id, visible: e.target.checked });
+          c.showInLibrary = e.target.checked;
+        }) }), h('span', { text: 'Under “All”' })),
+        iconButton('up', `Move ${c.title} up`, move(i, -1), { disabled: i === 0 }),
+        iconButton('down', `Move ${c.title} down`, move(i, 1), { disabled: i === list.length - 1 }),
+        iconButton('edit', `Rename ${c.title}`, action(async () => {
+          const title = await askText('Rename category', { value: c.title, label: 'Category name', confirm: 'Rename' });
+          if (!title) return;
+          await invoke('rename_category', { id: c.id, title });
+          await reread();
+        })),
+        holdButton(iconButton('trash', `Delete ${c.title}`, null, { disabled: list.length < 2 }), {
+          title: 'Delete category?', text: `Titles that are only in “${c.title}” will leave your library. Reading history is kept.`, confirm: 'Delete category',
+        }, async () => {
+          await invoke('delete_category', { id: c.id });
+          await reread();
+        }));
+      dragRow(rows, row, grip, async () => {
+        const ids = [...rows.children].map((el) => list.find((x) => String(x.id) === el.dataset.id).id);
+        await invoke('reorder_categories', { ids }).catch((err) => toast(errorText(err), 6000));
         await reread();
-      })),
-      iconButton('trash', `Delete ${c.title}`, action(async () => {
-        if (!await askConfirm('Delete category?', `Titles that are only in “${c.title}” will leave your library. Reading history is kept.`, 'Delete category')) return;
-        await invoke('delete_category', { id: c.id });
-        await reread();
-      }), { disabled: list.length < 2 }))));
+      });
+      return row;
+    };
+    const draw = () => rows.replaceChildren(...list.map(rowOf));
     draw();
     const name = h('input', { type: 'text', placeholder: 'New category', 'aria-label': 'New category' });
     const add = action(async () => {
@@ -321,7 +390,7 @@ async function newCategory() {
 /** Asks for categories; null if cancelled. */
 async function askCategories(selected) {
   const categories = await invoke('categories');
-  const result = await dialog('Add to library', (close) => {
+  const result = await dialog(selected.length ? 'Categories of this title' : 'Add to library', (close) => {
     const boxes = categories.map((c) => [c.id, h('input', { type: 'checkbox', checked: selected.includes(c.id) || (!selected.length && c === categories[0]) })]);
     const fresh = h('input', { type: 'text', placeholder: 'New category', 'aria-label': 'New category' });
     return h('form', { class: 'stack', onsubmit: (e) => {
@@ -348,11 +417,21 @@ async function saveCategories(manga, before, after) {
   }
 }
 
-/** Lets the user choose the categories of a title. Resolves with the new ids. */
-export async function chooseCategories(manga, selected) {
-  const ids = await askCategories(selected);
+/**
+ * Lets the user choose the categories of a title. Resolves with the new ids. With a single category there is nothing
+ * to choose when adding. `onundo` is called after the user took the change back.
+ */
+export async function chooseCategories(manga, selected, onundo) {
+  const all = selected.length ? [] : await invoke('categories');
+  const ids = all.length === 1 ? [all[0].id] : await askCategories(selected);
   if (!ids) return selected;
   await saveCategories(manga, selected, ids);
+  if (!!ids.length !== !!selected.length) {
+    toast(ids.length ? 'Added to your library' : 'Removed from your library', 6000, async () => {
+      await saveCategories(manga, ids, selected);
+      onundo(selected);
+    });
+  }
   return ids;
 }
 

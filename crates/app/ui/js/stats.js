@@ -1,6 +1,6 @@
 // Reading time per title.
 
-import { action, askConfirm, button, empty, h, invoke, plural, prefs, shown as display, state } from './core.js';
+import { button, empty, h, holdButton, invoke, plural, prefs, shown as display, state } from './core.js';
 import { historyTabs } from './library.js';
 
 const PERIODS = [['1', 'Last 24 hours'], ['7', 'Last 7 days'], ['30', 'Last 30 days'], ['90', 'Last 3 months'], ['all', 'All time']];
@@ -20,11 +20,12 @@ export async function viewStats(root) {
   const period = h('select', { 'aria-label': 'Period', value: prefs.get('statsPeriod') }, PERIODS.map(([v, t]) => h('option', { value: v, text: t })));
   const category = h('select', { 'aria-label': 'Category' }, h('option', { value: '', text: 'All titles' }),
     categories.map((c) => h('option', { value: c.id, text: c.title })));
-  const clear = button('Clear statistics', action(async () => {
-    if (!await askConfirm('Clear statistics?', 'The reading time of all titles is deleted. Your library and history stay.', 'Clear statistics')) return;
+  const clear = holdButton(button('Clear statistics'), {
+    title: 'Clear statistics?', text: 'The reading time of all titles is deleted. Your library and history stay.', confirm: 'Clear statistics',
+  }, async () => {
     await invoke('clear_stats');
     await render();
-  }));
+  });
   const note = h('div');
   const body = h('div');
   const tabs = historyTabs('stats');

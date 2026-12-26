@@ -2,6 +2,7 @@
 // the end comes near.
 
 import { browserButton, button, chapterName, errorBox, h } from '../core.js';
+import { elasticPull } from '../motion.js';
 import { pageBox } from './page.js';
 
 export const STRIP_MIN = 400;
@@ -120,6 +121,11 @@ export function showStrip(r) {
   const sizeWatch = new ResizeObserver(() => { if (first) first = false; else r.keepPlace(() => {}); });
   sizeWatch.observe(body);
   onscroll();
+  const endPull = elasticPull(body, column, {
+    area: body,
+    label: (enough) => (r.index === 0 ? 'This is the first chapter' : enough ? 'Let go for the previous chapter' : `Pull for ${chapterName(chapters[r.index - 1])}`),
+    onpull: () => { if (r.index > 0) r.goChapter(-1, 'end'); },
+  });
 
   return {
     goTo,
@@ -127,6 +133,7 @@ export function showStrip(r) {
     destroy() {
       watcher.disconnect();
       sizeWatch.disconnect();
+      endPull();
       cancelAnimationFrame(frame);
       body.removeEventListener('scroll', onscroll);
       inputs.forEach((n) => body.removeEventListener(n, release));

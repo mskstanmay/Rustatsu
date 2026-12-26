@@ -1,7 +1,7 @@
 // Download queue and downloaded titles.
 
 import {
-  LOCAL, action, askConfirm, button, chapterName, cover, empty, errorBox, h, iconButton, invoke, menuButton, pickFolder, plural, reload, shown,
+  LOCAL, action, button, chapterName, cover, empty, errorBox, errorText, h, holdButton, iconButton, invoke, menuButton, pickFolder, plural, reload, shown,
   state, toast,
 } from './core.js';
 import { deleteLocal } from './manga.js';
@@ -18,21 +18,34 @@ const STATUS = {
 
 export async function viewDownloads(root) {
   const clear = button('Clear finished', action(async () => { await invoke('clear_downloads'); await refresh(); }), { kind: 'quiet', hidden: true });
+  const isActive = (j) => ['queued', 'downloading'].includes(j.status);
+  const isStopped = (j) => ['interrupted', 'failed'].includes(j.status);
+  const all = (command, which) => action(async () => {
+    for (const { id } of (await invoke('download_jobs')).filter(which).reverse()) await command(id);
+    await refresh();
+  });
+  const retry = button('Try all again', all((id) => invoke('retry_download', { id }), isStopped), { kind: 'quiet', hidden: true });
+  const cancel = button('Cancel all', all((id) => invoke('cancel_download', { id }), isActive), { kind: 'quiet', hidden: true });
   const list = h('div', { class: 'list' });
   root.append(h('header', { class: 'head' }, h('h1', { text: 'Downloads' })), tabs('downloads'), list);
-  root.querySelector('.tabs').append(h('span', { class: 'spacer' }), clear);
+  root.querySelector('.tabs').append(h('span', { class: 'spacer' }), retry, cancel, clear);
   let last = '';
   async function refresh() {
     const jobs = await invoke('download_jobs');
     const now = JSON.stringify(jobs);
     if (now === last) return; // Keeps focus on buttons while nothing changes.
     last = now;
-    clear.hidden = jobs.every((j) => ['queued', 'downloading'].includes(j.status));
+    clear.hidden = jobs.every(isActive);
+    retry.hidden = jobs.filter(isStopped).length < 2;
+    cancel.hidden = jobs.filter(isActive).length < 2;
     if (!jobs.length) {
       list.replaceChildren(empty('No downloads', 'Open a title and use Download to keep chapters for reading offline.'));
       return;
     }
-    list.replaceChildren(...jobs.map((job) => {
+    // What is loading, then what waits in its order, then the rest with the newest first, as Rust sends them.
+    const waiting = jobs.filter((j) => j.status === 'queued').reverse();
+    const ordered = [...jobs.filter((j) => j.status === 'downloading'), ...waiting, ...jobs.filter((j) => !isActive(j))];
+    list.replaceChildren(...ordered.map((job) => {
       const active = job.status === 'downloading';
       const detail = active ? `Page ${job.completed} of ${job.total}` : STATUS[job.status] || job.status;
       return h('div', { class: 'row' },
@@ -40,12 +53,12 @@ export async function viewDownloads(root) {
           h('div', { class: 'name', text: job.chapterTitle }),
           h('div', { class: 'muted', text: job.mangaTitle }),
           active ? h('div', { class: 'progress' }, h('div', { style: `width:${job.total ? (job.completed * 100) / job.total : 0}%` })) : null,
-          job.status === 'failed' && job.error ? h('div', { class: 'danger-text', text: job.error }) : null),
+          job.status === 'failed' && job.error ? h('div', { class: 'danger-text', text: errorText(job.error), title: job.error }) : null),
         h('span', { class: 'muted', text: detail }),
-        ['queued', 'downloading'].includes(job.status)
+        isActive(job)
           ? button('Cancel', action(async () => { await invoke('cancel_download', { id: job.id }); await refresh(); }))
           : ['interrupted', 'failed', 'cancelled'].includes(job.status)
-            ? button('Retry', action(async () => { await invoke('retry_download', { id: job.id }); await refresh(); }))
+            ? button('Try again', action(async () => { await invoke('retry_download', { id: job.id }); await refresh(); }))
             : null);
     }));
   }
@@ -102,17 +115,20 @@ export async function viewDownloaded(root) {
         h('div', { class: 'name', text: shown(manga).title }),
         h('div', { class: 'muted', text: plural(manga.chapters.length, 'chapter') })),
       h('a', { href: `#/manga/${manga.id}`, onclick: () => state.manga.set(manga.id, { ...manga, chapters: manga.source === LOCAL ? manga.chapters : null }), text: 'Title page' }),
-      manga.removable ? iconButton('trash', `Delete ${manga.title}`, action((e) => { e.preventDefault(); return deleteLocal(manga, () => section.remove()); })) : null),
+      manga.removable ? holdButton(iconButton('trash', `Delete ${manga.title}`), {
+        title: 'Delete from this computer?', text: `${plural(manga.chapters.length, 'chapter')} of ${shown(manga).title} will be deleted.`, confirm: 'Delete',
+      }, () => deleteLocal(manga, () => section.remove(), true)) : null),
       h('ol', { class: 'chapters' }, manga.chapters.map((c, i) => {
         const row = h('li', {},
           h('button', { class: 'chapter', onclick: action(() => openLocal(manga, c)) }, h('span', { class: 'name', text: chapterName(c) })),
-          manga.removable && !c.url.includes('|') && manga.source !== LOCAL ? iconButton('trash', `Delete ${chapterName(c)}`, action(async () => {
-            if (!await askConfirm('Delete downloaded chapter?', `${chapterName(c)} of ${manga.title} will be removed from this computer.`, 'Delete chapter')) return;
+          manga.removable && !c.url.includes('|') && manga.source !== LOCAL ? holdButton(iconButton('trash', `Delete ${chapterName(c)}`), {
+            title: 'Delete downloaded chapter?', text: `${chapterName(c)} of ${manga.title} will be removed from this computer.`, confirm: 'Delete chapter',
+          }, async () => {
             await invoke('delete_download', { path: c.url });
             row.remove();
             if (!section.querySelector('li')) section.remove();
             toast('Chapter deleted');
-          })) : null);
+          }) : null);
         return row;
       })));
     return section;

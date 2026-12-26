@@ -14,11 +14,11 @@ export function pageBox(r, p, i, onsize) {
     box.started = true;
     box.classList.add('pending');
     box.classList.remove('failed');
-    const crop = r.mode !== 'webtoon' && prefs.get('crop');
+    const crop = r.mode !== 'webtoon' && prefs.get('crop') && !box.uncropped;
     // Looking at the pixels is only allowed when the image was asked for this way.
     const image = h('img', { alt: `Page ${i + 1}`, draggable: 'false', crossorigin: crop ? 'anonymous' : null });
     image.addEventListener('load', () => {
-      if (crop) cropBorders(image);
+      if (crop && !image.dataset.cropped) cropBorders(image);
       box.classList.remove('pending');
       // Fitting a long strip into the window would make it an unreadable sliver.
       box.classList.toggle('long', isLong(image.naturalWidth, image.naturalHeight));
@@ -26,6 +26,12 @@ export function pageBox(r, p, i, onsize) {
     });
     image.addEventListener('error', () => {
       box.started = false;
+      // Should a webview refuse to ask this way, the page is still worth showing with its borders.
+      if (crop && !box.uncropped) {
+        box.uncropped = true;
+        box.load();
+        return;
+      }
       box.classList.remove('pending');
       box.classList.add('failed');
       box.replaceChildren(h('p', { text: `Page ${i + 1} did not load.` }), button('Try again', (e) => { e.stopPropagation(); attempt += 1; box.load(); }));
@@ -53,5 +59,17 @@ function cropBorders(image) {
     return;
   }
   const sides = emptyBorders(data, width, height);
-  if (sides) image.style.objectViewBox = `inset(${sides.map((x) => `${(x * 100).toFixed(2)}%`).join(' ')})`;
+  if (!sides) return;
+  if (CSS.supports('object-view-box', 'inset(1%)')) {
+    image.style.objectViewBox = `inset(${sides.map((x) => `${(x * 100).toFixed(2)}%`).join(' ')})`;
+    return;
+  }
+  // WebKit (Linux and macOS) cannot show a part of an image, so it gets a picture of that part.
+  const [top, right, bottom, left] = sides;
+  const [w, h2] = [image.naturalWidth, image.naturalHeight];
+  canvas.width = Math.round(w * (1 - left - right));
+  canvas.height = Math.round(h2 * (1 - top - bottom));
+  context.drawImage(image, -Math.round(w * left), -Math.round(h2 * top));
+  image.dataset.cropped = '1';
+  image.src = canvas.toDataURL('image/jpeg', 0.92);
 }

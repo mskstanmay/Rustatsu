@@ -1,6 +1,7 @@
 // The panels at the side of the reader: chapters, pages, layout. One is open at a time.
 
-import { chapterName, h, prefs } from '../core.js';
+import { button, chapterName, h, prefs } from '../core.js';
+import { READER_KEYS, showKeys } from '../help.js';
 import { colourControls, paint } from './colours.js';
 import { PAPERS } from './logic.js';
 import { pageUrl } from './page.js';
@@ -74,5 +75,5 @@ function fillLayout(r, panel) {
     pick('readerBackground', 'Background', Object.entries(PAPERS).map(([v, { label }]) => [v, label]), () => paint(r)),
     range('Speed when scrolling by itself', { min: 5, max: 200, step: 5, value: prefs.get('scrollSpeed'), oninput: (e) => prefs.set('scrollSpeed', Number(e.target.value)) }),
     toggle('readerInfo', 'Show page number and time', r.updateBars),
-    colourControls(r, redraw)].flat(2));
+    colourControls(r, redraw), button('Keys of the reader (?)', () => showKeys(READER_KEYS), { kind: 'quiet' })].flat(2));
 }

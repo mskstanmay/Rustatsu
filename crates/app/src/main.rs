@@ -26,6 +26,7 @@ mod stats;
 mod suggestions;
 mod sync;
 mod tracker;
+mod window;
 
 use tauri::Manager;
 
@@ -53,17 +54,17 @@ fn main() {
                 Some(dir) => dir.join("webview"),
                 None => app.path().app_local_data_dir()?.join("webview"),
             };
-            let state = state::AppState::new(data_dir, webview_dir.clone())?;
+            let state = state::AppState::new(data_dir.clone(), webview_dir.clone())?;
             let proxy = state.browser_proxy.clone();
             app.manage(state);
-            let window = app
+            let config = app
                 .config()
                 .app
                 .windows
                 .first()
                 .expect("main window configuration");
             let mut builder =
-                tauri::WebviewWindowBuilder::from_config(app, window)?.data_directory(webview_dir);
+                tauri::WebviewWindowBuilder::from_config(app, config)?.data_directory(webview_dir);
             if test_dir.is_some() {
                 // So a test window is never mistaken for the real library.
                 builder = builder.title("Rustatsu (test data)");
@@ -72,7 +73,10 @@ fn main() {
                 // For websites opened later; this window only shows the app itself.
                 builder = builder.proxy_url(proxy);
             }
-            builder.build()?;
+            // Shown once it is in its place, so it does not jump.
+            let window = builder.visible(false).build()?;
+            window::remember(&window, &data_dir);
+            window.show()?;
             Ok(())
         })
         .register_asynchronous_uri_scheme_protocol("rimg", images::handle)

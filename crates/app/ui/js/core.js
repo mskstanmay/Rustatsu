@@ -2,7 +2,8 @@
 // Remote text is always inserted with textContent (never innerHTML).
 
 export * from './format.js';
-import { plural } from './format.js';
+import { plural, siteProblem, withoutMarkdown } from './format.js';
+import { fold, onHold, unfold } from './motion.js';
 
 const { invoke: rawInvoke, convertFileSrc } = window.__TAURI__.core;
 
@@ -22,6 +23,10 @@ export const listen = window.__TAURI__.event.listen;
 
 export const log = (level, message) =>
   invoke('frontend_log', { level, message: String(message) }).catch(() => {});
+
+/** The system the app runs on. Only for the names of keys and for what its webview cannot do. */
+export const isMac = /Mac/.test(navigator.platform);
+export const isWindows = /Win/.test(navigator.platform);
 
 // ---------- DOM ----------
 
@@ -54,6 +59,7 @@ export function setText(el, text) {
 const ICONS = {
   library: 'M5 4v16M9 4v16M13 5l5 14.5',
   history: 'M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4M12 8v4.5l3 2',
+  help: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 16.500h.01',
   updates: 'M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4',
   sources: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9S9 6 12 3',
   downloads: 'M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14',
@@ -62,6 +68,7 @@ const ICONS = {
   close: 'M6 6l12 12M18 6L6 18',
   back: 'M14.5 5l-7 7 7 7',
   forward: 'M9.5 5l7 7-7 7',
+  grip: 'M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01',
   star: 'M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.7l5.6-.7z',
   bookmark: 'M7 4h10v16l-5-4-5 4z',
   list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
@@ -124,6 +131,35 @@ export function action(fn) {
   };
 }
 
+/**
+ * Makes `el` a button for something that cannot be undone. It has to be kept pressed; a short press says so and what
+ * would happen. The keyboard and screen readers get a question instead.
+ */
+export function holdButton(el, { title, text, confirm }, run) {
+  let byPointer = false;
+  const go = async () => {
+    el.disabled = true;
+    try {
+      await run();
+    } catch (err) {
+      toast(errorText(err), 6000);
+    } finally {
+      el.disabled = false;
+    }
+  };
+  el.classList.add('hold');
+  el.title = `${el.getAttribute('aria-label') || el.textContent}: keep pressed`;
+  el.addEventListener('pointerdown', () => { byPointer = true; });
+  onHold(el, go, () => toast(`${text} Keep the button pressed to do it.`, 5000));
+  el.addEventListener('click', async (e) => {
+    e.preventDefault(); // Some of these buttons are inside a heading that opens and closes.
+    e.stopPropagation();
+    if (!byPointer && await askConfirm(title, text, confirm)) await go();
+    byPointer = false;
+  });
+  return el;
+}
+
 const toastEl = document.getElementById('toast');
 /** Short message. `undo` adds a button that runs it. */
 export function toast(msg, ms = 3500, undo = null) {
@@ -140,21 +176,22 @@ export function toast(msg, ms = 3500, undo = null) {
 /** Sources whose website the user has opened since the app started. */
 const visited = new Set();
 
-/** Technical parser errors → what happened and what to do. */
+const rawText = (e) => e?.message ?? String(e);
+
+/** Technical parser errors → what happened and what to do. `errorBox` shows the technical text folded away. */
 export function errorText(e) {
-  const s = String(e);
+  const s = rawText(e);
   if (e?.browser?.login) return 'This website only shows this to people who are logged in.';
-  if (visited.has(e?.browser?.source)) return `You opened this website, but it still refuses Rustatsu. It may not let apps in at all. (${s})`;
+  if (visited.has(e?.browser?.source)) return 'You opened this website, but it still refuses Rustatsu. It may not let apps in at all.';
   if (e?.browser?.challenge) return 'The website wants to check your browser first. Open it, do what it asks, and Rustatsu continues from there.';
-  if (e?.browser) return `The website refused this request. Opening it once in a browser window may help. (${s})`;
-  if (/unknown source|no such source|source .* not found/i.test(s)) return 'This source is not available in Rustatsu yet.';
-  if (/cloudflare|challenge|captcha|\b403\b/i.test(s)) return `The website is blocking apps. (${s})`;
-  if (/dns|connect|timed? ?out|error sending request/i.test(s)) return `The website did not answer. Check your connection or try another source. (${s})`;
-  return s;
+  if (e?.browser) return 'The website refused this request. Opening it once in a browser window may help.';
+  return siteProblem(s) || s;
 }
 
 export function errorBox(e, ...actions) {
-  return h('div', { class: 'error', role: 'alert' }, h('p', { text: errorText(e) }), actions.some(Boolean) ? h('div', { class: 'actions' }, actions) : null);
+  const [text, technical] = [errorText(e), rawText(e)];
+  return h('div', { class: 'error', role: 'alert' }, h('p', { text }),
+    text === technical ? null : h('details', {}, h('summary', { text: 'Details' }), h('p', { text: technical })), actions.some(Boolean) ? h('div', { class: 'actions' }, actions) : null);
 }
 
 /** Opens a website in the app's browser window; resolves once the user is done there. */
@@ -179,6 +216,27 @@ export function browserButton(e, retry) {
 
 export function empty(title, text, ...actions) {
   return h('div', { class: 'empty' }, h('h2', { text: title }), h('p', { text }), actions.length ? h('div', { class: 'actions' }, actions) : null);
+}
+
+/** So that everything that waits for something shimmers in step, whenever it was added. */
+const inStep = () => `animation-delay:-${Math.round(performance.now() % 1600)}ms`;
+const bone = (kind) => h('div', { class: `bone bone-${kind}`, style: inStep() });
+const BONES = {
+  card: () => h('div', { class: 'card', 'aria-hidden': 'true' }, h('div', { class: 'card-cover' }, bone('cover')), h('div', { class: 'card-text' }, bone('line'), bone('short'))),
+  row: () => h('div', { class: 'bone-row', 'aria-hidden': 'true' }, bone('line'), bone('short')),
+};
+/** Grey shapes in the places of what is still loading: `card` or `row`. */
+export const bones = (kind, count) => Array.from({ length: count }, BONES[kind]);
+/** The same as a block of its own, with a text for screen readers. */
+export const skeleton = (kind, count, text = 'Loading…', layout = '') =>
+  h('div', { class: 'skeleton', role: 'status', 'aria-label': text }, h('div', { class: layout }, bones(kind, count)));
+/** Marks what takes the place of a skeleton, one after the other. */
+export function arrive(items) {
+  items.forEach((el, i) => {
+    el.classList.add('arrive');
+    el.style.setProperty('--nth', Math.min(i, 16));
+  });
+  return items;
 }
 
 export const loading = (text = 'Loading…') => h('div', { class: 'loading', role: 'status', text });
@@ -267,7 +325,7 @@ export function askConfirm(title, text, confirm) {
 export function menuButton(trigger, items) {
   const wrap = h('div', { class: 'menu-wrap' }, trigger);
   let menu;
-  const close = () => { menu?.remove(); menu = null; document.removeEventListener('pointerdown', outside, true); };
+  const close = () => { if (menu) fold(menu); menu = null; document.removeEventListener('pointerdown', outside, true); };
   const outside = (e) => !wrap.contains(e.target) && close();
   trigger.setAttribute('aria-haspopup', 'menu');
   trigger.addEventListener('click', (e) => {
@@ -276,6 +334,7 @@ export function menuButton(trigger, items) {
     menu = h('div', { class: 'menu', role: 'menu' }, items().map(([label, fn]) =>
       h('button', { role: 'menuitem', text: label, onclick: (ev) => { close(); action(fn)(ev); } })));
     wrap.append(menu);
+    unfold(menu, trigger);
     menu.firstElementChild?.focus();
     document.addEventListener('pointerdown', outside, true);
   });
@@ -299,7 +358,7 @@ const DEFAULTS = {
   autoCheck: true, checkEvery: '6', lastAutoCheck: 0, showAdult: true, lang: null, statsPeriod: '30',
   historySort: 'LAST_READ', allSort: 'NEWEST', listMode: 'grid', gridSize: 148, showAll: true, related: true, readingTime: true, searches: [],
   doublePages: 'off', crop: false, stripGaps: false, readerBackground: 'black', readerInfo: false, readerFullscreen: false,
-  scrollSpeed: 30, keepAwake: true,
+  scrollSpeed: 30, keepAwake: true, readerKnown: false,
 };
 /** What stays on this computer: it is private, or means nothing elsewhere. */
 const LOCAL_PREFS = ['searches', 'lastAutoCheck'];
@@ -386,17 +445,18 @@ export const isAdultTitle = (manga) => shown(manga).contentRating === 'ADULT';
 /** Cover image; a title card takes its place when the image is missing or dead. */
 export function cover(original, { large = false } = {}) {
   const manga = shown(original);
-  const box = h('div', { class: 'cover' });
+  const box = h('div', { class: 'cover waiting', style: inStep() });
   const urls = [large && manga.largeCoverUrl, manga.coverUrl].filter(Boolean);
   const next = () => {
     const url = urls.shift();
     if (!url) {
       box.classList.add('blank');
+      box.classList.remove('waiting');
       box.replaceChildren(h('span', { text: manga.title }));
       return;
     }
     const el = h('img', { alt: '', loading: 'lazy', decoding: 'async', draggable: 'false' });
-    el.addEventListener('load', () => el.classList.add('ready'));
+    el.addEventListener('load', () => { el.classList.add('ready'); box.classList.remove('waiting'); });
     el.addEventListener('error', next);
     el.src = img(manga.source, url);
     box.replaceChildren(el);
@@ -423,13 +483,13 @@ export function resumeImages(root) {
   });
 }
 
-/** HTML description from a website → plain text with paragraph breaks. */
+/** Description from a website, in HTML or Markdown → plain text with paragraph breaks. */
 export function htmlToText(html) {
   if (!html) return '';
   const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html');
   doc.querySelectorAll('br').forEach((b) => b.replaceWith('\n'));
   doc.querySelectorAll('p, div, li').forEach((p) => p.append('\n'));
-  return (doc.body.textContent || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  return withoutMarkdown((doc.body.textContent || '').replace(/[ \t\u00a0]+/g, ' ').replace(/ ?\n ?/g, '\n')).replace(/\n{3,}/g, '\n\n').trim();
 }
 
 // ---------- shared state ----------
@@ -504,11 +564,12 @@ export function rememberSearch(query) {
 }
 
 /** Form that searches every source, or opens the title at a pasted web address. */
-export function searchForm(value = '', onsearch = null) {
+export function searchForm(value = '', onsearch = null, { large = false } = {}) {
   const id = 'recent-searches';
-  const input = h('input', { type: 'search', value, list: id, placeholder: 'Search all sources, or paste a link', 'aria-label': 'Search all sources' });
+  const input = h('input', { type: 'search', value, list: id, placeholder: 'Search all sources, or paste a link', 'aria-label': 'Search all sources', title: large ? null : 'Search all sources' });
   const recent = h('datalist', { id }, prefs.get('searches').map((q) => h('option', { value: q })));
-  return h('form', { class: 'search', role: 'search', onsubmit: (e) => {
+  // Outside the search page the field is rolled up in its icon until it is used (`.unroll`).
+  return h('form', { class: large ? 'search large' : 'search unroll', role: 'search', onsubmit: (e) => {
     e.preventDefault();
     const query = input.value.trim();
     if (!query) return;
@@ -517,7 +578,7 @@ export function searchForm(value = '', onsearch = null) {
     if (onsearch) return onsearch(query);
     state.replacing = null;
     location.hash = `#/search/${encodeURIComponent(query)}`;
-  } }, input, recent);
+  } }, large ? null : icon('search'), input, recent, large ? button('Search', null, { iconName: 'search', kind: 'primary' }) : null);
 }
 
 async function openLink(link) {

@@ -1,29 +1,33 @@
 // New chapters of library titles.
 
-import { action, button, cover, empty, h, invoke, listen, plural, shown as display, sourceTitle, state, timeAgo, toast } from './core.js';
+import { action, button, cover, empty, h, invoke, listen, plural, shown as display, sourceInfo, sourceTitle, state, timeAgo, toast } from './core.js';
+import { resume } from './library.js';
+import { elasticPull, progressButton } from './motion.js';
 
 export async function viewUpdates(root) {
   const status = h('p', { class: 'muted', role: 'status' });
-  const bar = h('div', { class: 'progress', hidden: true }, h('div'));
   const list = h('div');
   const check = button('Check now', action(async () => {
     const r = await invoke('check_updates', { background: false });
     toast(r.updated ? `${plural(r.updated, 'title has', 'titles have')} new chapters` : 'No new chapters');
     await render();
   }), { iconName: 'refresh', kind: 'primary' });
+  const progress = progressButton(check);
   const markAll = button('Mark all as read', action(async () => {
     await invoke('mark_updates_read', { mangaId: null });
     window.dispatchEvent(new Event('badge'));
     await render();
   }));
-  root.append(h('header', { class: 'head' }, h('h1', { text: 'Updates' }), h('div', { class: 'actions' }, markAll, check)), status, bar, list);
+  root.append(h('header', { class: 'head' }, h('h1', { text: 'Updates' }), h('div', { class: 'actions' }, markAll, check)), status, list);
 
   const unlisten = await listen('tracker', ({ payload: p }) => {
     if (!root.isConnected) return unlisten();
-    bar.hidden = p.finished;
-    bar.firstChild.style.width = `${p.total ? (p.done * 100) / p.total : 0}%`;
-    if (p.finished) render();
-    else status.textContent = `Checking ${plural(p.total, 'title')}, ${p.done} done`;
+    if (p.finished) {
+      progress.end();
+      return render();
+    }
+    progress.set(p.total ? p.done / p.total : 0);
+    status.textContent = `Checking ${plural(p.total, 'title')}, ${p.done} done`;
   });
 
   async function render() {
@@ -49,8 +53,13 @@ export async function viewUpdates(root) {
             h('div', { class: 'name', text: display(manga).title }),
             h('div', { text: chapters.length > 3 ? `${shown} and ${chapters.length - 3} more` : shown }),
             h('div', { class: 'muted', text: sourceTitle(manga.source) }))),
-        h('time', { class: 'muted', text: timeAgo(createdAt) }));
+        h('time', { class: 'muted', text: timeAgo(createdAt) }),
+        sourceInfo(manga.source) ? button('Read', action(() => resume(manga)), { 'aria-label': `Read ${display(manga).title}` }) : null);
     })));
   }
   await render();
+  elasticPull(document.getElementById('main'), root, {
+    label: (enough) => (enough ? 'Let go to check for new chapters' : 'Pull to check for new chapters'),
+    onpull: () => check.click(),
+  });
 }

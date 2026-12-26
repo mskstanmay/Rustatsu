@@ -1,19 +1,23 @@
 // Title page: description, library state, chapters.
 
 import {
-  LOCAL, action, askConfirm, browserButton, button, chapterName, cover, dialog, downloadedChapters, empty, errorBox, formatDate, h,
-  htmlToText, icon, iconButton, invoke, loading, loadSources, localTitle, mangaCard, menuButton, plural, preferredBranch, prefs, sentence, shown,
-  sourceInfo, sourceTitle, state, toast,
+  LOCAL, action, arrive, askConfirm, bones, browserButton, button, chapterName, cover, dialog, downloadedChapters, empty, errorBox, formatDate, h,
+  htmlToText, icon, iconButton, invoke, loadSources, localTitle, mangaCard, menuButton, placeToContinue, plural, preferredBranch, prefs, sentence, shown,
+  skeleton, sourceInfo, sourceTitle, state, toast,
 } from './core.js';
 import { chooseCategories, findElsewhere, markCompleted, removeHistory } from './library.js';
+import { heart, pour } from './motion.js';
 import { openReader } from './reader.js';
 import { trackingSection } from './tracking.js';
 
 export async function viewManga(root, id) {
+  const waiting = h('div', { class: 'title-bones details', 'aria-hidden': 'true' }, bones('card', 1)[0].querySelector('.bone-cover'), h('div', {}, ...bones('card', 1)[0].querySelector('.card-text').children));
+  root.append(waiting);
   await loadSources();
   const cached = await invoke('cached_manga', { id });
   const manga = state.manga.get(id) || cached?.manga || await localTitle(id);
   if (!manga) {
+    waiting.remove();
     root.append(empty('This title is not stored here', 'Open it again from its source.', button('Browse sources', () => (location.hash = '#/sources'), { kind: 'primary' })));
     return;
   }
@@ -29,6 +33,7 @@ export async function viewManga(root, id) {
   const body = h('div');
   const tracking = trackingSection(manga);
   const more = prefs.get('related') && manga.source !== LOCAL && sourceInfo(manga.source) ? relatedSection(manga) : '';
+  waiting.remove();
   root.append(notice, head, tracking, body, more);
   model.reload = async () => {
     model.local = await downloadedChapters(id);
@@ -38,7 +43,10 @@ export async function viewManga(root, id) {
   };
   const render = () => {
     head.replaceChildren(header(model, render));
-    body.replaceChildren(model.manga.chapters?.length ? chapterList(model) : loading('Loading chapters…'));
+    const waited = body.querySelector('.skeleton');
+    const list = model.manga.chapters?.length ? chapterList(model) : skeleton('row', 8, 'Loading chapters…');
+    if (waited) arrive([list]);
+    body.replaceChildren(list);
   };
   render();
   if (state.replacing && state.replacing.id !== id) notice.append(replaceNote(model));
@@ -88,11 +96,11 @@ function relatedSection(manga) {
   const body = h('div', { class: 'shelf-wrap' });
   const el = h('details', { class: 'related' }, h('summary', {}, h('h2', { text: 'More like this' })), body);
   const load = async () => {
-    body.replaceChildren(loading(`Asking ${sourceTitle(manga.source)}…`));
+    body.replaceChildren(skeleton('card', 8, `Asking ${sourceTitle(manga.source)}…`, 'shelf'));
     try {
       const list = await invoke('related', { manga });
       body.replaceChildren(list.length
-        ? h('div', { class: 'shelf' }, list.slice(0, 30).map(mangaCard))
+        ? h('div', { class: 'shelf' }, arrive(list.slice(0, 30).map(mangaCard)))
         : h('p', { class: 'muted', text: 'The source has no similar titles.' }));
     } catch (e) {
       body.replaceChildren(errorBox(e, browserButton(e, load), button('Try again', load)));
@@ -175,24 +183,25 @@ function header(model, render) {
   const { manga: original } = model;
   const manga = shown(original);
   const chapters = branchChapters(model);
-  const index = history ? chapters.findIndex((c) => c.id === history.chapterId) : -1;
-  const start = (options) => (index >= 0
-    ? openReader(original, chapters, index, { page: history.page, scroll: history.scroll, ...options })
-    : openReader(original, chapters, 0, options));
-  const read = button(index >= 0 ? `Continue ${chapterName(chapters[index])}` : 'Start reading',
+  const place = placeToContinue(chapters, history);
+  const start = (options) => openReader(original, chapters, place?.index ?? 0, { page: place?.page, scroll: place?.scroll, ...options });
+  const read = button(place ? `Continue ${chapterName(chapters[place.index])}` : 'Start reading',
     () => start({}),
     { kind: 'primary', disabled: !chapters.length });
   const inLibrary = model.categories.length > 0;
-  const favourite = button(inLibrary ? 'In library' : 'Add to library', action(async () => {
-    model.categories = await chooseCategories(original, model.categories);
+  const favourite = h('button', { 'aria-pressed': String(inLibrary), onclick: action(async () => {
+    model.categories = await chooseCategories(original, model.categories, (ids) => { model.categories = ids; render(); });
     render();
-  }), { iconName: 'star', 'aria-pressed': String(inLibrary) });
+  }) }, heart(), h('span', { text: inLibrary ? 'In library' : 'Add to library' }));
+  // The header is drawn anew after every change, so the change is shown in the new heart.
+  if (model.inLibrary !== undefined && model.inLibrary !== inLibrary) requestAnimationFrame(() => pour(favourite.querySelector('.heart'), inLibrary));
+  model.inLibrary = inLibrary;
 
   const online = manga.source !== LOCAL && !!sourceInfo(manga.source);
   const facts = [
     manga.authors?.length ? ['By', online ? manga.authors.map((a) => h('button', { class: 'link', text: a, title: `More by ${a}`, onclick: () => browseWith(manga.source, { author: a }) })) : manga.authors.join(', ')] : null,
     manga.state ? ['Status', sentence(manga.state)] : null,
-    ['Source', sourceTitle(manga.source)],
+    ['Source', online ? [h('a', { class: 'link', href: `#/browse/${manga.source}`, title: `Open ${sourceTitle(manga.source)}`, text: sourceTitle(manga.source) })] : sourceTitle(manga.source)],
     manga.rating > 0 ? ['Rating', `${(manga.rating * 10).toFixed(1)} of 10`] : null,
     manga.contentRating === 'ADULT' ? ['Content', '18+'] : null,
     readingTime(model, chapters),
@@ -210,8 +219,8 @@ function header(model, render) {
       manga.altTitles?.length ? h('p', { class: 'muted alt', text: manga.altTitles.join(', ') }) : null,
       h('dl', { class: 'facts' }, facts.map(([k, v]) => h('div', {}, h('dt', { text: k }), Array.isArray(v) ? h('dd', { class: 'links' }, v) : h('dd', { text: v })))),
       h('div', { class: 'actions' }, read, favourite,
+        manga.source === LOCAL ? null : button('Other sources', () => findElsewhere(original), { iconName: 'swap', title: 'Look for this title on other websites' }),
         manga.publicUrl ? iconButton('external', 'Open website', action(() => invoke('open_external', { url: manga.publicUrl }))) : null,
-        iconButton('swap', 'Find on other sources', () => findElsewhere(original)),
         titleMenu(model, start, render)),
       text ? description : null, expand,
       manga.tags?.length ? h('ul', { class: 'tags' }, manga.tags.map((t) => h('li', {}, online ? h('button', { class: 'link', text: t.title, onclick: () => browseWith(manga.source, { tags: [t] }) }) : t.title))) : null));
@@ -239,12 +248,12 @@ function titleMenu(model, start, render) {
   ]);
 }
 
-/** Removes a title's files after asking. */
-export async function deleteLocal(manga, done) {
+/** Removes a title's files after asking, unless the user is `sure`. */
+export async function deleteLocal(manga, done, sure = false) {
   const local = await localTitle(manga.id);
   if (!local) return;
   if (!local.removable) return toast('This title is in one of your own folders. Rustatsu does not delete files there.', 6000);
-  if (!await askConfirm('Delete from this computer?', `${plural(local.chapters.length, 'chapter')} of ${shown(manga).title} will be deleted.`, 'Delete')) return;
+  if (!sure && !await askConfirm('Delete from this computer?', `${plural(local.chapters.length, 'chapter')} of ${shown(manga).title} will be deleted.`, 'Delete')) return;
   await invoke('delete_local_title', { id: manga.id });
   toast('Deleted');
   await done?.();
@@ -260,7 +269,44 @@ function chapterList(model) {
     if (!picked.length) return toast('Those chapters are already downloaded.');
     await invoke('download_chapters', { manga, chapters: picked });
     toast(`${plural(picked.length, 'chapter')} added to Downloads`);
+    follow();
   };
+  // The button of a chapter that downloads turns into a ring that fills, and then into the check mark.
+  const rings = new Map(); // chapter id → button
+  const ringOf = (c) => {
+    if (!rings.has(c.id)) rings.set(c.id, iconButton('downloads', `Download ${chapterName(c)}`, action(() => download([c]))));
+    return rings.get(c.id);
+  };
+  let timer = null;
+  let running = new Set();
+  async function follow() {
+    clearTimeout(timer);
+    const jobs = (await invoke('download_jobs')).filter((j) => j.mangaId === manga.id);
+    const active = jobs.filter((j) => ['queued', 'downloading'].includes(j.status));
+    for (const job of active) {
+      const ring = rings.get(job.chapterId);
+      ring?.classList.add('ring');
+      ring?.classList.toggle('waits', job.status === 'queued' || !job.total);
+      ring?.style.setProperty('--part', job.total ? job.completed / job.total : 0);
+    }
+    const now = new Set(active.map((j) => j.chapterId));
+    const ended = [...running].filter((id) => !now.has(id));
+    running = now;
+    if (ended.length) {
+      model.local = await downloadedChapters(manga.id);
+      for (const id of ended) {
+        const ring = rings.get(id);
+        ring?.classList.remove('ring', 'waits');
+        const copy = model.local.get(id);
+        if (!copy) continue; // Failed or cancelled; the Downloads page says why.
+        const at = chapters.findIndex((c) => c.id === id);
+        if (at >= 0) chapters[at] = copy;
+        ring?.replaceWith(h('span', { class: 'saved fresh', title: 'Downloaded' }, icon('check')));
+      }
+    }
+    // Ends when nothing is left to do, or when the page is gone.
+    if (now.size && wrap.isConnected) timer = setTimeout(() => follow().catch(() => {}), 600);
+  }
   const missing = (from, count) => chapters.slice(from).filter((c) => c.source !== LOCAL).slice(0, count);
 
   const render = () => {
@@ -277,7 +323,7 @@ function chapterList(model) {
           h('time', { class: 'muted', text: c.uploadDate > 0 ? formatDate(c.uploadDate) : '' })),
         local
           ? h('span', { class: 'saved', title: 'Downloaded' }, icon('check'))
-          : iconButton('downloads', `Download ${chapterName(c)}`, action(() => download([c]))),
+          : ringOf(c),
         i === current ? h('span', { class: 'saved' }) : iconButton('flag', `Continue from ${chapterName(c)}; earlier chapters count as read`, action(async () => {
           await invoke('mark_current', { mangaId: manga.id, chapterId: c.id });
           await model.reload();
@@ -311,5 +357,6 @@ function chapterList(model) {
       ]) : null),
     list);
   render();
+  follow().catch(() => {});
   return wrap;
 }

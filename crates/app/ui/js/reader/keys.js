@@ -1,6 +1,7 @@
-// Keys of the reader. The list in the settings (`keys` in settings.js) explains them.
+// Keys of the reader. `READER_KEYS` in help.js explains them.
 
 import { prefs } from '../core.js';
+import { READER_KEYS, showKeys } from '../help.js';
 import { setZoom, turn } from './paged.js';
 
 /** Arrow keys in a column: next page, crossing into the neighbouring chapter. */
@@ -30,6 +31,7 @@ export const keyHandler = (r) => (e) => {
     '=': () => larger(1),
     '-': () => larger(-1),
     0: () => !strips && setZoom(r, 1),
+    '?': () => showKeys(READER_KEYS),
   };
   if (!strips && !e.target.closest?.('button')) {
     keys[' '] = () => turn(r, e.shiftKey ? -1 : 1);

@@ -1,10 +1,12 @@
 // Preferences, source settings, backups.
 
 import {
-  action, applyTheme, askConfirm, button, bytes, dialog, errorBox, errorText, field, h, iconButton, invoke, listen, loadPrefs, loadSettings, loadSources,
+  action, applyTheme, button, bytes, dialog, errorBox, errorText, field, h, holdButton, iconButton, invoke, listen, loadPrefs, loadSettings, loadSources,
   pickFolder, plural, prefs, saveSetting, settingChoice, settingInput, settingToggle, state, toast,
 } from './core.js';
 import { accountSections } from './accounts.js';
+import { APP_KEYS, READER_KEYS, keyList } from './help.js';
+import { plain } from './match.js';
 
 function choice(key, options, onchange) {
   return h('select', { value: String(prefs.get(key)), onchange: (e) => { prefs.set(key, e.target.value); onchange?.(); } },
@@ -23,17 +25,55 @@ const TABS = {
 export async function viewSettings(root, page = '') {
   const [, build] = TABS[page] || TABS[''];
   const app = await loadSettings();
-  root.append(h('header', { class: 'head' }, h('h1', { text: 'Settings' })),
-    h('div', { class: 'tabs' }, Object.entries(TABS).map(([path, [label]]) =>
-      h('a', { href: `#/settings${path && `/${path}`}`, 'aria-current': path === page ? 'page' : null, text: label }))),
-    ...await build(app));
+  const find = h('input', { type: 'search', placeholder: 'Find a setting', 'aria-label': 'Find a setting' });
+  const tabs = h('div', { class: 'tabs' }, Object.entries(TABS).map(([path, [label]]) =>
+    h('a', { href: `#/settings${path && `/${path}`}`, 'aria-current': path === page ? 'page' : null, text: label })));
+  const body = h('div', {}, await build(app));
+  const found = h('div', { hidden: true });
+  root.append(h('header', { class: 'head' }, h('h1', { text: 'Settings' }), h('div', { class: 'search' }, find)), tabs, body, found);
+
+  let run = 0;
+  find.addEventListener('input', async () => {
+    run += 1;
+    const mine = run;
+    const query = find.value.trim();
+    tabs.hidden = body.hidden = !!query;
+    found.hidden = !query;
+    // The other pages show the values as they are now, so what was changed in the results is seen on the page as well.
+    if (!query) {
+      const now = await build(app);
+      if (mine === run) body.replaceChildren(...now);
+      return;
+    }
+    const pages = await Promise.all(Object.entries(TABS).map(async ([path, [label, make]]) => [path, label, (await make(app)).flat(Infinity)]));
+    if (mine !== run) return;
+    found.replaceChildren(...pages.flatMap(([path, label, sections]) => matching(sections, query).map((el) => {
+      el.querySelector('h2').append(h('small', {}, h('a', { href: `#/settings${path && `/${path}`}`, text: label })));
+      return el;
+    })));
+    if (!found.children.length) found.append(h('p', { class: 'muted', text: 'No setting matches. Try another word.' }));
+  });
+}
+
+/** The sections with the words of `query`. Settings that do not have them are left out, unless the heading does. */
+function matching(sections, query) {
+  const words = plain(query).split(' ');
+  const has = (el) => { const text = plain(el.textContent); return words.every((w) => text.includes(w)); };
+  return sections.filter((section) => {
+    if (!section?.querySelector || !has(section)) return false;
+    const heading = section.querySelector('h2');
+    if (!heading || has(heading)) return !!heading;
+    const fields = [...section.querySelectorAll('.field')].filter((f) => !f.parentElement.closest('.field'));
+    if (fields.some(has)) fields.forEach((f) => { f.hidden = !has(f); });
+    return true;
+  });
 }
 
 async function general(app) {
   const lock = await invoke('lock_state');
   return [
     section('Appearance',
-      field('Theme', null, choice('theme', [['system', 'Same as Windows'], ['dark', 'Dark'], ['black', 'Black'], ['light', 'Light']], applyTheme)),
+      field('Theme', null, choice('theme', [['system', 'Same as the system'], ['dark', 'Dark'], ['black', 'Black'], ['light', 'Light']], applyTheme)),
       field('Show titles as', null, choice('listMode', [['grid', 'Covers'], ['list', 'List with genres']], applyTheme)),
       field('Size of covers', null, range('gridSize', { min: 96, max: 260, step: 4 }, applyTheme))),
     section('Library',
@@ -45,14 +85,14 @@ async function general(app) {
       field('How often', null, choice('checkEvery', [['1', 'Every hour'], ['3', 'Every 3 hours'], ['6', 'Every 6 hours'], ['12', 'Every 12 hours'], ['24', 'Every day']])),
       field('Do not check 18+ titles', null, settingToggle(app, 'tracker_no_nsfw', false)),
       field('Download new chapters', null, settingChoice(app, 'tracker_download', [['DISABLED', 'Never'], ['DOWNLOADED', 'Of titles I have downloads of']])),
-      field('Show a Windows notification for new chapters', null, settingToggle(app, 'notify_chapters', true)),
+      field('Show a notification for new chapters', null, settingToggle(app, 'notify_chapters', true)),
       field('Leave 18+ titles out of notifications', null, settingToggle(app, 'notify_hide_adult', false)),
-      field('Show a Windows notification when downloads finish', 'Only while you are using another window.', settingToggle(app, 'notify_downloads', true))),
+      field('Show a notification when downloads finish', 'Only while you are using another window.', settingToggle(app, 'notify_downloads', true))),
     section('Suggestions',
       field('Look for titles I may like', 'Every six hours, from the genres you read. They appear under Sources.', settingToggle(app, 'suggestions', false)),
       field('Leave 18+ titles out of suggestions', null, settingToggle(app, 'suggestions_exclude_nsfw', true)),
       field('Genres to leave out', 'Separated by commas.', settingInput(app, 'suggestions_exclude_tags', { placeholder: 'Horror, Sports' })),
-      field('Show a Windows notification for a suggestion', null, settingToggle(app, 'suggestions_notifications', false))),
+      field('Show a notification for a suggestion', null, settingToggle(app, 'suggestions_notifications', false))),
     privacy(app, lock), about(),
   ];
 }
@@ -70,13 +110,14 @@ function readerPage() {
     section('While reading',
       field('Show page number and time', 'In the corner, when the bars are hidden.', toggle('readerInfo')),
       field('Open in full screen', null, toggle('readerFullscreen')),
-      field('Keep the screen on', null, toggle('keepAwake'))),
+      // WebKit on Linux has no way to ask for it.
+      'wakeLock' in navigator ? field('Keep the screen on', null, toggle('keepAwake')) : null),
     keys(),
   ];
 }
 
 /** Shows a path that wraps after its folders, not inside a name. */
-const setPath = (el, path) => el.replaceChildren(...path.split(/(?<=[\\/])/).flatMap((part) => [part, h('wbr')]));
+const setPath = (el, path) => el.replaceChildren(...path.match(/[^\\/]*[\\/]?/g).flatMap((part) => [part, h('wbr')]));
 const openFolder = (path) => action(() => invoke('open_folder', { path: path() }));
 
 function folderPath(path) {
@@ -161,21 +202,22 @@ async function networkPage(app) {
         settingChoice(app, 'images_proxy', [['', 'No, straight from the website'], ['WSRV', 'wsrv.nl'], ['ZERO_MS', '0ms.dev']]))),
     section('Website sessions',
       note('Forgets logins and passed checks of all websites.'),
-      h('div', { class: 'actions' }, button('Clear cookies', action(async () => {
-        if (!await askConfirm('Clear cookies?', 'You will be logged out of every website you logged in to here.', 'Clear cookies')) return;
+      h('div', { class: 'actions' }, holdButton(button('Clear cookies'), {
+        title: 'Clear cookies?', text: 'You will be logged out of every website you logged in to here.', confirm: 'Clear cookies',
+      }, async () => {
         await invoke('clear_cookies');
         toast('Cookies cleared');
-      })))),
+      }))),
   ];
 }
 
 function connection(now) {
-  const kind = h('select', { value: now.proxy }, [['', 'As in Windows'], ['HTTP', 'HTTP'], ['SOCKS', 'SOCKS 5']].map(([v, t]) => h('option', { value: v, text: t })));
+  const kind = h('select', { value: now.proxy }, [['', 'As in the system'], ['HTTP', 'HTTP'], ['SOCKS', 'SOCKS 5']].map(([v, t]) => h('option', { value: v, text: t })));
   const address = h('input', { type: 'text', value: now.address, placeholder: 'proxy.example', autocomplete: 'off', spellcheck: 'false' });
   const port = h('input', { type: 'number', value: now.port, min: 1, max: 65535, placeholder: '8080' });
   const login = h('input', { type: 'text', value: now.login, autocomplete: 'off', spellcheck: 'false' });
   const password = h('input', { type: 'password', placeholder: now.hasPassword ? 'Saved' : '', autocomplete: 'off' });
-  const dns = h('select', { value: now.dns }, [['', 'As in Windows'], ['GOOGLE', 'Google'], ['CLOUDFLARE', 'Cloudflare'], ['ADGUARD', 'AdGuard'], ['ZERO_MS', '0ms.dev']].map(([v, t]) => h('option', { value: v, text: t })));
+  const dns = h('select', { value: now.dns }, [['', 'As in the system'], ['GOOGLE', 'Google'], ['CLOUDFLARE', 'Cloudflare'], ['ADGUARD', 'AdGuard'], ['ZERO_MS', '0ms.dev']].map(([v, t]) => h('option', { value: v, text: t })));
   const own = h('div', {}, field('Address', null, address), field('Port', null, port), field('User name', 'Only if the proxy asks for one.', login), field('Password', null, password));
   const update = () => { own.hidden = !kind.value; };
   kind.addEventListener('change', update);
@@ -353,25 +395,23 @@ function storage() {
   };
   refresh().catch((e) => list.replaceChildren(errorBox(e)));
   return section('Storage', list, h('div', { class: 'actions' },
-    button('Clear covers and pages', action(async () => {
-      if (!await askConfirm('Clear stored images?', 'Covers and pages load again from their websites. Downloaded chapters are kept.', 'Clear images')) return;
+    holdButton(button('Clear covers and pages'), {
+      title: 'Clear stored images?', text: 'Covers and pages load again from their websites. Downloaded chapters are kept.', confirm: 'Clear images',
+    }, async () => {
       await invoke('clear_image_cache');
       await refresh();
-    })),
-    button('Delete chapters I have read', action(async () => {
-      if (!await askConfirm('Delete read chapters?', 'Of every title, the downloaded chapters before the one you are reading will be removed from this computer.', 'Delete chapters')) return;
+    }),
+    holdButton(button('Delete chapters I have read'), {
+      title: 'Delete read chapters?', text: 'Of every title, the downloaded chapters before the one you are reading will be removed from this computer.', confirm: 'Delete chapters',
+    }, async () => {
       const count = await invoke('delete_read_chapters', { mangaId: null });
       toast(count ? `${plural(count, 'chapter')} deleted` : 'There was nothing to delete');
       await refresh();
-    })),
+    }),
     button('Clear searches', action(async () => { prefs.set('searches', null); toast('Searches cleared'); }))));
 }
 
-function keys() {
-  const list = [['← →', 'Previous or next page'], ['N, P', 'Next or previous chapter'], ['+ − 0', 'Larger, smaller, normal size'], ['A', 'Scroll by itself'], ['G', 'All pages'],
-    ['C', 'Chapters'], ['B', 'Bookmark the page'], ['S', 'Save the page'], ['F', 'Full screen'], ['Esc', 'Close the reader']];
-  return section('Keys', h('dl', { class: 'keys' }, list.map(([k, v]) => h('div', {}, h('dt', { text: k }), h('dd', { text: v })))));
-}
+const keys = () => section('Keys', h('h3', { text: 'In the reader' }), keyList(READER_KEYS), h('h3', { text: 'Everywhere else' }), keyList(APP_KEYS));
 
 function about() {
   return section('About', note('Rustatsu is a Rust port of Kotatsu, free software under the GPL 3.0 licence. Fonts: Shippori Mincho and Zen Kaku Gothic New, SIL Open Font License.'));

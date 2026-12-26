@@ -1,6 +1,6 @@
 // Titles found by the genres of what the user reads.
 
-import { action, button, empty, errorBox, h, invoke, loading, mangaGrid, timeAgo } from './core.js';
+import { action, arrive, button, empty, errorBox, h, invoke, loading, mangaGrid, skeleton, timeAgo } from './core.js';
 import { sourceTabs } from './sources.js';
 
 export async function viewSuggestions(root) {
@@ -11,7 +11,7 @@ export async function viewSuggestions(root) {
 
   async function search() {
     status.textContent = '';
-    body.replaceChildren(loading('Asking up to 14 sources for titles you may like…'));
+    body.replaceChildren(loading('Asking up to 14 sources for titles you may like…'), skeleton('card', 12, 'Loading…', 'grid'));
     refresh.hidden = true;
     try {
       const count = await invoke('refresh_suggestions', { background: false });
@@ -33,7 +33,9 @@ export async function viewSuggestions(root) {
           await search();
         }), { kind: 'primary' })));
     } else if (items.length) {
+      const waited = body.querySelector('.skeleton');
       body.replaceChildren(mangaGrid(items));
+      if (waited) arrive([...body.querySelectorAll('.card')]);
     } else {
       body.replaceChildren(empty('No suggestions yet', nothing
         ? 'Read something or add titles to your library first, so there are genres to go by.'

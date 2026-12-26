@@ -9,11 +9,12 @@ import {
   resumeImages, saveSetting, shown, state, toast,
 } from './core.js';
 import { createAutoScroll } from './reader/autoscroll.js';
+import { READER_KEYS, keyList } from './help.js';
 import { paint } from './reader/colours.js';
 import { keyHandler } from './reader/keys.js';
 import { hasStripTag, isLong, modeId, modeOf, readPart } from './reader/logic.js';
 import { pageUrl } from './reader/page.js';
-import { showPaged } from './reader/paged.js';
+import { showPaged, spreadNow } from './reader/paged.js';
 import { createPanels } from './reader/panels.js';
 import { STRIP_MAX, STRIP_MIN, showStrip } from './reader/strip.js';
 
@@ -116,7 +117,28 @@ export async function openReader(manga, chapters, index, { page = 0, scroll = 0,
   if (prefs.get('readerFullscreen')) r.toggleFullscreen(true);
   r.readBookmarks().catch(() => {});
   await r.open(index, page, r.scroll);
-  r.hideSoon();
+  if (!r.closed && r.pages.length && !prefs.get('readerKnown')) showHint(r);
+  else r.hideSoon();
+}
+
+/** On the very first chapter: how to turn pages and where the controls are. */
+function showHint(r) {
+  const ways = r.mode === 'webtoon'
+    ? 'Scroll to read. The next chapter follows by itself.'
+    : `Click the ${r.mode === 'rtl' ? 'left' : 'right'} side of the page, turn the mouse wheel or press ${r.mode === 'rtl' ? '←' : '→'} for the next page.`;
+  const hint = h('div', { class: 'reader-hint', role: 'dialog', 'aria-label': 'How to read' },
+    h('h2', { text: 'How to read' }), h('p', { text: ways }),
+    h('p', { text: 'Click the middle of the page, or move to the top or bottom, to show the bars. The one at the top has the layout, chapters and bookmarks.' }),
+    h('details', {}, h('summary', { text: 'Keys' }), keyList(READER_KEYS)),
+    h('div', { class: 'actions end' }, button('Got it', () => {
+      prefs.set('readerKnown', true);
+      hint.remove();
+      r.body.focus();
+      r.hideSoon();
+    }, { kind: 'primary' })));
+  r.showBars();
+  el.append(hint);
+  hint.querySelector('button').focus();
 }
 
 // ---------- bars ----------
@@ -173,7 +195,7 @@ function addBars(r) {
   let idle;
   r.stopIdle = () => clearTimeout(idle);
   r.showBars = () => { el.classList.remove('immersed'); r.stopIdle(); };
-  r.hideBars = () => { if (!r.panels.isOpen() && !top.matches(':focus-within') && !bottom.matches(':focus-within')) el.classList.add('immersed'); };
+  r.hideBars = () => { if (!r.panels.isOpen() && !el.querySelector('.reader-hint') && !top.matches(':focus-within') && !bottom.matches(':focus-within')) el.classList.add('immersed'); };
   r.toggleBars = () => (el.classList.contains('immersed') ? r.showBars() : r.hideBars());
   r.hideSoon = () => { r.stopIdle(); if (!r.closed) idle = setTimeout(r.hideBars, 2500); };
   el.onpointermove = (e) => {
@@ -193,7 +215,7 @@ function addProgress(r) {
   let timer = null;
   let last = Promise.resolve();
   // A partial list (downloads only) says nothing about the whole.
-  r.percent = () => (r.partial ? -1 : readPart(r.index, r.page, r.pages.length, r.chapters.length));
+  r.percent = () => (r.partial ? -1 : readPart(r.index, r.strip ? r.page : spreadNow(r).at(-1), r.pages.length, r.chapters.length));
   r.save = () => {
     clearTimeout(timer);
     timer = null;

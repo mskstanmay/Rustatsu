@@ -1,9 +1,10 @@
-// Source list, browsing one source, and searching all of them.
+// Source list, and browsing one source. Searching all of them is in search.js.
 
 import {
-  action, askConfirm, askText, browserButton, button, empty, errorBox, h, icon, iconButton, invoke, isAdultTitle, isOn, languageName, loading,
+  action, arrive, askText, bones, browserButton, button, empty, errorBox, h, holdButton, iconButton, invoke, isAdultTitle, isOn, languageName,
   loadSources, mangaCard, openBrowser, openManga, plural, prefs, searchForm, sentence, sourceTitle, state, toast,
 } from './core.js';
+import { elasticPull } from './motion.js';
 
 const main = document.getElementById('main');
 const language = (s) => (s.locale || '').replace('_', '-');
@@ -23,19 +24,24 @@ function preferredLanguage(sources) {
   return sources.some((s) => language(s) === own) ? own : 'all';
 }
 
-function languageSelect(sources) {
+export function languageSelect(sources) {
   return h('select', { 'aria-label': 'Language', value: preferredLanguage(sources) },
     h('option', { value: 'all', text: 'All languages' }),
     languages(sources).map(([l, n]) => h('option', { value: l, text: `${languageName(l)} (${n})` })));
 }
 
-const inLanguage = (s, lang) => lang === 'all' || language(s) === lang || (language(s) === '' && lang !== '');
-const isAdult = (s) => s.contentType === 'HENTAI';
+export const inLanguage = (s, lang) => lang === 'all' || language(s) === lang || (language(s) === '' && lang !== '');
+export const isAdult = (s) => s.contentType === 'HENTAI';
 /** Sources the user wants to see at all. */
-async function visibleSources() {
+export async function visibleSources() {
   const [sources, off] = await Promise.all([loadSources(), invoke('switched_off_sources')]);
   return { off: new Set(off), sources: sources.filter((s) => !isOn('no_nsfw') || !isAdult(s)) };
 }
+
+/** Large general sources to begin with, most reliable first. Those that do not fit the language are left out. */
+const STARTERS = ['COMICK_FUN', 'MANGAKATANA', 'WEEBCENTRAL', 'MANGAPILL', 'ATSUMOE', 'DEMONICSCANS'];
+/** Position among them; MangaBall, with one source per language, comes last. -1 for all others. */
+const starterRank = (s) => (s.name.startsWith('MANGABALL') ? STARTERS.length : STARTERS.indexOf(s.name));
 
 export const sourceTabs = (active) => h('div', { class: 'tabs' },
   [['sources', 'All sources'], ['suggestions', 'Suggestions']].map(([name, label]) =>
@@ -84,10 +90,16 @@ export async function viewSources(root) {
     const recent = shown.filter((s) => !off.has(s.name) && used.get(s.name)?.usedAt > 0 && !pinned.includes(s))
       .sort((a, b) => used.get(b.name).usedAt - used.get(a.name).usedAt).slice(0, 6);
     const others = shown.filter((s) => !off.has(s.name) && !pinned.includes(s) && !recent.includes(s));
-    const rest = others.filter((s) => !s.needsBrowser);
+    // Until the user has favourites of their own, the list begins with sources that are worth a first look.
+    const fresh = !q && ![...used.values()].some((u) => u.pinned || u.usedAt > 0);
+    const starters = fresh ? others.filter((s) => starterRank(s) >= 0).sort((a, b) => starterRank(a) - starterRank(b)).slice(0, 8) : [];
+    const rest = others.filter((s) => !s.needsBrowser && !isAdult(s) && !starters.includes(s));
+    const grown = others.filter((s) => !s.needsBrowser && isAdult(s));
     const guarded = others.filter((s) => s.needsBrowser);
     body.replaceChildren(...[section('Pinned', pinned), section('Recently used', recent),
-      section(pinned.length || recent.length ? 'Other sources' : plural(rest.length, 'source'), rest),
+      section('Good to start with', starters, 'Large collections of all kinds. Open one to look around, or search all sources at once.'),
+      section(pinned.length || recent.length || starters.length ? 'Other sources' : plural(rest.length, 'source'), rest),
+      section('18+ sources', grown),
       section('Ask for a browser check', guarded, 'These websites block apps until you have opened them in a browser window. Some may refuse even then.'),
       hidden.length ? h('details', { class: 'quiet-sources' }, h('summary', { text: `${plural(hidden.length, 'hidden source')}` }), h('div', { class: 'source-list' }, hidden.map(item))) : null].filter(Boolean));
     if (!shown.length) body.append(h('p', { class: 'muted', text: 'No source matches. Try another language or clear the filter.' }));
@@ -183,7 +195,10 @@ export async function viewBrowse(root, source, query = '') {
     }
     const mine = run;
     busy = true;
-    foot.replaceChildren(loading());
+    // Titles arrive in the places held for them.
+    const waiting = bones('card', reset ? 18 : 6);
+    grid.append(...waiting);
+    foot.replaceChildren(h('p', { class: 'unseen', role: 'status', text: 'Loading…' }));
     const text = search.value.trim();
     try {
       const page = await invoke('browse', { source, offset, order: order.value, filter: { ...filter, query: text || null } });
@@ -193,7 +208,8 @@ export async function viewBrowse(root, source, query = '') {
       done = !page.count || (page.items.length > 0 && !fresh.length) || blank > 5;
       offset += page.count;
       items.push(...fresh);
-      grid.append(...fresh.map(mangaCard));
+      waiting.forEach((el) => el.remove());
+      grid.append(...arrive(fresh.map(mangaCard)));
       foot.replaceChildren();
       if (done && !items.length) {
         foot.append(text || countFilters(filter) ? empty('Nothing found', 'Try fewer filters or a shorter search.')
@@ -202,6 +218,7 @@ export async function viewBrowse(root, source, query = '') {
       } else if (!done) foot.append(button('Load more', () => load(false)));
     } catch (e) {
       if (mine !== run) return;
+      waiting.forEach((el) => el.remove());
       done = true;
       foot.replaceChildren(errorBox(e, browserButton(e, () => { done = false; load(!items.length); loadFilters(); showAccount(); }),
         button('Try again', () => { done = false; load(!items.length); }),
@@ -302,11 +319,12 @@ export async function viewBrowse(root, source, query = '') {
         delete filter.query;
         apply({});
       } }),
-      iconButton('close', `Delete the filter ${f.name}`, action(async () => {
-        if (!await askConfirm('Delete saved filter?', `“${f.name}” will be removed.`, 'Delete')) return;
+      holdButton(iconButton('close', `Delete the filter ${f.name}`), {
+        title: 'Delete saved filter?', text: `“${f.name}” will be removed.`, confirm: 'Delete',
+      }, async () => {
         await invoke('delete_filter', { source, name: f.name });
         await showSaved();
-      })))));
+      }))));
   }
 
   root.append(
@@ -329,6 +347,7 @@ export async function viewBrowse(root, source, query = '') {
   const sentinel = h('div', { class: 'sentinel' });
   root.append(sentinel);
   observer.observe(sentinel);
+  elasticPull(main, root, { label: (enough) => (enough ? 'Let go to load again' : 'Pull to load again'), onpull: () => load(true) });
 
   // Titles first; filters appear when the source has answered.
   renderFilters();
@@ -369,90 +388,3 @@ export async function viewBrowse(root, source, query = '') {
     }
   }
 }
-
-// ---------- all sources ----------
-
-const PARALLEL = 4; // Same as Kotatsu's AlternativesUseCase.
-const words = (s) => s.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-
-export async function viewSearch(root, query = '') {
-  const [visible, usage] = await Promise.all([visibleSources(), invoke('source_usage')]);
-  const pinned = new Set(usage.filter((u) => u.pinned).map((u) => u.name));
-  // Sites with a browser check would only fail here, unless the user chose one.
-  const sources = visible.sources.filter((s) => !visible.off.has(s.name) && (!s.needsBrowser || pinned.has(s.name)));
-  const replacing = state.replacing;
-  let wantedTitle = query;
-  const lang = languageSelect(sources);
-  const adult = h('input', { type: 'checkbox', checked: replacing?.contentRating === 'ADULT' });
-  const summary = h('p', { class: 'muted', role: 'status' });
-  const results = h('div', { class: 'flow' });
-  const quiet = h('details', { class: 'quiet-sources', hidden: true }, h('summary'), h('ul'));
-  let run = 0;
-
-  async function start() {
-    run += 1;
-    const mine = run;
-    const q = wantedTitle.trim();
-    results.replaceChildren();
-    quiet.hidden = true;
-    quiet.querySelector('ul').replaceChildren();
-    if (!q) return;
-    const queue = sources.filter((s) => !s.isBroken && s.name !== replacing?.source && (adult.checked || !isAdult(s)) && inLanguage(s, lang.value));
-    const total = queue.length;
-    let finished = 0;
-    let found = 0;
-    const failures = [];
-    const report = () => {
-      const busy = finished < total;
-      summary.textContent = busy ? `Searching ${plural(total, 'source')}, ${finished} done` : `Found in ${found} of ${plural(total, 'source')}`;
-      if (!busy && !found) results.replaceChildren(empty('No source has this title', 'Try a shorter title, another language, or include 18+ sources.'));
-      quiet.hidden = !failures.length;
-      quiet.querySelector('summary').textContent = `${plural(failures.length, 'source')} did not answer`;
-    };
-    report();
-    const worker = async () => {
-      while (queue.length && mine === run && root.isConnected) {
-        const s = queue.shift();
-        try {
-          const { items: list } = await invoke('browse', { source: s.name, offset: 0, order: null, filter: { query: q } });
-          if (mine !== run) return;
-          // Some sites answer a search with unrelated popular titles.
-          const wanted = words(q);
-          const hits = list.filter((m) => [m.title, ...(m.altTitles || [])].some((t) => words(t).includes(wanted) || (words(t).length > 3 && wanted.includes(words(t)))));
-          if (hits.length) {
-            found += 1;
-            const exact = hits.some((m) => words(m.title) === wanted);
-            const section = h('section', { 'data-exact': exact ? '1' : null },
-              h('h2', {}, h('a', { href: `#/browse/${s.name}/${encodeURIComponent(q)}`, text: s.title }), h('small', { text: languageName(s.locale) })),
-              h('div', { class: 'shelf' }, hits.slice(0, 12).map(mangaCard)));
-            const before = exact ? results.querySelector('section:not([data-exact])') : null;
-            results.insertBefore(section, before);
-          }
-        } catch (e) {
-          if (mine !== run) return;
-          failures.push(s.title);
-          quiet.querySelector('ul').append(h('li', { text: s.title, title: String(e) }));
-        }
-        finished += 1;
-        report();
-      }
-    };
-    await Promise.all(Array.from({ length: PARALLEL }, worker));
-  }
-
-  root.append(
-    h('header', { class: 'head' }, h('h1', { text: replacing ? 'Find on another source' : 'Search' }),
-      searchForm(query, (q) => { wantedTitle = q; start(); })));
-  if (replacing) {
-    const note = h('div', { class: 'note' }, icon('swap'),
-      h('p', { text: `Open a result to move your place in “${replacing.title}” from ${sourceTitle(replacing.source)} to it.` }),
-      button('Just search', () => { state.replacing = null; note.remove(); }, { kind: 'quiet' }));
-    root.append(note);
-  }
-  root.append(h('div', { class: 'toolbar' }, lang, isOn('no_nsfw') ? null : h('label', { class: 'check' }, adult, h('span', { text: 'Include 18+' })), h('span', { class: 'spacer' }), summary),
-    results, quiet);
-  lang.addEventListener('change', () => { prefs.set('lang', lang.value); start(); });
-  adult.addEventListener('change', start);
-  start();
-}
-
