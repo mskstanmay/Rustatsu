@@ -130,8 +130,18 @@ async fn open(i: u8) -> Result<Box<dyn Stream>> {
         .iter()
         .find_map(std::env::var_os)
         .unwrap_or_else(|| "/tmp".into());
-    let path = std::path::Path::new(&dir).join(format!("discord-ipc-{i}"));
-    Ok(Box::new(tokio::net::UnixStream::connect(path).await?))
+    // On Linux, Discord from Flatpak or Snap has its socket in a folder of its own.
+    let mut last = None;
+    for place in ["", "app/com.discordapp.Discord", "snap.discord"] {
+        let path = std::path::Path::new(&dir)
+            .join(place)
+            .join(format!("discord-ipc-{i}"));
+        match tokio::net::UnixStream::connect(path).await {
+            Ok(stream) => return Ok(Box::new(stream)),
+            Err(e) => last = Some(e),
+        }
+    }
+    Err(last.expect("three places were tried").into())
 }
 
 #[cfg(test)]

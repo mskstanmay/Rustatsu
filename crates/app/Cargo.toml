@@ -32,7 +32,8 @@ percent-encoding = "2"
 regex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-tauri = { version = "2", features = [] }
+# `macos-proxy`: website windows on macOS follow the proxy of the settings, like on the other systems.
+tauri = { version = "2", features = ["macos-proxy"] }
 tauri-plugin-dialog = "2"
 tokio.workspace = true
 tracing.workspace = true

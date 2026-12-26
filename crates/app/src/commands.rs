@@ -695,7 +695,7 @@ pub fn default_folders(state: State<'_, AppState>) -> DefaultFolders {
     }
 }
 
-/// Shows a folder in Explorer; for a file, the folder it is in. Never opens a file itself.
+/// Shows a folder in the file manager; for a file, the folder it is in. Never opens a file itself.
 #[tauri::command]
 pub async fn open_folder(state: State<'_, AppState>, path: std::path::PathBuf) -> CmdResult<()> {
     // The app only creates it with the first backup.

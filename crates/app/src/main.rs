@@ -31,6 +31,8 @@ mod window;
 use tauri::Manager;
 
 fn main() {
+    #[cfg(target_os = "linux")]
+    prepare_webkit();
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
@@ -72,6 +74,13 @@ fn main() {
             if let Some(proxy) = proxy {
                 // For websites opened later; this window only shows the app itself.
                 builder = builder.proxy_url(proxy);
+            }
+            // Drives the app in `ui-tests/smoke/run.mjs`: only in debug builds, never with the real library.
+            if cfg!(debug_assertions)
+                && test_dir.is_some()
+                && let Some(script) = std::env::var_os("RUSTATSU_TEST_SCRIPT")
+            {
+                builder = builder.initialization_script(std::fs::read_to_string(script)?);
             }
             // Shown once it is in its place, so it does not jump.
             let window = builder.visible(false).build()?;
@@ -192,6 +201,25 @@ fn main() {
         ]))
         .run(tauri::generate_context!())
         .expect("error while running Rustatsu");
+}
+
+/// WebKitGTK shares pictures with the graphics card in a way (DMA-BUF) that NVIDIA's own driver often does not
+/// support. The window then stays empty, so on these computers the app starts again with the slower way.
+#[cfg(target_os = "linux")]
+fn prepare_webkit() {
+    use std::os::unix::process::CommandExt;
+    const SETTING: &str = "WEBKIT_DISABLE_DMABUF_RENDERER";
+    if !std::path::Path::new("/proc/driver/nvidia/version").exists() || std::env::var_os(SETTING).is_some() {
+        return;
+    }
+    if let Ok(program) = std::env::current_exe() {
+        // Only comes back if it did not work; then the app goes on as it is.
+        let error = std::process::Command::new(program)
+            .args(std::env::args_os().skip(1))
+            .env(SETTING, "1")
+            .exec();
+        eprintln!("starting again for the NVIDIA driver: {error}");
+    }
 }
 
 /// Refuses commands while the app is locked (`lock.rs`).

@@ -105,8 +105,8 @@ pub fn show(app: &AppHandle, mut notification: Notification) {
     }
 }
 
-/// Brings the window forward and opens `route` in it. Only notifications on Windows can be clicked so far.
-#[cfg_attr(not(windows), allow(dead_code))]
+/// Brings the window forward and opens `route` in it. On macOS a click only does the first, by itself.
+#[cfg_attr(target_os = "macos", allow(dead_code))]
 pub fn open_route(app: &AppHandle, route: &str) {
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.unminimize();
@@ -151,16 +151,65 @@ mod platform {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 mod platform {
-    pub fn show(_app: tauri::AppHandle, n: &super::Notification) -> Result<(), String> {
+    pub fn show(app: tauri::AppHandle, n: &super::Notification) -> Result<(), String> {
+        static NAMED: std::sync::Once = std::sync::Once::new();
+        // Shows the app's own name and icon. Only works for an installed app; a program started
+        // from a terminal borrows those of the Finder.
+        NAMED.call_once(|| {
+            if let Err(e) = notify_rust::set_application(&app.config().identifier) {
+                tracing::debug!("notifications without a name: {e}");
+            }
+        });
         notify_rust::Notification::new()
-            .appname("Rustatsu")
             .summary(&n.title)
             .body(&n.body)
             .show()
             .map(|_| ())
             .map_err(|e| e.to_string())
+    }
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
+mod platform {
+    /// Waits for a click, so every notification has a thread until it is gone.
+    pub fn show(app: tauri::AppHandle, n: &super::Notification) -> Result<(), String> {
+        let mut notification = notify_rust::Notification::new();
+        notification
+            .appname("Rustatsu")
+            // As the package installs them.
+            .icon("rustatsu-app")
+            .hint(notify_rust::Hint::DesktopEntry("Rustatsu".into()))
+            .summary(&n.title)
+            .body(&escaped(&n.body))
+            .action("default", "Open");
+        let route = n.route.clone();
+        let wait = move || match notification.show() {
+            Ok(shown) => shown.wait_for_action(|action| {
+                if action == "default" {
+                    super::open_route(&app, &route);
+                }
+            }),
+            Err(e) => tracing::warn!("showing a notification: {e}"),
+        };
+        std::thread::Builder::new()
+            .name("notification".into())
+            .spawn(wait)
+            .map(|_| ())
+            .map_err(|e| e.to_string())
+    }
+
+    /// Desktops read the text as simple markup, and titles come from websites.
+    fn escaped(text: &str) -> String {
+        text.replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;")
+    }
+
+    #[test]
+    fn titles_are_no_markup() {
+        assert_eq!(escaped("<b>Tom & Jerry"), "&lt;b&gt;Tom &amp; Jerry");
     }
 }
 

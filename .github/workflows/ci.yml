@@ -25,13 +25,31 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev xvfb imagemagick
       - name: fmt
         run: cargo fmt --all -- --check
       - name: clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: test (offline)
         run: cargo test --workspace
+      # Opens the real window and uses the app a little, with a temporary library and no website.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: build the app
+        run: cargo build -p rustatsu-app
+      - name: use the app (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a -s "-screen 0 1400x1000x24" node crates/app/ui-tests/smoke/run.mjs screenshots
+      - name: use the app
+        if: runner.os != 'Linux'
+        run: node crates/app/ui-tests/smoke/run.mjs screenshots
+      - uses: actions/upload-artifact@v4
+        if: always() && runner.os != 'Windows'
+        with:
+          name: screenshots-${{ runner.os }}
+          path: screenshots
+          if-no-files-found: ignore
 
   ui:
     runs-on: ubuntu-latest

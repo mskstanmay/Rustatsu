@@ -26,7 +26,16 @@
     }
   },
   "bundle": {
-    "active": false,
-    "icon": ["icons/icon.png", "icons/icon.ico"]
+    "active": true,
+    "targets": ["deb", "appimage", "dmg"],
+    "icon": ["icons/icon.png", "icons/icon.ico"],
+    "category": "Entertainment",
+    "license": "GPL-3.0-or-later",
+    "homepage": "https://mskstanmay.github.io/Rustatsu/",
+    "shortDescription": "Read manga, manhwa and comics from many websites in one place",
+    "macOS": {
+      "minimumSystemVersion": "14.0",
+      "signingIdentity": "-"
+    }
   }
 }
