@@ -18,7 +18,8 @@ How they want commits: straight on `main`, no branches, short readable messages,
 
 - **New today:** 13 sources from forks, and parsers for ComicK, MangaBall (29 languages), MangaKatana, MangaK, Comizy,
   ToonTop, Asura, Atsumaru, NyxScans and SanaScans. All were read live from the list to the pages; details in ROADMAP Phase 2.
-- **Checks:** 276 Rust tests, 25 UI tests, 347 sample cases, clippy and the new smoke test pass on Windows.
+- **Checks:** 279 Rust tests, 25 UI tests and clippy pass on Windows. The 347 sample cases and the smoke test passed before the updater was
+  added; the owner does not want smoke tests run on this computer.
 - **Windows:** the owner tried the app by hand on 2026-12-26 and says it works. That was before the animations (ROADMAP "Movement").
 - **Exe for the owner:** `target/Rustatsu-preview-2.exe` (debug build with all new sources, uses the normal library).
   `target/Rustatsu-preview.exe` is the older one without them.
@@ -65,13 +66,16 @@ gone. The forks can be cloned again (read them as text, do not run them):
 
 ## Releases
 
-- **0.1.0 is published** (2026-12-26, tag `v0.1.0` = `0e943f1`): one unsigned `.exe` for Windows, built on the owner's computer with
-  `cargo build --release -p rustatsu-app`. Release builds open no console window; debug builds do.
+- **0.1.0 is published** (tag `v0.1.0`): one unsigned `Rustatsu.exe` for Windows, built on the owner's computer with
+  `cargo build --release -p rustatsu-app`. It was replaced once on 2026-12-26: the first file, `Rustatsu-0.1.0-windows-x64.exe`, could not
+  update itself. Release builds open no console window; debug builds do.
+- **The app updates itself** from these releases (`update.rs`, ROADMAP "Updates"), so every release reaches all users.
 - **Not signed, on purpose.** The owner wants nothing that costs money and decided against SignPath. The website, the README and the
   release notes explain the warning of Windows.
-- Next release: raise the version in `Cargo.toml` and `tauri.conf.json`, build from a pushed commit, start the exe once, then
-  `gh release create`. Name of the file: `Rustatsu-<version>-windows-x64.exe`, with its SHA-256 in the notes.
-- Not tried on a second PC or on Windows 10. There are no automatic updates.
+- Next release: raise the version in `Cargo.toml` (only there), build from a pushed commit, start the exe once, then
+  `gh release create v<version>`. The file **must** be called `Rustatsu.exe` and the tag must be the version, or nobody gets the update.
+  Put its SHA-256 in the notes.
+- Not tried on a second PC or on Windows 10.
 
 ## Waiting for the owner
 

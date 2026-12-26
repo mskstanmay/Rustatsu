@@ -33,9 +33,11 @@ application first; see [ROADMAP.md](ROADMAP.md) for the plan and current status.
 
 ## Download (Windows)
 
-Get the `.exe` from the [latest release](https://github.com/mskstanmay/Rustatsu/releases/latest) and open it; there is nothing to install. The file is
+Get `Rustatsu.exe` from the [latest release](https://github.com/mskstanmay/Rustatsu/releases/latest) and open it; there is nothing to install. The file is
 not signed, so Windows says "Windows protected your PC" the first time: choose "More info", then "Run anyway". Only do this
 with a file from that page; its SHA-256 checksum is listed there. If Smart App Control is on, Windows may block the app completely.
+
+The app updates itself from the releases here (Settings > General > New versions; can be switched off). Builds of your own are not replaced.
 
 ## Running the desktop app
 

@@ -83,7 +83,7 @@ unfinished work.
 | ↳ `sources/madara.toml` | 491 Madara sources as data (generated, **do not hand-edit**); skip list with reasons at the end | Madara subclasses |
 | `crates/storage` | SQLite (Kotatsu table/column names), history, favourites + categories, bookmarks, source settings, `library.rs` (sorting, quick filters), `prefs.rs` (reader and name overrides per title, saved filters), **Kotatsu `.bk.zip` backup import** | Room entities, `BackupRepository` |
 | `crates/services` | Clients without UI: `trackers.rs` (AniList, MyAnimeList, Kitsu, Shikimori), `oauth.rs` (login through the system browser), `sync.rs`, `discord.rs` | `scrobbling/*`, `sync/*` |
-| `crates/app` | Tauri 2 desktop app; `ui/` is plain HTML/ES modules (no build step): `js/core.js` shared helpers, `js/format.js` texts without DOM, `js/app.js` router, `js/reader.js` plus `js/reader/*` (`logic.js` is the part without DOM), one file per view (`js/search.js` with `js/match.js` for misspelled titles, `js/welcome.js` for the first start, `js/help.js` for the keys, `js/motion.js` for all movement); `ui-tests/` runs in Node, `ui-tests/smoke/` drives the real app; `rimg://` protocol proxies images with source headers. Rust: `ipc.rs` (id-safe JSON), `downloads.rs` (`Queue`: the jobs and their file), `tracker.rs` (new chapters), `library.rs` (branches, migration), `browser.rs` (website window for checks and logins), `notify.rs`, `stats.rs`, `scrobbling.rs`, `suggestions.rs`, `presence.rs` (Discord), `lock.rs`, `sync.rs`, `window.rs` (place and size), `local.rs` (comics on this computer), `explore.rs` (browse, filters, links), `network.rs` (proxy, DNS, image services), `backups.rs` (import with progress, export, automatic backup), `privacy.rs` (reading without history, hiding 18+) | Kotatsu UI (rewritten) |
+| `crates/app` | Tauri 2 desktop app; `ui/` is plain HTML/ES modules (no build step): `js/core.js` shared helpers, `js/format.js` texts without DOM, `js/app.js` router, `js/reader.js` plus `js/reader/*` (`logic.js` is the part without DOM), one file per view (`js/search.js` with `js/match.js` for misspelled titles, `js/welcome.js` for the first start, `js/help.js` for the keys, `js/motion.js` for all movement); `ui-tests/` runs in Node, `ui-tests/smoke/` drives the real app; `rimg://` protocol proxies images with source headers. Rust: `ipc.rs` (id-safe JSON), `downloads.rs` (`Queue`: the jobs and their file), `tracker.rs` (new chapters), `library.rs` (branches, migration), `browser.rs` (website window for checks and logins), `notify.rs`, `stats.rs`, `scrobbling.rs`, `suggestions.rs`, `presence.rs` (Discord), `lock.rs`, `sync.rs`, `window.rs` (place and size), `update.rs` (the app replaces itself with the newest GitHub release), `local.rs` (comics on this computer), `explore.rs` (browse, filters, links), `network.rs` (proxy, DNS, image services), `backups.rs` (import with progress, export, automatic backup), `privacy.rs` (reading without history, hiding 18+) | Kotatsu UI (rewritten) |
 | `crates/cli` | `rustatsu` CLI: `sources`, `check-sites`, `list`, `details`, `pages`, `filters`, `image`, `download`, `--json` | — |
 | `crates/kt2toml` | Converts upstream template subclasses (value-only `override val`s) into TOML packs | — |
 | `crates/oracle-diff` + `oracle/` | Kotlin harness running the ORIGINAL parsers (JitPack jar of the pinned commit) + JSON differ. `sample_check.py` runs both sides on local sample pages (`samples.py`) | test `MangaLoaderContextMock` |
@@ -115,7 +115,7 @@ Key design facts:
 Sources (2026-12-26): 829 registered, **223 enabled** (29 of them are one site, MangaBall, in 29 languages). The other 606 are listed with reasons in
 `crates/parsers/sources/disabled-sources.txt` (mostly dead sites, then anti-bot ones). The
 126 that ask for a check or a login appear in the app under "Ask for a browser check"; the rest are hidden but still resolve by name
-(`rustatsu sources --all`, `registry::all_sources()`). Tests (276 Rust, 25 UI), clippy, fmt and the sample comparison (347 cases) pass. All 413 unregistered, non-broken upstream
+(`rustatsu sources --all`, `registry::all_sources()`). Tests (279 Rust, 25 UI), clippy, fmt and the sample comparison (347 cases) pass. All 413 unregistered, non-broken upstream
 sources were run through the Kotlin original with `oracle sweep`: 78 worked, 183 were dead, 66
 blocked, 86 failed in Kotlin too. New sources come from maintained forks and newer sites instead (`HANDOFF.md`).
 
@@ -165,7 +165,8 @@ Visual test: set `RUSTATSU_DATA_DIR` to a temp directory and
 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333`, start the exe from the
 PowerShell tool, then drive it over the DevTools protocol from Node (`/json` lists the page;
 `Runtime.evaluate`, `Page.captureScreenshot`). Undo test settings such as a changed source address
-afterwards. Debug builds send all tracker traffic to `RUSTATSU_TEST_SERVICES=http://127.0.0.1:<port>`. UI files are embedded at compile time, so touch
+afterwards. For updates, `RUSTATSU_TEST_UPDATES=http://127.0.0.1:<port>` stands in
+for GitHub (`/latest`, same JSON; debug builds with a test library only). Debug builds send all tracker traffic to `RUSTATSU_TEST_SERVICES=http://127.0.0.1:<port>`. UI files are embedded at compile time, so touch
 `crates/app/src/main.rs` and rebuild after editing them.
 
 ## 7. Next tasks (in order)

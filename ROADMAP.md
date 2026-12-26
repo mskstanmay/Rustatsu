@@ -323,6 +323,16 @@ them runs when the system asks for less motion.
   needs it there. Not signed by a registered developer.
 - Known limits: WebKitGTK cannot keep the screen on, so the setting is hidden there.
 
+### Updates (2026-12-26)
+
+- `update.rs` asks GitHub for the newest release at every start and every six hours (setting `auto_update`, on by default), downloads
+  `Rustatsu.exe`, compares its SHA-256 with the one GitHub gives, starts it once with `--version`, and swaps the files. It is
+  used from the next start, or after "Restart to update" in the navigation. The old file is deleted then.
+- Nothing changes if the file is damaged, does not start (Smart App Control, virus scanner) or is another version than it says.
+- Only for the published Windows file: builds of one's own (`rustatsu-app.exe`), Linux and macOS are left alone.
+- Whoever can publish releases on GitHub decides what runs on the computers of all users: there is no signature besides GitHub's.
+- Kotatsu only offered the new file for download.
+
 ### Known gaps carried forward
 
 
