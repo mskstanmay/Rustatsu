@@ -23,8 +23,8 @@ How they want commits: straight on `main`, no branches, short readable messages,
 - **Exe for the owner:** `target/Rustatsu-preview-2.exe` (debug build with all new sources, uses the normal library).
   `target/Rustatsu-preview.exe` is the older one without them.
 - **Git:** the work on ease of use, the animations, Linux and macOS and the project page is pushed.
-- **GitHub check at `f6a867b`, before that work:** Windows, Linux, `ui` and `kotlin` pass. The macOS job got no computer from GitHub, so nothing is
-  known about macOS since the fix in `notify.rs`.
+- **GitHub check at `0e943f1`** (run 51975252041): Windows, `ui` and `kotlin` pass, **Linux fails** (not looked at yet). macOS and the run
+  "Packages" (51975303535) were not finished. The owner paused Linux and macOS.
 - **Project page:** https://mskstanmay.github.io/Rustatsu/ (`docs/`, see AGENTS.md section 5). When the number of sources changes, or an installer, MangaDex, Linux/macOS or real accounts
   work, update the status lists in `docs/index.html`. The browser tab shows the app's orange "R" icon, which does not
   match the design; a new icon was suggested, not decided.
@@ -63,19 +63,15 @@ gone. The forks can be cloned again (read them as text, do not run them):
 | `hanten` | DezFix/hanten-parsers | `de87986` |
 | `keiyoushi` (Mihon) | keiyoushi/extensions-source | `1284757b` |
 
-## Sharing the exe with others
+## Releases
 
-The owner asked whether they can give the exe to other people. Answer: fine for one or two friends as a test, better as a
-release build for anyone else. Nothing was built or published for this.
-
-- Checked in the first preview exe: 64-bit, single file, no Visual C++ runtime needed, no user name, email or user folder
-  inside (one `T:\Git Repos` path is). The library is stored separately. Not tried on a second PC.
-- It is a debug build: a console window opens next to the app, and closing it closes the app. Check that a release
-  build has none.
-- Not signed, so SmartScreen warns. Needs WebView2 (part of Windows 11, on most Windows 10 PCs). No automatic updates.
-- GPL-3.0: whoever gets the app must be able to get the matching source code; push the commit an exe was
-  built from. Many sources are unofficial sites, so sharing in public carries more legal risk.
-- Suggested order: push, release build, then share both. A release build was offered and not answered.
+- **0.1.0 is published** (2026-12-26, tag `v0.1.0` = `0e943f1`): one unsigned `.exe` for Windows, built on the owner's computer with
+  `cargo build --release -p rustatsu-app`. Release builds open no console window; debug builds do.
+- **Not signed, on purpose.** The owner wants nothing that costs money and decided against SignPath. The website, the README and the
+  release notes explain the warning of Windows.
+- Next release: raise the version in `Cargo.toml` and `tauri.conf.json`, build from a pushed commit, start the exe once, then
+  `gh release create`. Name of the file: `Rustatsu-<version>-windows-x64.exe`, with its SHA-256 in the notes.
+- Not tried on a second PC or on Windows 10. There are no automatic updates.
 
 ## Waiting for the owner
 
