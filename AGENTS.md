@@ -85,6 +85,7 @@ unfinished work.
 | `crates/cli` | `rustatsu` CLI: `sources`, `check-sites`, `list`, `details`, `pages`, `filters`, `image`, `download`, `--json` | — |
 | `crates/kt2toml` | Converts upstream template subclasses (value-only `override val`s) into TOML packs | — |
 | `crates/oracle-diff` + `oracle/` | Kotlin harness running the ORIGINAL parsers (JitPack jar of the pinned commit) + JSON differ. `sample_check.py` runs both sides on local sample pages (`samples.py`) | test `MangaLoaderContextMock` |
+| `docs/` | Project page for GitHub Pages: plain HTML/CSS/JS, no build step, relative links only. Colours, fonts and the slanted gutter come from the app's `style.css`. Screenshots show the real app with a temporary library of public-domain picture books (never use covers from sources). Source counts and the status lists are written by hand: update them with section 5 | — |
 
 Key design facts:
 - Source `name` must equal upstream's enum name (e.g. `MANGADEX`): it feeds ids stored in
@@ -121,6 +122,8 @@ real Kotatsu import; most of its titles belong to sources that are not ported or
 (COMICK_FUN 152, MANGADEX 41, BATOTO 30, LIKEMANGA 23), which is why "Find on other sources"
 and progress migration exist. LIKEMANGA, MANGAGEKO and NINEMANGA_EN were checked: dead or empty in Kotlin too.
 Backup export and import were run through the new UI with a copy of that library.
+Project page: https://mskstanmay.github.io/Rustatsu/, served by GitHub Pages from `docs/` on `main`. Every push that
+changes `docs/` puts it online; there is no workflow file. To look at it first: `python -m http.server -d docs`.
 History and evidence: `ROADMAP.md` "Status history" and `reports/`.
 
 ## 6. How to verify

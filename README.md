@@ -1,5 +1,7 @@
 # Rustatsu
 
+Project page: <https://mskstanmay.github.io/Rustatsu/>
+
 A Rust port of [Kotatsu](https://github.com/KotatsuApp/Kotatsu), the discontinued open-source
 Android manga reader, and its source library
 [kotatsu-parsers](https://github.com/KotatsuApp/kotatsu-parsers). The target is a desktop
@@ -20,6 +22,7 @@ application first; see [ROADMAP.md](ROADMAP.md) for the plan and current status.
 | `crates/kt2toml` | Converts upstream template subclasses into TOML source packs | — |
 | `crates/oracle-diff` | Compares Rust output with the Kotlin oracle | — |
 | `oracle/` | JVM harness that runs the original Kotlin parsers | test `MangaLoaderContextMock` |
+| `docs/` | Project page (GitHub Pages) | — |
 
 ### Compatibility guarantees
 

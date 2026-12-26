@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rustatsu, a manga reader for Windows</title>
+  <meta name="description" content="A free manga reader for Windows. A port of Kotatsu, the discontinued Android app, that opens the backups Kotatsu made.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#18272f" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#edf3f3" media="(prefers-color-scheme: light)">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Rustatsu, a manga reader for Windows">
+  <meta property="og:description" content="A port of Kotatsu, the discontinued Android app, that opens the backups Kotatsu made.">
+  <meta property="og:url" content="https://mskstanmay.github.io/Rustatsu/">
+  <meta property="og:image" content="https://mskstanmay.github.io/Rustatsu/img/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/icon.png">
+  <link rel="preload" href="fonts/shippori-mincho-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="reader.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top wrap">
+    <a class="wordmark" href="./">Rustatsu</a>
+    <nav aria-label="Page">
+      <a href="#reader">Reader</a>
+      <a href="#kotatsu">From Kotatsu</a>
+      <a href="#status">Status</a>
+      <a href="#build">Build it</a>
+      <a href="https://github.com/mskstanmay/Rustatsu">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="panels">
+      <div class="hero-text">
+        <h1>Read your Kotatsu library on your computer</h1>
+        <p class="lede">Rustatsu is a free manga reader for Windows. It is a port of Kotatsu, the discontinued Android app, and it opens the backups Kotatsu made.</p>
+        <p class="actions">
+          <a class="button primary" href="#build">Build it from source</a>
+          <a class="button" href="https://github.com/mskstanmay/Rustatsu">View the code</a>
+        </p>
+        <p class="muted">There is no installer yet.</p>
+      </div>
+      <div class="hero-art"><img src="img/storm.webp" width="1811" height="1139" alt="Woodblock print of a monk standing in a small boat between huge blue waves" fetchpriority="high"></div>
+      </div>
+    </section>
+
+    <figure class="shot wrap">
+      <picture>
+        <source srcset="img/library-light.webp" media="(prefers-color-scheme: light)">
+        <img src="img/library-dark.webp" width="1920" height="1230" alt="The library in Rustatsu: three titles to continue reading, laid out like manga panels, above a grid of covers">
+      </picture>
+      <figcaption class="muted">The library, filled with Japanese picture books from the 18th and 19th centuries.</figcaption>
+    </figure>
+
+    <section class="demo" id="reader" aria-labelledby="reader-h">
+      <div class="wrap demo-head">
+        <h2 id="reader-h">Try the reader</h2>
+        <p>These are pages from Hokusai’s <cite>One Hundred Views of Mount Fuji</cite>, first printed in 1834 and read from right to left.<span class="wide-only"> Switch to left to right, and the mountain no longer lines up.</span></p>
+        <p class="muted">The app has the same three layouts and remembers your choice for each title.</p>
+      </div>
+      <div class="viewer" data-pages="15" data-mode="rtl">
+        <div class="viewer-bar" hidden>
+          <div class="segmented" role="group" aria-label="Layout">
+            <button type="button" data-set="rtl" aria-pressed="true">Right to left</button>
+            <button type="button" data-set="ltr" aria-pressed="false">Left to right</button>
+            <button type="button" data-set="strip" aria-pressed="false">Long strip</button>
+          </div>
+        </div>
+        <div class="stage" tabindex="0" role="group" aria-label="Pages of One Hundred Views of Mount Fuji">
+          <div class="sheet">
+            <img src="img/fuji-03.webp" width="860" height="1384" alt="Page 3: people in patterned robes bowing beside pine trees" loading="lazy">
+            <img src="img/fuji-02.webp" width="860" height="1384" alt="Page 2: a crowd bowing before the peak of Mount Fuji" loading="lazy">
+          </div>
+        </div>
+        <div class="viewer-foot" hidden>
+          <button type="button" class="turn" data-turn="left" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg></button>
+          <input type="range" min="1" max="15" value="2" aria-label="Page">
+          <output class="counter">2 / 15</output>
+          <button type="button" class="turn" data-turn="right" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap split" id="kotatsu" aria-labelledby="kotatsu-h">
+      <div>
+        <h2 id="kotatsu-h">Coming from Kotatsu</h2>
+        <p>Make a backup in Kotatsu, copy the <code>.bk.zip</code> file to your computer and import it under Settings. These come with it:</p>
+        <ul class="plain">
+          <li>your library and its categories</li>
+          <li>reading history, down to the page you stopped at</li>
+          <li>bookmarks and saved filters</li>
+          <li>reading statistics and tracker links</li>
+        </ul>
+        <p>Rustatsu writes the same format, so a backup made here opens in Kotatsu too.</p>
+        <p>Some websites from your library will have shut down since. “Find on other sources” looks for the title elsewhere and moves your progress to it.</p>
+      </div>
+      <figure class="shot">
+        <picture>
+          <source srcset="img/title-light.webp" media="(prefers-color-scheme: light)">
+          <img src="img/title-dark.webp" width="1920" height="1230" loading="lazy" alt="A title page in Rustatsu with the cover, a description, a button to continue Volume 1 and the list of volumes">
+        </picture>
+      </figure>
+    </section>
+
+    <section class="wrap" aria-labelledby="does-h">
+      <h2 id="does-h">What it does</h2>
+      <dl class="features">
+        <div><dt>Reading</dt><dd>Single pages, two side by side, or a long strip that runs on into the next chapter. Zoom, margin cropping, automatic scrolling, and colour correction for each title.</dd></div>
+        <div><dt>Finding</dt><dd>Search every source at once, or paste a link to a title. Filter by genre, status and language, and save the filters you use often.</dd></div>
+        <div><dt>Offline</dt><dd>Download chapters as CBZ files. Comics you already have on your computer open in the same reader.</dd></div>
+        <div><dt>New chapters</dt><dd>Rustatsu checks your library and sends a Windows notification. It can download new chapters by itself.</dd></div>
+        <div><dt>Accounts</dt><dd>Keep AniList, MyAnimeList, Kitsu and Shikimori up to date, or sync with a Kotatsu server. All of it is off until you set it up.</dd></div>
+        <div><dt>Privacy</dt><dd>Read without leaving history, hide 18+ titles, or ask for a password at launch. The password keeps others out of the app; it does not encrypt your files.</dd></div>
+      </dl>
+    </section>
+
+    <section class="wrap" id="status" aria-labelledby="status-h">
+      <h2 id="status-h">How far along it is</h2>
+      <p class="measure">Rustatsu is at version 0.1. The main features work, but some things are unfinished or have not been tried for real.</p>
+      <div class="status">
+        <div>
+          <h3>Works</h3>
+          <ul>
+            <li>Everything described above, except where noted here.</li>
+            <li>185 sources in many languages. All were tried on 26 December 2026, and all but three worked.</li>
+            <li>347 comparisons with the original Kotlin code check that titles, chapters and pages come out the same.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Not there yet</h3>
+          <ul>
+            <li>An installer. For now you build the app yourself.</li>
+            <li>Use on Linux or macOS. It has only been used on Windows 11.</li>
+            <li>MangaDex, which currently turns the app away. About 120 other sites ask for a browser check first, and some refuse even after it.</li>
+            <li>Trackers, sync and Discord status were only tested with stand-in servers, not with real accounts.</li>
+            <li>The Android version. It is planned but not started.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" id="build" aria-labelledby="build-h">
+      <h2 id="build-h">Build it from source</h2>
+      <ol class="steps">
+        <li>
+          <p>Install <a href="https://git-scm.com">Git</a> and <a href="https://rustup.rs">Rust</a>. On Windows the Rust installer also offers the Visual Studio C++ build tools, which you need. Windows 11 already includes everything else.</p>
+        </li>
+        <li>
+          <p>Get the code.</p>
+          <div class="code"><pre><code>git clone https://github.com/mskstanmay/Rustatsu.git
+cd Rustatsu</code></pre></div>
+        </li>
+        <li>
+          <p>Build and start the app. The first build takes a while.</p>
+          <div class="code"><pre><code>cargo run -p rustatsu-app</code></pre></div>
+        </li>
+      </ol>
+      <p class="measure">There is also a command-line client, and a test harness that runs the original Kotatsu parsers next to the Rust ones. The <a href="https://github.com/mskstanmay/Rustatsu#readme">README</a> covers both. If something breaks, <a href="https://github.com/mskstanmay/Rustatsu/issues">open an issue</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Rustatsu is free software under the <a href="https://github.com/mskstanmay/Rustatsu/blob/main/LICENSE">GPL 3.0 or later</a>, derived from <a href="https://github.com/KotatsuApp/Kotatsu">Kotatsu</a> and <a href="https://github.com/KotatsuApp/kotatsu-parsers">kotatsu-parsers</a>. It hosts no manga, and it is not affiliated with Kotatsu or with the websites it reads.</p>
+      <details>
+        <summary>Picture credits</summary>
+        <p>All artworks are in the public domain. Images: The Metropolitan Museum of Art, Open Access.</p>
+        <ul class="plain" id="credits">
+          <li><a href="https://www.metmuseum.org/art/collection/search/57551">One Hundred Views of Mount Fuji, volume 1</a>, Katsushika Hokusai</li>
+          <li><a href="https://www.metmuseum.org/art/collection/search/45287">Calming the Stormy Sea at Tsunoda (Life of Monk Nichiren)</a>, Utagawa Kuniyoshi</li>
+          <li><a href="https://www.metmuseum.org/art/collection/search/78669">Kyosai’s Pictures of One Hundred Demons</a>, Kawanabe Kyosai</li>
+          <li><a href="https://www.metmuseum.org/art/collection/search/78667">Kyosai Sketchbook</a>, Kawanabe Kyosai</li>
+          <li><a href="https://www.metmuseum.org/art/collection/search/57653">Illustrated Diary</a>, Kawanabe Kyosai</li>
+          <li><a href="https://www.metmuseum.org/art/collection/search/73553">True Picture of a Live Wild Tiger</a>, Kawanabe Kyosai</li>
+          <li><a href="https://www.metmuseum.org/art/collection/search/37291">Picture Book of Crawling Creatures</a>, Kitagawa Utamaro</li>
+          <li><a href="https://www.metmuseum.org/art/collection/search/36490">South Wind, Clear Sky (Red Fuji)</a>, Katsushika Hokusai</li>
+          <li><a href="https://www.metmuseum.org/art/collection/search/36492">Storm below Mount Fuji</a>, Katsushika Hokusai</li>
+          <li><a href="https://www.metmuseum.org/art/collection/search/55458">Hodogaya on the Tokaido</a>, Katsushika Hokusai</li>
+          <li><a href="https://www.metmuseum.org/art/collection/search/56787">Fujimigahara in Owari Province</a>, Katsushika Hokusai</li>
+          <li><a href="https://www.metmuseum.org/art/collection/search/55740">Sazai Hall</a>, Katsushika Hokusai</li>
+        </ul>
+        <p>Fonts: <a href="fonts/OFL-ShipporiMincho.txt">Shippori Mincho</a> and <a href="fonts/OFL-ZenKakuGothicNew.txt">Zen Kaku Gothic New</a>, SIL Open Font License.</p>
+      </details>
+    </div>
+  </footer>
+</body>
+</html>

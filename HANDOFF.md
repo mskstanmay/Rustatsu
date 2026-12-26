@@ -25,8 +25,12 @@ The owner wants the result as an exe to try. They then stopped the session to co
 - Done today and in that exe: the ten design audit findings (ROADMAP "Design audit") and adding categories in the
   Categories dialog. Last full check, before the category and source changes: 250 Rust tests, clippy and 347 sample cases
   clean. The 16 UI tests passed after the category change.
-- Two new CI jobs (`ui`, `kotlin`) have never run on GitHub; look at them after the first push.
-- Committed on `main` in 40 commits plus the source clean-up. Not pushed.
+- CI, first run after the push (commit `77bfcf3`): `ui` and `kotlin` pass. **`check` fails on Linux and macOS** in clippy:
+  `open_route` (`crates/app/src/notify.rs:109`) is only used on Windows, so it counts as dead code there. Not fixed yet.
+- Everything up to `77bfcf3` is pushed.
+- **Project page:** https://mskstanmay.github.io/Rustatsu/ (`docs/`, see AGENTS.md section 5). When the number of sources
+  changes, or an installer, MangaDex, Linux/macOS or real accounts work, update the status lists in `docs/index.html`.
+  The browser tab shows the app's orange "R" icon, which does not match the design; a new icon was suggested, not decided.
 
 ## Sources at a glance
 
@@ -97,8 +101,8 @@ release build for anyone else. Nothing was built or published for this.
 - It is a debug build: a console window opens next to the app, and closing it closes the app. Check that a release
   build has none.
 - Not signed, so SmartScreen warns. Needs WebView2 (part of Windows 11, on most Windows 10 PCs). No automatic updates.
-- GPL-3.0: whoever gets the app must be able to get the matching source code, and nothing since `d55822d` is
-  pushed. Many sources are unofficial sites, so sharing in public carries more legal risk.
+- GPL-3.0: whoever gets the app must be able to get the matching source code; push the commit an exe was
+  built from. Many sources are unofficial sites, so sharing in public carries more legal risk.
 - Suggested order: finish the sources, release build, push (only when the owner asks), then share both.
 - Offered and not answered: a release build of the current version.
 
@@ -115,7 +119,7 @@ release build for anyone else. Nothing was built or published for this.
    "not yet read live" in `disabled-sources.txt` with the real pages. If the site still refuses, record
    it as blocked. BATCAVE is blocked in a normal browser too. READCOMICSONLINE was let through but shows
    no titles; the owner said to leave it.
-3. **Push.** The commits exist only on this computer until they are pushed.
+3. **Push.** Done on 2026-12-26 up to the project page. Later work still needs the owner's word.
 4. **Real accounts** for trackers, sync, Discord and MangaLib. So far tested with stand-in servers only.
 5. **Click one Windows notification** and see whether it opens the right page. Also use the file and folder
    pickers once (Downloads, Settings > Files and backup), and a proxy if you have one.

@@ -65,6 +65,7 @@ pie title Phases 0–7 (estimated completion)
 
 ## Log
 
+- **2026-12-26**: Project page on GitHub Pages: https://mskstanmay.github.io/Rustatsu/ (files in `docs/`).
 - **2026-12-26**: Design audit: ten findings fixed (reader text colours, messages over dialogs, undo for history, window freezes, preferences in backups, keyboard use, library filter, download queue, reader split into modules, UI tests and CI). Details in ROADMAP.md.
 - **2026-12-26**: Added the rest of Kotatsu's features (library sorting and selection, all filters, reader colours and two pages, own comics, automatic backup, proxy and DNS, reading without history) and the MangaLib login. MagusToon works again. What was left out on purpose is listed in ROADMAP.md.
 - **2026-12-26**: Repaired ten sources upstream can no longer read: VortexScans, HiveComic, FlameComics, DynastyScans, MangaLib, SlashLib, Weloma, RocksManga, 3Hentai, Hanman18. The app now accepts a passed Cloudflare check (partitioned cookie), explains refusals and empty lists better, and fills short result pages by itself. Kotlin and Rust agree on 347 sample cases.

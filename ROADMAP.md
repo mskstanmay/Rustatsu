@@ -264,7 +264,15 @@ Ten problems found by reading the code and using the app, all fixed and tried in
 - **Library filter** keeps the covers it already has instead of building all of them again per keystroke.
 - **Downloads**: `Queue` with typed states; its file is written when a state changes, not for every page.
 - **Tests**: UI tests in `crates/app/ui-tests`. CI runs them and the Kotlin sample comparison; both jobs
-  are new and have not run on GitHub yet.
+  passed on their first run on GitHub (2026-12-26).
+
+### Project page (2026-12-26)
+
+- https://mskstanmay.github.io/Rustatsu/, plain files in `docs/`, served by GitHub Pages from `main`. It has a small working
+  reader (`docs/reader.js`), the way over from Kotatsu, features, an honest status list and build steps.
+- Screenshots and reader pages use public-domain Japanese picture books (The Met, Open Access; credits in the
+  footer), loaded into the real app with a temporary library.
+- Checked in Edge at five sizes, in both themes. The build steps were not tried on a clean PC.
 
 ### Known gaps carried forward
 
