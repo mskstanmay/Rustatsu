@@ -6,9 +6,26 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod backups;
+mod browser;
 mod commands;
+mod downloads;
+mod explore;
 mod images;
+mod ipc;
+mod library;
+mod local;
+mod lock;
+mod network;
+mod notify;
+mod presence;
+mod privacy;
+mod scrobbling;
 mod state;
+mod stats;
+mod suggestions;
+mod sync;
+mod tracker;
 
 use tauri::Manager;
 
@@ -21,30 +38,175 @@ fn main() {
         .init();
 
     tauri::Builder::default()
+        // Only used from Rust; the page has no permission for it.
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
-            let data_dir = app.path().app_data_dir()?;
-            app.manage(state::AppState::new(data_dir)?);
+            // Development aid: a separate library and browser profile for test runs.
+            let test_dir = std::env::var_os("RUSTATSU_DATA_DIR").map(std::path::PathBuf::from);
+            let data_dir = match &test_dir {
+                Some(dir) => dir.clone(),
+                None => app.path().app_data_dir()?,
+            };
+            // Use a dedicated persistent WebView2 profile. The default EBWebView profile can
+            // remain locked by a helper from an earlier run and fail with 0x800700AA.
+            let webview_dir = match &test_dir {
+                Some(dir) => dir.join("webview"),
+                None => app.path().app_local_data_dir()?.join("webview"),
+            };
+            let state = state::AppState::new(data_dir, webview_dir.clone())?;
+            let proxy = state.browser_proxy.clone();
+            app.manage(state);
+            let window = app
+                .config()
+                .app
+                .windows
+                .first()
+                .expect("main window configuration");
+            let mut builder =
+                tauri::WebviewWindowBuilder::from_config(app, window)?.data_directory(webview_dir);
+            if test_dir.is_some() {
+                // So a test window is never mistaken for the real library.
+                builder = builder.title("Rustatsu (test data)");
+            }
+            if let Some(proxy) = proxy {
+                // For websites opened later; this window only shows the app itself.
+                builder = builder.proxy_url(proxy);
+            }
+            builder.build()?;
             Ok(())
         })
         .register_asynchronous_uri_scheme_protocol("rimg", images::handle)
-        .invoke_handler(tauri::generate_handler![
+        .invoke_handler(guarded(tauri::generate_handler![
             commands::sources,
-            commands::source_meta,
-            commands::browse,
+            explore::source_meta,
+            commands::source_settings,
+            commands::set_source_setting,
+            explore::filter_options,
+            browser::open_browser,
+            browser::source_account,
+            browser::source_username,
+            browser::log_out,
+            explore::browse,
             commands::details,
             commands::cached_manga,
             commands::pages,
+            explore::related,
+            explore::open_link,
+            explore::saved_filters,
+            explore::save_filter,
+            explore::delete_filter,
+            network::network_settings,
+            network::set_network_settings,
+            network::test_connection,
+            backups::auto_backup,
+            backups::import_backup,
+            backups::export_backup,
+            backups::pick_backup_target,
+            browser::clear_cookies,
+            local::local_downloads,
+            local::pick_paths,
+            local::import_local,
+            local::delete_download,
+            local::delete_local_title,
+            local::delete_read_chapters,
+            downloads::download_chapters,
+            downloads::retry_download,
+            downloads::download_jobs,
+            downloads::cancel_download,
+            downloads::clear_downloads,
+            tracker::check_updates,
+            tracker::updates,
+            tracker::unread_updates,
+            tracker::mark_updates_read,
+            commands::rename_category,
+            commands::delete_category,
+            commands::set_category_track,
+            commands::migrate_manga,
+            commands::bookmarks,
+            commands::manga_bookmarks,
+            commands::add_bookmark,
+            commands::remove_bookmark,
+            commands::source_usage,
+            commands::set_source_pinned,
+            commands::mark_source_used,
+            commands::set_source_enabled,
+            commands::switched_off_sources,
+            commands::set_fullscreen,
+            commands::open_external,
+            commands::open_folder,
+            commands::default_folders,
+            commands::storage_usage,
+            commands::save_page,
+            commands::clear_image_cache,
             commands::save_progress,
             commands::history,
             commands::remove_history,
+            commands::restore_history,
+            commands::mark_completed,
+            commands::mark_current,
             commands::categories,
             commands::create_category,
             commands::set_favourite,
-            commands::favourites,
-            commands::import_backup,
+            commands::library,
+            commands::set_favourite_pinned,
+            commands::set_category_order,
+            commands::set_category_visible,
+            commands::reorder_categories,
+            commands::clear_history,
+            commands::manga_prefs,
+            commands::set_manga_prefs,
+            commands::title_overrides,
+            commands::time_per_page,
+            commands::app_settings,
+            commands::set_app_setting,
             commands::frontend_log,
             commands::start_route,
-        ])
+            commands::reader_closed,
+            stats::reading_stats,
+            stats::clear_stats,
+            suggestions::suggestions,
+            suggestions::refresh_suggestions,
+            scrobbling::tracker_accounts,
+            scrobbling::tracker_set_client,
+            scrobbling::tracker_connect,
+            scrobbling::tracker_cancel_login,
+            scrobbling::tracker_log_in,
+            scrobbling::tracker_log_out,
+            scrobbling::tracker_links,
+            scrobbling::tracker_search,
+            scrobbling::tracker_link,
+            scrobbling::tracker_update,
+            scrobbling::tracker_unlink,
+            sync::sync_state,
+            sync::sync_connect,
+            sync::sync_disconnect,
+            sync::sync_now,
+            lock::lock_state,
+            lock::unlock,
+            lock::lock_now,
+            lock::set_lock_password,
+        ]))
         .run(tauri::generate_context!())
         .expect("error while running Rustatsu");
+}
+
+/// Refuses commands while the app is locked (`lock.rs`).
+fn guarded(
+    handler: impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static,
+) -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
+    move |invoke| {
+        let locked = invoke
+            .message
+            .webview_ref()
+            .state::<state::AppState>()
+            .lock
+            .is_locked();
+        if locked && !lock::allowed_while_locked(invoke.message.command()) {
+            invoke
+                .resolver
+                .reject(commands::CmdError::from("Rustatsu is locked"));
+            return true;
+        }
+        handler(invoke)
+    }
 }

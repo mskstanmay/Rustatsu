@@ -18,16 +18,35 @@ tauri-build = { version = "2", features = [] }
 rustatsu-model.workspace = true
 rustatsu-net.workspace = true
 rustatsu-parsers.workspace = true
+rustatsu-services.workspace = true
 rustatsu-storage.workspace = true
 
 anyhow.workspace = true
+argon2 = "0.5"
+chrono.workspace = true
+fastrand = "2"
+futures.workspace = true
+getrandom = "0.4"
+open = "5"
 percent-encoding = "2"
+regex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
 tokio.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
+url.workspace = true
+zip.workspace = true
+
+# Notifications. On Windows the app talks to the toast API itself, so clicks open the title.
+[target.'cfg(windows)'.dependencies]
+tauri-winrt-notification = "0.9"
+windows-registry = "0.6"
+
+[target.'cfg(not(windows))'.dependencies]
+notify-rust = "4"
 
 [lints]
 workspace = true
