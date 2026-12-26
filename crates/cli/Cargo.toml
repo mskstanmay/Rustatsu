@@ -18,10 +18,13 @@ rustatsu-parsers.workspace = true
 anyhow.workspace = true
 clap.workspace = true
 futures.workspace = true
+image.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+reqwest.workspace = true
 tokio.workspace = true
 tracing-subscriber.workspace = true
+url.workspace = true
 
 [lints]
 workspace = true

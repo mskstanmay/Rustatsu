@@ -25,20 +25,19 @@ pub async fn chapter(
         .with_context(|| format!("creating {}", dir.display()))?;
 
     let pages = parser.get_pages(chapter).await?;
-    let web = parser.web_client();
     let total = pages.len();
     futures::stream::iter(pages.iter().enumerate())
         .map(|(i, page)| {
-            let (web, dir) = (web.clone(), dir.clone());
+            let dir = dir.clone();
             async move {
                 let url = parser.get_page_url(page).await?;
-                let response = web
-                    .get(&url)
+                let image = parser
+                    .load_image(&url)
                     .await
                     .with_context(|| format!("page {} ({url})", i + 1))?;
-                let ext = extension(response.content_type(), &url);
+                let ext = extension(Some(&image.mime), &url);
                 let path = dir.join(format!("{:03}.{ext}", i + 1));
-                tokio::fs::write(&path, &response.body).await?;
+                tokio::fs::write(&path, &image.bytes).await?;
                 eprintln!("  [{}/{total}] {}", i + 1, path.display());
                 anyhow::Ok(())
             }
