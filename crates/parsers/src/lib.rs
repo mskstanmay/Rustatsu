@@ -11,6 +11,7 @@ pub mod config;
 pub mod context;
 pub mod engines;
 mod error;
+pub mod explore;
 pub mod paginator;
 mod parser;
 pub mod registry;
@@ -18,7 +19,7 @@ pub mod sites;
 pub mod util;
 
 pub use base::ParserBase;
-pub use context::{JsEvaluator, ParserContext};
+pub use context::ParserContext;
 pub use error::{Error, Result};
-pub use parser::MangaParser;
+pub use parser::{AuthProvider, MangaParser, PageImage};
 pub use rustatsu_model as model;

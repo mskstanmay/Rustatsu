@@ -13,24 +13,27 @@ rustatsu-net.workspace = true
 aes.workspace = true
 async-trait.workspace = true
 base64.workspace = true
+boa_engine.workspace = true
 cbc.workspace = true
 chrono.workspace = true
 ego-tree.workspace = true
 form_urlencoded.workspace = true
 futures.workspace = true
+html5ever.workspace = true
+image.workspace = true
 indexmap.workspace = true
 md-5.workspace = true
+percent-encoding = "2"
 regex.workspace = true
 scraper.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
 thiserror.workspace = true
+tokio.workspace = true
 toml.workspace = true
 tracing.workspace = true
 url.workspace = true
-
-[dev-dependencies]
-tokio.workspace = true
 
 [features]
 # Tests that hit real websites. Run with `cargo test -p rustatsu-parsers --features live-tests`.

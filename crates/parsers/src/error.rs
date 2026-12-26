@@ -25,11 +25,35 @@ pub enum Error {
     #[error("unknown source: {0}")]
     UnknownSource(String),
 
+    #[error("the image could not be read: {0}")]
+    Image(String),
+
+    #[error("a script of the website failed: {0}")]
+    Script(String),
+
     #[error("invalid JSON: {0}")]
     Json(#[from] serde_json::Error),
 }
 
 impl Error {
+    /// The page to open in a browser when the website wants to see one first: a challenge,
+    /// or a plain refusal that is often the start of one. Port of what Kotatsu's
+    /// `CloudFlareProtectedException.url` is used for.
+    pub fn browser_url(&self) -> Option<String> {
+        let url = match self {
+            Self::Net(NetError::CloudflareChallenge { url } | NetError::UnexpectedHtml { url }) => url,
+            Self::Net(NetError::Http { status, url }) if matches!(status.as_u16(), 401 | 403 | 503) => url,
+            _ => return None,
+        };
+        let parsed = url::Url::parse(url).ok()?;
+        // Endpoints for scripts show nothing useful; the site's front page passes the same check.
+        let path = parsed.path();
+        if path.ends_with(".php") || path.contains("/ajax") {
+            return Some(parsed.join("/").ok()?.into());
+        }
+        Some(parsed.into())
+    }
+
     pub fn parse(message: impl Into<String>, url: impl Into<String>) -> Self {
         Self::Parse {
             message: message.into(),
