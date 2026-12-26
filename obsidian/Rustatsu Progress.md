@@ -13,10 +13,10 @@ Rust port of the Kotatsu manga reader and its kotatsu-parsers library. Desktop a
 
 > [!summary] At a glance
 > - **Overall, phases 0–7:** ~98% (estimate); what is left needs real websites and accounts
-> - **Sources ported:** 771 of 1,261 upstream; nearly all the rest are dead, blocked or broken upstream
-> - **Sources enabled:** 172 verified readable; 599 disabled with reasons, 127 of them can be tried after a browser check, see [[Sources]]
+> - **Sources ported:** 771 of 1,261 upstream, plus 7 new ones from forks; nearly all the rest are dead, blocked or broken upstream
+> - **Sources enabled:** 185 verified readable; 593 disabled with reasons, 124 of them can be tried after a browser check, see [[Sources]]
 > - **Exact match with the original Kotlin:** 7 sources
-> - **Tests:** 250 workspace tests, 16 UI tests and 347 sample-page comparisons with Kotlin pass; clippy clean
+> - **Tests:** 251 workspace tests, 16 UI tests and 347 sample-page comparisons with Kotlin pass; clippy clean
 
 ## Phases
 

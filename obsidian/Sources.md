@@ -38,7 +38,7 @@ Back to [[Rustatsu Progress]]
 
 ## 2026-12-26: eleven sources repaired
 
-771 registered, **172 enabled**, 599 disabled. 127 of the disabled ones can be tried in the app after a browser check.
+778 registered, **185 enabled**, 593 disabled. 124 of the disabled ones can be tried in the app after a browser check.
 
 | Source | What had changed on the site |
 |---|---|

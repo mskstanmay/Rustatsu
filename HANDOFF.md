@@ -15,11 +15,8 @@ The owner wants the result as an exe to try. They then stopped the session to co
 
 ## Current state
 
-- **Do not ship the working tree as it is: the source list contains 182 test entries** named `NAME__REDO`,
-  `NAME__WAKEUP` or `NAME__SHIRO` in `crates/parsers/sources/updates/{madara,mangareader,zeistmanga}.toml` (the
-  other three files there are empty). Removing them is step 1 below.
-- `registry.rs` has a new `updates` module that loads these files before the older packs, so an entry there wins
-  over one of the same name. It compiles (CLI built 18:04). The full tests were not run since this change.
+- The 182 test entries are gone. The 13 sources that work are in `sources/updates/{madara,mangareader}.toml` and were
+  read live again on 2026-12-26: 185 enabled sources. All checks pass (251 Rust tests, 16 UI tests, 347 sample cases).
 - **No new parser file exists.** ComicK and MangaBall were written twice, but neither attempt was saved, compiled or
   tested. The last drafts are in the transcript, as `Write` calls for `comick.rs` and `mangaball.rs` near the end:
   `C:\Users\mskst\.claude\projects\t--Git-Repos-Rustatsu\4330a87f-dcd0-4c16-a297-acf949e59cdf.jsonl`
@@ -29,7 +26,7 @@ The owner wants the result as an exe to try. They then stopped the session to co
   Categories dialog. Last full check, before the category and source changes: 250 Rust tests, clippy and 347 sample cases
   clean. The 16 UI tests passed after the category change.
 - Two new CI jobs (`ui`, `kotlin`) have never run on GitHub; look at them after the first push.
-- **Nothing is committed.** Everything since `d55822d` exists only in the working tree.
+- Committed on `main` in 40 commits plus the source clean-up. Not pushed.
 
 ## Sources at a glance
 
@@ -38,7 +35,7 @@ browser check". None of the new ones are in it.
 
 | Group | Status | Adds |
 |---|---|---|
-| The 13 listed in step 1 | Read live and working; not built into the app | 13 (total 185) |
+| The 13 listed in step 1 | Done; not yet in the preview exe | 13 (total 185) |
 | ComicK | Site reachable again; parser drafted, not saved or tested | 1 |
 | MangaBall, 42 languages | Site answers; parser drafted, not saved or tested | 42 |
 | MangaKatana, Atsumaru, MangaK (3 sites), Asura, NyxScans, SanaScans | Sites answer; parsers not written | 8 (total about 236) |
@@ -50,13 +47,8 @@ owner's titles) is still blocked by its anti-bot check.
 
 ## Next steps for the sources
 
-1. **Clean up the test entries.** Keep only these 13, which opened a list, a title and its pages live. Remove the
-   suffix from the name, note the fork in `origin`, and take the name out of `disabled-sources.txt` if it is there:
-   - Kotatsu-Redo: MANGAFORFREE, MANGASTARZ, ATHREASCANS, KOMIKINDO_LIVE, KOMIKLOKAL, NOROMAX, SASANGEYOU,
-     UCHUUJINMANGAS, VIOLETSCANS
-   - wakeup: ASQORG, HAYALISTIC, MANHUABUG, MADARASCANS
-   Delete the empty `updates` files and their constants. Of the 182, 144 failed to connect; their 140 addresses have no
-   DNS record (public DNS agrees), so they need no retry.
+1. **Clean up the test entries.** Done. Of the 182, 144 failed to connect; their 140 addresses have no DNS record
+   (public DNS agrees), so they need no retry.
 2. **Write the parsers** (Kotlin in the Kotatsu-Redo fork under `site/`; each needs offline tests and a live check):
    - ComicK (`COMICK_FUN`, `all/ComickFunParser.kt`), first because 152 of the owner's titles come from it. Put
      `comick.art` before `comick.live`: the search of the latter asks for a browser check. Title ids (slug) equal
@@ -106,9 +98,9 @@ release build for anyone else. Nothing was built or published for this.
   build has none.
 - Not signed, so SmartScreen warns. Needs WebView2 (part of Windows 11, on most Windows 10 PCs). No automatic updates.
 - GPL-3.0: whoever gets the app must be able to get the matching source code, and nothing since `d55822d` is
-  committed. Many sources are unofficial sites, so sharing in public carries more legal risk.
-- Suggested order: finish the sources, release build, commit and push (only when the owner asks), then share both.
-- Offered and not answered: a release build of the current version. The test entries (step 1) must be removed first.
+  pushed. Many sources are unofficial sites, so sharing in public carries more legal risk.
+- Suggested order: finish the sources, release build, push (only when the owner asks), then share both.
+- Offered and not answered: a release build of the current version.
 
 ## Waiting for the owner
 
@@ -123,7 +115,7 @@ release build for anyone else. Nothing was built or published for this.
    "not yet read live" in `disabled-sources.txt` with the real pages. If the site still refuses, record
    it as blocked. BATCAVE is blocked in a normal browser too. READCOMICSONLINE was let through but shows
    no titles; the owner said to leave it.
-3. **Commit.** Decide whether to commit this work; it is large and has no other copy.
+3. **Push.** The commits exist only on this computer until they are pushed.
 4. **Real accounts** for trackers, sync, Discord and MangaLib. So far tested with stand-in servers only.
 5. **Click one Windows notification** and see whether it opens the right page. Also use the file and folder
    pickers once (Downloads, Settings > Files and backup), and a proxy if you have one.

@@ -39,10 +39,6 @@ const FOOLSLIDE_PACK: &str = include_str!("../sources/foolslide.toml");
 mod updates {
     pub const MADARA: &str = include_str!("../sources/updates/madara.toml");
     pub const MANGAREADER: &str = include_str!("../sources/updates/mangareader.toml");
-    pub const ZEISTMANGA: &str = include_str!("../sources/updates/zeistmanga.toml");
-    pub const ONEMANGA: &str = include_str!("../sources/updates/onemanga.toml");
-    pub const PIZZAREADER: &str = include_str!("../sources/updates/pizzareader.toml");
-    pub const FOOLSLIDE: &str = include_str!("../sources/updates/foolslide.toml");
 }
 
 /// Sources hidden from the app because they failed live checks (dead, anti-bot blocked,
@@ -110,23 +106,31 @@ pub fn all_sources() -> &'static [SourceEntry] {
     static SOURCES: OnceLock<Vec<SourceEntry>> = OnceLock::new();
     SOURCES.get_or_init(|| {
         let mut all = sites::entries();
-        extend::<Madara>(&mut all, "madara", &[updates::MADARA, MADARA_PACK, engines::madara::HAND_PACK]);
+        extend::<Madara>(
+            &mut all,
+            "madara",
+            &[updates::MADARA, MADARA_PACK, engines::madara::HAND_PACK],
+        );
         extend::<MangaReader>(
             &mut all,
             "mangareader",
-            &[updates::MANGAREADER, MANGAREADER_PACK, engines::mangareader::HAND_PACK],
+            &[
+                updates::MANGAREADER,
+                MANGAREADER_PACK,
+                engines::mangareader::HAND_PACK,
+            ],
         );
         extend::<ZeistManga>(
             &mut all,
             "zeistmanga",
-            &[updates::ZEISTMANGA, ZEISTMANGA_PACK, engines::zeistmanga::HAND_PACK],
+            &[ZEISTMANGA_PACK, engines::zeistmanga::HAND_PACK],
         );
-        extend::<OneManga>(&mut all, "onemanga", &[updates::ONEMANGA, ONEMANGA_PACK]);
-        extend::<PizzaReader>(&mut all, "pizzareader", &[updates::PIZZAREADER, PIZZAREADER_PACK]);
+        extend::<OneManga>(&mut all, "onemanga", &[ONEMANGA_PACK]);
+        extend::<PizzaReader>(&mut all, "pizzareader", &[PIZZAREADER_PACK]);
         extend::<FoolSlide>(
             &mut all,
             "foolslide",
-            &[updates::FOOLSLIDE, FOOLSLIDE_PACK, engines::foolslide::HAND_PACK],
+            &[FOOLSLIDE_PACK, engines::foolslide::HAND_PACK],
         );
         extend::<FuzzyDoodle>(&mut all, "fuzzydoodle", &[engines::fuzzydoodle::HAND_PACK]);
         extend::<Gallery>(&mut all, "gallery", &[engines::gallery::HAND_PACK]);
@@ -226,6 +230,25 @@ mod tests {
             total > 190,
             "expected the liveness-filtered generated pack, found {total} sources"
         );
+    }
+
+    /// The fork versions must load, be visible, and win over older ones of the same name.
+    #[test]
+    fn updates_replace_older_versions() {
+        fn check<E: Engine + MangaParser>(pack: &str) {
+            assert!(engines::validate_pack::<E>(pack).unwrap().is_empty());
+            let entries = engines::load_pack::<E>(pack).unwrap();
+            assert_eq!(entries.len(), pack.matches("[[source]]").count());
+            for entry in entries {
+                let name = entry.info.name;
+                let ctx = ParserContext::new(rustatsu_net::HttpClient::new().unwrap());
+                let expected = (entry.factory)(ctx.clone()).domain();
+                assert_eq!(create(name, ctx).unwrap().domain(), expected, "{name}");
+                assert_eq!(disabled_reason(name), None);
+            }
+        }
+        check::<Madara>(updates::MADARA);
+        check::<MangaReader>(updates::MANGAREADER);
     }
 
     #[test]

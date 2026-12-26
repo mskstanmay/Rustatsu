@@ -35,7 +35,6 @@ ARTHUR_SCAN                 # dead: lists no titles
 ARYASCANS                   # anti-bot: waits for Phase 6 webview
 ASCALONSCANS                # dead: lists no titles; marked broken upstream
 ASEMIFANSUB                 # dead: lists no titles
-ASQORG                      # site changed: HTTP 400 (Kotlin fails too)
 ASTRALMANGA                 # dead: HTTP 404; marked broken upstream
 ASTRASCANS                  # dead: connection/DNS/TLS failure
 ASURASCANSGG                # site changed: HTTP 405 (Kotlin fails too)
@@ -155,7 +154,6 @@ HARIMANGA                   # dead: server error
 HARMONYSCAN                 # dead: lists no titles
 HASTATEAM                   # anti-bot: waits for Phase 6 webview
 HASTATEAM_READER            # anti-bot: waits for Phase 6 webview
-HAYALISTIC                  # dead: connection/DNS/TLS failure
 HELLSPARADISESCAN           # anti-bot: waits for Phase 6 webview
 HENTAI3Z                    # dead: connection/DNS/TLS failure; marked broken upstream
 HENTAICUBE                  # anti-bot: ported from the Kotlin code, not yet read live
@@ -213,7 +211,6 @@ KOMIKDEWASA                 # dead: lists no titles
 KOMIKGO                     # dead: connection/DNS/TLS failure
 KOMIKINDO                   # dead: lists no titles
 KOMIKLAB                    # dead: lists no titles; marked broken upstream
-KOMIKLOKAL                  # dead: lists no titles; marked broken upstream
 KOMIKLOKALCFD               # dead: lists no titles; marked broken upstream
 KOMIKLOVERS                 # dead: server error; marked broken upstream
 KOMIKPIX                    # dead: lists no titles; marked broken upstream
@@ -279,7 +276,6 @@ MANGADOP                    # dead: HTTP 404
 MANGAEFENDISI               # dead: connection/DNS/TLS failure
 MANGAFASTNET                # anti-bot: waits for Phase 6 webview
 MANGAFLAME                  # anti-bot: waits for Phase 6 webview
-MANGAFORFREE                # dead: lists no titles
 MANGAFOXFULL                # dead: HTTP 404
 MANGAHALL                   # anti-bot: waits for Phase 6 webview; marked broken upstream
 MANGAHENTAI                 # dead: HTTP 404
@@ -323,7 +319,6 @@ MANGASORIGINESUNOFFICIAL    # site changed: HTTP 405 (Kotlin fails too); marked 
 MANGASOUL                   # dead: HTTP 404
 MANGASPARK                  # site changed: HTTP 400 (Kotlin fails too); marked broken upstream
 MANGASSCANS                 # dead: lists no titles
-MANGASTARZ                  # anti-bot: waits for Phase 6 webview
 MANGASY                     # dead: lists no titles; marked broken upstream
 MANGATALE                   # anti-bot: waits for Phase 6 webview; marked broken upstream
 MANGATIME                   # anti-bot: waits for Phase 6 webview; marked broken upstream
@@ -346,7 +341,6 @@ MANGA_QUEEN                 # dead: HTTP 404; marked broken upstream
 MANGA_SCANTRAD              # anti-bot: waits for Phase 6 webview
 MANHATIC                    # dead: lists no titles
 MANHATOK                    # site changed: details or pages fail (Kotlin fails too, 2026-12-25)
-MANHUABUG                   # site changed: HTTP 400 (Kotlin fails too)
 MANHUAES                    # dead: lists no titles
 MANHUAFAST                  # anti-bot: waits for Phase 6 webview
 MANHUAGA                    # dead: lists no titles

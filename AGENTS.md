@@ -21,8 +21,8 @@ unfinished work.
 
 1. **Do not install software** (toolchains, SDKs, CLIs, system packages) without asking first.
    Cargo/Gradle *project* dependencies are fine.
-2. **Do not commit or push** unless the owner asks. The only commit is `d55822d`; everything
-   since then is in the working tree.
+2. **Do not commit or push** unless the owner asks. Commit straight to `main`, no branches, one topic
+   per commit, short messages.
 3. **Do not try to bypass anti-bot protection** (UA spoofing tricks, challenge solvers). Such
    sources wait for the planned webview flow (Phase 6). Report them as blocked.
 4. Confirm platform/UI decisions with the owner before writing UI code for a new platform.
@@ -77,6 +77,7 @@ unfinished work.
 | ↳ `src/util/` | `html.rs` (Jsoup-like Element API), `selector.rs` (Jsoup pseudo-classes `:contains` `:containsOwn` `:containsData` `:matches` `:eq/:lt/:gt`), `date.rs` (`SimpleDateFormat` port, JVM month tables, Julian cutover), `crypto.rs` (CryptoAES/OpenSSL), `json.rs`, `locale.rs`, `url.rs`, `chapters.rs`, `js.rs` (sandboxed `evaluateJs`), `bitmap.rs` (unscrambling) | `util/*` |
 | ↳ `src/sites/<lang>/` | Hand-ported sources, one file each (`sites/mod.rs` has the registry entries and the shared `prelude`) | `site/<lang>/*.kt` |
 | ↳ `src/engines/` | Template engines: Madara, MangaReader, ZeistManga, OneManga, PizzaReader, FoolSlide, Guya, Liliana, FuzzyDoodle, Manga18, Gattsu, Gallery, GalleryAdults, WpComics. Variants that override functions sit in a `HAND_PACK` const per engine | `site/madara/MadaraParser.kt`, `site/mangareader/MangaReaderParser.kt` |
+| ↳ `sources/updates/` | 13 sources from maintained forks of kotatsu-parsers (new, or moved sites). They win over an older entry of the same name; `origin` names the fork and commit | Kotatsu-Redo, wakeup |
 | ↳ `sources/madara.toml` | 491 Madara sources as data (generated, **do not hand-edit**); skip list with reasons at the end | Madara subclasses |
 | `crates/storage` | SQLite (Kotatsu table/column names), history, favourites + categories, bookmarks, source settings, `library.rs` (sorting, quick filters), `prefs.rs` (reader and name overrides per title, saved filters), **Kotatsu `.bk.zip` backup import** | Room entities, `BackupRepository` |
 | `crates/services` | Clients without UI: `trackers.rs` (AniList, MyAnimeList, Kitsu, Shikimori), `oauth.rs` (login through the system browser), `sync.rs`, `discord.rs` | `scrobbling/*`, `sync/*` |
@@ -108,10 +109,10 @@ Key design facts:
 | 7 Extras | ✅ statistics, trackers, suggestions, Discord, app lock, sync; tested with stand-in servers, not with real accounts |
 | 8 Android | ⬜ on hold by the owner |
 
-Sources (2026-12-26): 771 registered, **172 enabled**. The other 599 are listed with reasons in
+Sources (2026-12-26): 778 registered, **185 enabled**. The other 593 are listed with reasons in
 `crates/parsers/sources/disabled-sources.txt` (mostly dead sites, then anti-bot ones). The
-127 anti-bot ones appear in the app under "Ask for a browser check"; the rest are hidden but still resolve by name
-(`rustatsu sources --all`, `registry::all_sources()`). Tests (250 Rust, 16 UI), clippy, fmt and the sample comparison (347 cases) pass. All 413 unregistered, non-broken upstream
+124 anti-bot ones appear in the app under "Ask for a browser check"; the rest are hidden but still resolve by name
+(`rustatsu sources --all`, `registry::all_sources()`). Tests (251 Rust, 16 UI), clippy, fmt and the sample comparison (347 cases) pass. All 413 unregistered, non-broken upstream
 sources were run through the Kotlin original with `oracle sweep`: 78 worked, 183 were dead, 66
 blocked, 86 failed in Kotlin too. So porting more sources gains almost nothing now.
 
