@@ -1,0 +1,604 @@
+# Sources hidden from the app (still loadable by name: `rustatsu sources --all`).
+# Generated 2026-12-19 from two `rustatsu check-reading` passes (45 s, then 90 s timeout)
+# over all 662 registered sources; a source is listed if it failed both passes.
+# 83 sources passed list/details/pages and stay enabled. Re-check before re-enabling.
+# 2026-12-25: failures that were not dead/anti-bot were compared with the Kotlin original.
+ADONISFANSUB                # dead: lists no titles
+ADUMANGA                    # dead: lists no titles
+AFRODITSCANS                # dead: lists no titles; marked broken upstream
+AINZSCANS                   # anti-bot: waits for Phase 6 webview
+ALLIED_FANSUB               # dead: connection/DNS/TLS failure; marked broken upstream
+ALLPORN_COMIC               # dead: connection/DNS/TLS failure
+ALONESCANLATOR              # anti-bot: waits for Phase 6 webview
+ALTAYSCANS                  # dead: connection/DNS/TLS failure; marked broken upstream
+ALTERKAISCANS               # dead: lists no titles
+ALUCARDSCANS                # dead: server error; marked broken upstream
+ANIGLISCANS                 # dead: lists no titles; marked broken upstream
+ANIKIGA                     # site changed: details or pages fail (Kotlin fails too, 2026-12-25); marked broken upstream
+ANISA_MANGA                 # dead: connection/DNS/TLS failure; marked broken upstream
+ANSHSCANS                   # dead: lists no titles; marked broken upstream
+APENASMAISUMYAOI            # anti-bot: waits for Phase 6 webview
+APKOMIK                     # anti-bot: waits for Phase 6 webview
+AQUAMANGA                   # dead: connection/DNS/TLS failure
+ARABSDOUJIN                 # dead: connection/DNS/TLS failure; marked broken upstream
+ARABTOONS                   # dead: HTTP 404
+ARAREASCANS                 # anti-bot: waits for Phase 6 webview
+ARAZNOVEL                   # dead: HTTP 404
+ARCANESCANS                 # dead: server error; marked broken upstream
+ARCTICSCAN                  # site changed: HTTP 405 (Kotlin fails too)
+ARCURAFANSUB                # anti-bot: waits for Phase 6 webview
+AREASCANS                   # anti-bot: waits for Phase 6 webview
+ARGOSCOMICS                 # dead: lists no titles; marked broken upstream
+ARMONISCANS                 # dead: server error
+ARTESSUPREMAS               # dead: lists no titles; marked broken upstream
+ARTHUR_SCAN                 # dead: lists no titles
+ARYASCANS                   # anti-bot: waits for Phase 6 webview
+ASCALONSCANS                # dead: lists no titles; marked broken upstream
+ASEMIFANSUB                 # dead: lists no titles
+ASQORG                      # site changed: HTTP 400 (Kotlin fails too)
+ASTRALMANGA                 # dead: HTTP 404; marked broken upstream
+ASTRASCANS                  # dead: connection/DNS/TLS failure
+ASURASCANSGG                # site changed: HTTP 405 (Kotlin fails too)
+ASURASCANS_US               # site changed: HTTP 405 (Kotlin fails too)
+ATEMPORAL                   # dead: lists no titles
+ATHENAMANGA                 # dead: lists no titles
+ATIKROST                    # dead: HTTP 404
+ATLANTISSCAN                # dead: connection/DNS/TLS failure; marked broken upstream
+AYATOON                     # dead: connection/DNS/TLS failure
+AZORAMOON                   # dead: HTTP 404
+BABELWUXIA                  # dead: lists no titles
+BAKAMAN                     # dead: connection/DNS/TLS failure; marked broken upstream
+BAKAMH                      # anti-bot: waits for Phase 6 webview; marked broken upstream
+BANANASCAN                  # dead: lists no titles; marked broken upstream
+BARMANGA                    # dead: lists no titles
+BATCAVE                     # anti-bot: 403 without a check, in a normal browser too (2026-12-26); port not yet read live
+BEGATRANSLATION             # anti-bot: waits for Phase 6 webview
+BERSERKSCAN                 # anti-bot: waits for Phase 6 webview
+BESTMANHUACOM               # dead: lists no titles; marked broken upstream
+BEST_MANGA                  # dead: lists no titles; marked broken upstream
+BIBIMANGA                   # dead: lists no titles; marked broken upstream
+BIRDTOON                    # site changed: HTTP 405 (Kotlin fails too)
+BLUELOCKSCAN                # anti-bot: waits for Phase 6 webview
+BOKUGENTS                   # anti-bot: waits for Phase 6 webview
+BOOKMANGA                   # dead: HTTP 404
+BORUTOEXPLORER              # anti-bot: 403 for our client (the Kotlin harness got through on 2026-12-25); waits for Phase 6
+BOYS_LOVE                   # dead: lists no titles; marked broken upstream
+BRMANGASTOP                 # site changed: HTTP 405 (Kotlin fails too)
+CAFECOMYAOI                 # anti-bot: 403 for our client (the Kotlin harness got through on 2026-12-25); waits for Phase 6
+CATHARSISWORLD              # dead: server error; marked broken upstream
+CENTURYBOYS20TH             # anti-bot: waits for Phase 6 webview; marked broken upstream
+CERISE_SCANS                # dead: lists no titles; marked broken upstream
+CHAINSAWMANSCAN             # anti-bot: waits for Phase 6 webview
+CLOVERMANGA                 # dead: connection/DNS/TLS failure; marked broken upstream
+COCOMIC                     # site changed: details or pages fail (Kotlin fails too, 2026-12-25); marked broken upstream
+COCORIP                     # dead: connection/DNS/TLS failure; marked broken upstream
+COFFEE_MANGA                # dead: connection/DNS/TLS failure
+COLORED_MANGA               # dead: connection/DNS/TLS failure; marked broken upstream
+COMICSVALLEY                # dead: lists no titles
+COPYPASTESCAN               # dead: connection/DNS/TLS failure; marked broken upstream
+COSMICSCANS                 # dead: lists no titles; marked broken upstream
+COSMIC_SCANS                # dead: HTTP 404
+CREEPYSCANS                 # dead: lists no titles; marked broken upstream
+CROWSCANS                   # dead: connection/DNS/TLS failure
+CRYSTALSCAN                 # dead: connection/DNS/TLS failure
+CULTUREDWORKS               # dead: server error
+CVNSCAN                     # dead: lists no titles
+CYPHERSCANS                 # dead: lists no titles
+DANDADAN                    # dead: server error
+DAPROB                      # dead: connection/DNS/TLS failure; marked broken upstream
+DARKNEBULUS                 # dead: lists no titles; marked broken upstream
+DARKSCAN                    # dead: lists no titles; marked broken upstream
+DAYCOMICS                   # dead: connection/DNS/TLS failure
+DEMONSECT                   # dead: lists no titles
+DEMONSLAYERSCAN             # anti-bot: waits for Phase 6 webview
+DEXHENTAI                   # dead: lists no titles
+DIANXIATRADS                # dead: connection/DNS/TLS failure
+DISKUSSCAN                  # dead: lists no titles; marked broken upstream
+DOMALFANSB                  # site changed: HTTP 405 (Kotlin fails too); marked broken upstream
+DOUJINDESURIP               # dead: connection/DNS/TLS failure
+DOUJINKU                    # anti-bot: waits for Phase 6 webview
+DOUJINS                     # dead: lists no titles; marked broken upstream
+DOUJINSHELL                 # dead: lists no titles
+DRAGONTEA                   # anti-bot: waits for Phase 6 webview
+DRAGONTRANSLATIONORG        # anti-bot: waits for Phase 6 webview
+DRAKESCANS                  # dead: HTTP 404; marked broken upstream
+DRSTONE                     # anti-bot: waits for Phase 6 webview
+DTUPSCAN                    # dead: connection/DNS/TLS failure
+DUCKMANGA                   # dead: lists no titles; marked broken upstream
+DUNIAKOMIK                  # dead: lists no titles; marked broken upstream
+EDOUJIN                     # dead: HTTP 404
+ELARCPAGE                   # dead: lists no titles; marked broken upstream
+EMPERORSCAN                 # anti-bot: waits for Phase 6 webview
+ENRYUMANGA                  # dead: lists no titles
+EPSILONSCAN                 # anti-bot: waits for Phase 6 webview; marked broken upstream
+EPSILONSOFT                 # anti-bot: waits for Phase 6 webview; marked broken upstream
+ERO18X                      # anti-bot: ported from the Kotlin code, not yet read live
+EROSSCANS                   # dead: lists no titles
+ESOMANGA                    # dead: lists no titles; marked broken upstream
+EUPHORIASCAN                # anti-bot: 403 for our client (the Kotlin harness got through on 2026-12-25); waits for Phase 6
+EVILMANGA                   # anti-bot: waits for Phase 6 webview
+FACTMANGA                   # dead: connection/DNS/TLS failure
+FAYSCANS                    # dead: lists no titles
+FENIXPROJECT                # dead: lists no titles
+FIREFORCE                   # dead: server error
+FIRSTKISSMANHUA             # dead: connection/DNS/TLS failure
+FLARES                      # dead: HTTP 404
+FLOWERMANGA                 # dead: server error
+FREAKSCANS                  # dead: lists no titles; marked broken upstream
+FREECOMICONLINE             # dead: lists no titles; marked broken upstream
+FREEMANGA                   # dead: lists no titles
+FREEWEBTOONCOINS            # dead: connection/DNS/TLS failure; marked broken upstream
+FURYMANGA                   # dead: lists no titles
+FUTARI                      # dead: lists no titles
+GAFELAND                    # anti-bot: waits for Phase 6 webview
+GAIATOON                    # anti-bot: waits for Phase 6 webview
+GALAXSCANS                  # site changed: details or pages fail (Kotlin fails too, 2026-12-25)
+GALINHASAMURAI              # dead: lists no titles; marked broken upstream
+GARCIAMANGA                 # dead: lists no titles
+GATEMANGA                   # dead: lists no titles; marked broken upstream
+GEDECOMIX                   # site changed: details or pages fail (Kotlin fails too, 2026-12-25)
+GEKKOUSCANS                 # dead: lists no titles; marked broken upstream
+GHOSTSCAN                   # dead: connection/DNS/TLS failure
+GISTAMISHOUSEFANSUB         # anti-bot: waits for Phase 6 webview
+GLORYMANGA                  # dead: connection/DNS/TLS failure; marked broken upstream
+GMANGA                      # dead: HTTP 404
+GOLGEBAHCESI                # anti-bot: waits for Phase 6 webview
+GOODGIRLS                   # dead: lists no titles; marked broken upstream
+GOOFFANSUB                  # dead: lists no titles; marked broken upstream
+GOURMETSCANS                # dead: lists no titles
+GREMORYMANGAS               # dead: lists no titles; marked broken upstream
+GUNCEL_MANGA                # site changed: HTTP 400 (Kotlin fails too)
+HADESNOFANSUB               # site changed: HTTP 405 (Kotlin fails too)
+HAIKYUU                     # anti-bot: waits for Phase 6 webview
+HAREMSCANN                  # dead: lists no titles; marked broken upstream
+HARIMANGA                   # dead: server error
+HARMONYSCAN                 # dead: lists no titles
+HASTATEAM                   # anti-bot: waits for Phase 6 webview
+HASTATEAM_READER            # anti-bot: waits for Phase 6 webview
+HAYALISTIC                  # dead: connection/DNS/TLS failure
+HELLSPARADISESCAN           # anti-bot: waits for Phase 6 webview
+HENTAI3Z                    # dead: connection/DNS/TLS failure; marked broken upstream
+HENTAICUBE                  # anti-bot: ported from the Kotlin code, not yet read live
+HENTAIORIGINES              # dead: lists no titles
+HENTAISCANTRADVF            # dead: lists no titles
+HENTAITECA                  # anti-bot: waits for Phase 6 webview
+HENTAIXCOMIC                # site changed: HTTP 400 (Kotlin fails too)
+HENTAIXYURI                 # site changed: HTTP 400 (Kotlin fails too)
+HERENSCAN                   # anti-bot: waits for Phase 6 webview
+HIJALA                      # anti-bot: waits for Phase 6 webview
+HIJALACOM                   # dead: lists no titles
+HIPERDEX                    # dead: lists no titles
+HOIFANSUB                   # dead: lists no titles
+HOTCOMICS                   # anti-bot: ported from the Kotlin code, not yet read live
+HOUSEMANGAS                 # dead: HTTP 404; marked broken upstream
+HOUSEOFOTAKUS               # dead: lists no titles; marked broken upstream
+HUNLIGHT                    # dead: connection/DNS/TLS failure; marked broken upstream
+HUNTERSSCANEN               # dead: lists no titles; marked broken upstream
+HUNTERXHUNTERSCAN           # anti-bot: waits for Phase 6 webview
+HYPERIONSCANS               # dead: lists no titles; marked broken upstream
+ILLUSIONSCAN                # dead: connection/DNS/TLS failure
+IMMORTALUPDATES             # anti-bot: waits for Phase 6 webview; marked broken upstream
+IMPERIODABRITANNIA          # dead: lists no titles
+INARIMANGA                  # dead: HTTP 404; marked broken upstream
+INARIPIKAV                  # dead: HTTP 404; marked broken upstream
+INDO18H                     # dead: lists no titles; marked broken upstream
+INFAMOUSSCANS               # dead: connection/DNS/TLS failure; marked broken upstream
+INFRAFANDUB                 # dead: lists no titles
+INMORALNOFANSUB             # dead: connection/DNS/TLS failure; marked broken upstream
+INSTAMANHWA                 # site changed: details or pages fail (Kotlin fails too, 2026-12-25); marked broken upstream
+IRISSCANLATOR               # dead: connection/DNS/TLS failure
+ITSYOURIGHTMANHUA           # anti-bot: waits for Phase 6 webview
+IZANAMISCANS                # dead: HTTP 404
+JAPSCANSFR                  # dead: lists no titles; marked broken upstream
+JEAZTWOBLUESCANS            # dead: HTTP 404
+JIMANGA                     # dead: connection/DNS/TLS failure
+KABUSMANGA                  # dead: server error
+KAIJUNO8                    # site changed: details or pages fail (Kotlin fails too, 2026-12-25); marked broken upstream
+KAISCANS                    # dead: lists no titles
+KAKUSEIPROJECT              # dead: lists no titles
+KALANGO                     # dead: HTTP 404
+KATAKOMIK                   # dead: lists no titles
+KENHUAV2SCANK               # dead: connection/DNS/TLS failure; marked broken upstream
+KIARA18                     # dead: connection/DNS/TLS failure; marked broken upstream
+KINGDOMSCAN                 # anti-bot: waits for Phase 6 webview
+KINGS_MANGA                 # dead: HTTP 404
+KIRYUU                      # dead: HTTP 404
+KLIKMANGA                   # site changed: HTTP 400 (Kotlin fails too); marked broken upstream
+KNIGHTNOSCANLATION          # dead: HTTP 404
+KOFISCANS                   # dead: server error
+KOINOBORISCAN               # dead: lists no titles; marked broken upstream
+KOMBATCH                    # dead: lists no titles
+KOMIKAV                     # dead: HTTP 404; marked broken upstream
+KOMIKDEWASA                 # dead: lists no titles
+KOMIKGO                     # dead: connection/DNS/TLS failure
+KOMIKINDO                   # dead: lists no titles
+KOMIKLAB                    # dead: lists no titles; marked broken upstream
+KOMIKLOKAL                  # dead: lists no titles; marked broken upstream
+KOMIKLOKALCFD               # dead: lists no titles; marked broken upstream
+KOMIKLOVERS                 # dead: server error; marked broken upstream
+KOMIKPIX                    # dead: lists no titles; marked broken upstream
+KOMIKREALM                  # dead: HTTP 404
+KOMIKSAY                    # dead: lists no titles; marked broken upstream
+KOMIKZOID                   # anti-bot: ported from the Kotlin code, not yet read live
+KORELISCANS                 # dead: lists no titles
+KUMASCANS                   # dead: lists no titles
+KUNMANGA                    # anti-bot: waits for Phase 6 webview
+KUROIMANGA                  # login required (Kotlin fails too); marked broken upstream
+KURONEKO                    # anti-bot: ported from the Kotlin code, not yet read live
+KYUMIK                      # dead: connection/DNS/TLS failure; marked broken upstream
+LAMIMANGA                   # dead: connection/DNS/TLS failure
+LECTORMANGA                 # dead: HTTP 404
+LECTORUNITOON               # dead: server error; marked broken upstream
+LECTORUNM                   # dead: connection/DNS/TLS failure; marked broken upstream
+LEGENDSCANLATIONS           # site changed: HTTP 400 (Kotlin fails too)
+LEITORDEMANGA               # anti-bot: waits for Phase 6 webview
+LEKMANGAORG                 # dead: connection/DNS/TLS failure
+LERHENTAI                   # dead: connection/DNS/TLS failure
+LERMANGAS                   # dead: connection/DNS/TLS failure
+LERYAOI                     # dead: connection/DNS/TLS failure
+LEVIATANSCANS               # dead: server error; marked broken upstream
+LHTRANSLATION               # site changed: chapters list no pages (Kotlin fails too, 2026-12-25)
+LICHMANGAS                  # dead: lists no titles
+LICHSUBS                    # login required (Kotlin fails too); marked broken upstream
+LIKEMANGAIN                 # dead: lists no titles
+LILYMANGA                   # dead: lists no titles
+LIMBOSCAN                   # anti-bot: 403 on title pages; waits for Phase 6 webview
+LIMITEDTIMEPOJECT           # dead: lists no titles
+LINKSTARTSCAN               # dead: lists no titles; marked broken upstream
+LMTOS                       # dead: connection/DNS/TLS failure; marked broken upstream
+LOLICONMOBI                 # dead: lists no titles; marked broken upstream
+LUACOMIC_COM                # dead: lists no titles
+LUFFYMANGA                  # dead: lists no titles; marked broken upstream
+LUMINOUSSCANS               # dead: lists no titles; marked broken upstream
+LUMOSKOMIK                  # dead: lists no titles
+LUNARSCAN                   # dead: lists no titles; marked broken upstream
+LUNAR_SCAN                  # dead: connection/DNS/TLS failure
+LUNASCANS                   # dead: lists no titles
+LUXMANGA                    # dead: lists no titles; marked broken upstream
+MAFIAMANGA                  # dead: lists no titles
+MAGERIN                     # anti-bot: waits for Phase 6 webview
+MAIDSCAN                    # dead: lists no titles
+MAIDSECRET                  # dead: lists no titles
+MAKIMAAAAA                  # dead: lists no titles
+MANGA1001                   # dead: lists no titles; marked broken upstream
+MANGA168                    # dead: connection/DNS/TLS failure
+MANGA18H                    # dead: lists no titles; marked broken upstream
+MANGA18XYZ                  # dead: lists no titles; marked broken upstream
+MANGA1K                     # dead: lists no titles; marked broken upstream
+MANGA1ST                    # dead: lists no titles
+MANGA68                     # dead: lists no titles; marked broken upstream
+MANGA689                    # dead: server error
+MANGAACTION                 # dead: lists no titles; marked broken upstream
+MANGAATREND                 # dead: lists no titles
+MANGABOB                    # dead: lists no titles; marked broken upstream
+MANGACIX                    # dead: connection/DNS/TLS failure
+MANGACULTIVATOR             # dead: lists no titles; marked broken upstream
+MANGADEEMAK                 # dead: lists no titles
+MANGADEX                    # anti-bot: waits for Phase 6 webview
+MANGADOP                    # dead: HTTP 404
+MANGAEFENDISI               # dead: connection/DNS/TLS failure
+MANGAFASTNET                # anti-bot: waits for Phase 6 webview
+MANGAFLAME                  # anti-bot: waits for Phase 6 webview
+MANGAFORFREE                # dead: lists no titles
+MANGAFOXFULL                # dead: HTTP 404
+MANGAHALL                   # anti-bot: waits for Phase 6 webview; marked broken upstream
+MANGAHENTAI                 # dead: HTTP 404
+MANGAHUB                    # anti-bot: waits for Phase 6 webview
+MANGAKAZANI                 # dead: lists no titles; marked broken upstream
+MANGAKISS                   # dead: server error
+MANGAKYO                    # dead: lists no titles
+MANGALEK                    # site changed: HTTP 400 (Kotlin fails too)
+MANGALEKO                   # anti-bot: waits for Phase 6 webview
+MANGALESEN                  # dead: lists no titles; marked broken upstream
+MANGALEVELING               # dead: lists no titles
+MANGALINKNET                # anti-bot: waits for Phase 6 webview
+MANGALIONZ                  # anti-bot: waits for Phase 6 webview
+MANGAMAMMY                  # dead: lists no titles
+MANGAMANA                   # anti-bot: ported from the Kotlin code, not yet read live
+MANGAMOINS                  # anti-bot: ported from the Kotlin code, not yet read live
+MANGAMOONS                  # dead: lists no titles; marked broken upstream
+MANGAMUNDODRAMA             # dead: lists no titles
+MANGANANQUIM                # dead: lists no titles; marked broken upstream
+MANGANINJA                  # dead: connection/DNS/TLS failure
+MANGAOKU                    # dead: lists no titles; marked broken upstream
+MANGAOKUSANA                # dead: lists no titles; marked broken upstream
+MANGAONELOVE                # dead: connection/DNS/TLS failure
+MANGAONLINETEAM             # site changed: HTTP 405 (Kotlin fails too)
+MANGAONLINE_BLOG            # dead: lists no titles
+MANGAPRO                    # dead: HTTP 404
+MANGARBIC                   # site changed: HTTP 400 (Kotlin fails too); marked broken upstream
+MANGAREADCO                 # dead: server error
+MANGAROCK                   # dead: lists no titles
+MANGAROCKTEAM               # dead: lists no titles
+MANGAROLLS                  # dead: lists no titles
+MANGAROSE                   # dead: lists no titles
+MANGAROSIE                  # dead: lists no titles; marked broken upstream
+MANGARUHU                   # site changed: HTTP 400 (Kotlin fails too); marked broken upstream
+MANGARYU                    # dead: lists no titles; marked broken upstream
+MANGASEHRINET               # dead: connection/DNS/TLS failure
+MANGASHIINA                 # dead: lists no titles
+MANGASIGINAGI               # dead: lists no titles; marked broken upstream
+MANGASORIGINES              # anti-bot: waits for Phase 6 webview
+MANGASORIGINESUNOFFICIAL    # site changed: HTTP 405 (Kotlin fails too); marked broken upstream
+MANGASOUL                   # dead: HTTP 404
+MANGASPARK                  # site changed: HTTP 400 (Kotlin fails too); marked broken upstream
+MANGASSCANS                 # dead: lists no titles
+MANGASTARZ                  # anti-bot: waits for Phase 6 webview
+MANGASY                     # dead: lists no titles; marked broken upstream
+MANGATALE                   # anti-bot: waits for Phase 6 webview; marked broken upstream
+MANGATIME                   # anti-bot: waits for Phase 6 webview; marked broken upstream
+MANGATR                     # dead: lists no titles
+MANGATXUNOFFICIAL           # dead: lists no titles
+MANGATX_CC                  # dead: HTTP 404
+MANGATYRANT                 # dead: lists no titles
+MANGAUS                     # anti-bot: waits for Phase 6 webview; marked broken upstream
+MANGAWEEBS                  # dead: lists no titles
+MANGAWT                     # anti-bot: waits for Phase 6 webview
+MANGAWT_NET                 # anti-bot: waits for Phase 6 webview
+MANGAXICO                   # dead: lists no titles
+MANGAYARO                   # dead: connection/DNS/TLS failure
+MANGAZAVR                   # dead: connection/DNS/TLS failure
+MANGAZODIAC                 # dead: lists no titles; marked broken upstream
+MANGA_CRAB                  # anti-bot: waits for Phase 6 webview
+MANGA_KOMI                  # dead: lists no titles
+MANGA_MANHUA                # site changed: HTTP 405 (Kotlin fails too)
+MANGA_QUEEN                 # dead: HTTP 404; marked broken upstream
+MANGA_SCANTRAD              # anti-bot: waits for Phase 6 webview
+MANHATIC                    # dead: lists no titles
+MANHATOK                    # site changed: details or pages fail (Kotlin fails too, 2026-12-25)
+MANHUABUG                   # site changed: HTTP 400 (Kotlin fails too)
+MANHUAES                    # dead: lists no titles
+MANHUAFAST                  # anti-bot: waits for Phase 6 webview
+MANHUAGA                    # dead: lists no titles
+MANHUAHOT                   # anti-bot: waits for Phase 6 webview
+MANHUAKEY                   # dead: connection/DNS/TLS failure; marked broken upstream
+MANHUAMANHWA                # dead: lists no titles
+MANHUAUS                    # anti-bot: waits for Phase 6 webview
+MANHUAUSS                   # dead: lists no titles
+MANHUAZONE                  # dead: lists no titles
+MANHUAZONGHE                # dead: server error
+MANHWA18ORG                 # dead: lists no titles
+MANHWA68                    # dead: server error
+MANHWACLAN                  # anti-bot: waits for Phase 6 webview
+MANHWADESU                  # dead: lists no titles
+MANHWAFREAKE                # dead: lists no titles
+MANHWAFULL                  # anti-bot: waits for Phase 6 webview
+MANHWAHENTAITO              # dead: connection/DNS/TLS failure
+MANHWAKU                    # dead: server error
+MANHWALAND                  # anti-bot: waits for Phase 6 webview
+MANHWALAND_INK              # dead: lists no titles
+MANHWALATINO                # anti-bot: ported from the Kotlin code, not yet read live
+MANHWALIST                  # dead: connection/DNS/TLS failure
+MANHWALIST_ORG              # dead: server error
+MANHWALOVER                 # dead: lists no titles; marked broken upstream
+MANHWAMANHUA                # dead: connection/DNS/TLS failure
+MANHWARAW                   # anti-bot: ported from the Kotlin code, not yet read live
+MANHWARAW_COM               # dead: HTTP 404
+MANHWASCO                   # dead: connection/DNS/TLS failure
+MANHWAS_ES                  # site changed: HTTP 405 (Kotlin fails too)
+MANHWAX                     # dead: lists no titles
+MANHWA_ES                   # anti-bot: ported from the Kotlin code, not yet read live
+MANHWA_FREAK                # dead: connection/DNS/TLS failure; marked broken upstream
+MANWE                       # failed: HTTP 456 <unknown status code> at ; marked broken upstream
+MANYCOMIC                   # dead: lists no titles; marked broken upstream
+MANYTOONME                  # dead: connection/DNS/TLS failure
+MASHLESCAN                  # dead: server error
+MERLINSCANS                 # dead: server error
+MHSCANS                     # dead: server error
+MI2MANGAES                  # dead: lists no titles
+MIAUSCAN                    # dead: lists no titles
+MIHENTAI                    # no readable chapter
+MILASUB                     # dead: lists no titles; marked broken upstream
+MILFTOON                    # dead: HTTP 404
+MIMIHENTAI                  # anti-bot: ported from the Kotlin code, not yet read live
+MMDAOS                      # dead: lists no titles; marked broken upstream
+MMSCANS                     # dead: lists no titles; marked broken upstream
+MOMONOHANASCAN              # dead: connection/DNS/TLS failure; marked broken upstream
+MOONDAISY_SCANS             # dead: connection/DNS/TLS failure
+MORTALSGROOVE               # dead: connection/DNS/TLS failure; marked broken upstream
+MUGIMANGA                   # site changed: HTTP 400 (Kotlin fails too)
+MUGIWARASOFICIAL            # anti-bot: waits for Phase 6 webview
+MURIMSCAN                   # dead: HTTP 404
+MYHEROACADEMIASCAN          # anti-bot: waits for Phase 6 webview
+MYREADINGMANGA              # anti-bot: ported from the Kotlin code, not yet read live
+MYSHOJO                     # dead: lists no titles
+NATSU                       # dead: lists no titles
+NEATMANGA                   # dead: connection/DNS/TLS failure
+NEKOPOST                    # dead: HTTP 404; marked broken upstream
+NEKOSCANS                   # dead: connection/DNS/TLS failure; marked broken upstream
+NETTRUYEN                   # anti-bot: ported from the Kotlin code, not yet read live
+NETTRUYENHE                 # anti-bot: ported from the Kotlin code, not yet read live
+NETTRUYENVIE                # anti-bot: ported from the Kotlin code, not yet read live
+NEWMANHUA                   # dead: HTTP 404; marked broken upstream
+NGOMIK                      # dead: HTTP 404
+NHATTRUYENVN                # anti-bot: ported from the Kotlin code, not yet read live
+NIGHTCOMIC                  # dead: HTTP 404; marked broken upstream
+NIGHTSCANS                  # dead: lists no titles
+NINJASCAN                   # dead: HTTP 404
+NIRVANAMANGA                # dead: server error
+NIRVANASCAN                 # site changed: HTTP 405 (Kotlin fails too)
+NITROMANGA                  # dead: HTTP 404
+NIVERAFANSUB                # dead: connection/DNS/TLS failure
+NOBLESSETRANSLATIONS        # dead: server error
+NOCSUMMER                   # anti-bot: waits for Phase 6 webview
+NOINDEXSCAN                 # dead: HTTP 404
+NOVELCROW                   # dead: lists no titles
+NOVELMIC                    # dead: lists no titles
+NOXSCANS                    # dead: lists no titles; marked broken upstream
+NYXMANGA                    # dead: lists no titles; marked broken upstream
+OLAOE                       # dead: lists no titles
+ONEPIECESCAN                # dead: server error
+ONEPUNCHMANSCAN             # anti-bot: waits for Phase 6 webview
+ONLYMANHWA                  # dead: lists no titles; marked broken upstream
+ORIGAMIORPHEANS             # dead: connection/DNS/TLS failure
+OSHINOKO                    # dead: server error
+PANCONCOLA                  # dead: lists no titles; marked broken upstream
+PANTHEONSCAN                # dead: lists no titles
+PANTHEONSCAN_FR             # dead: connection/DNS/TLS failure; marked broken upstream
+PASSAMAOSCAN                # dead: lists no titles
+PATIMANGA                   # anti-bot: waits for Phase 6 webview
+PAWMANGA                    # dead: lists no titles
+PEACHBL                     # dead: HTTP 404
+PIANMANGA                   # no readable chapter; marked broken upstream
+PIEDPIPERFANSUB             # dead: connection/DNS/TLS failure
+PIEDPIPERFANSUBYY           # dead: lists no titles
+PINKTEACOMIC                # dead: connection/DNS/TLS failure; marked broken upstream
+PIRULITOROSA                # dead: connection/DNS/TLS failure
+PLATINUMSCANS               # anti-bot: waits for Phase 6 webview
+PLUMACOMICS                 # dead: server error
+POPSMANGA                   # dead: connection/DNS/TLS failure
+PORNCOMIXONLINE             # dead: connection/DNS/TLS failure
+PORNHWASCANS                # dead: lists no titles; marked broken upstream
+PORTALYAOI                  # anti-bot: waits for Phase 6 webview
+POWERMANGA                  # dead: lists no titles; marked broken upstream
+PRISMA_HENTAI               # dead: lists no titles; marked broken upstream
+PROJETOSCANLATOR            # dead: connection/DNS/TLS failure; marked broken upstream
+PSUNICORN                   # site changed: HTTP 405 (Kotlin fails too); marked broken upstream
+RAGNARSCANS                 # anti-bot: waits for Phase 6 webview; marked broken upstream
+RAGNASCAN                   # dead: lists no titles; marked broken upstream
+RAIKISCAN                   # dead: lists no titles
+RAINDROPTEAMFAN             # dead: lists no titles
+RAMAREADER                  # dead: connection/DNS/TLS failure
+RAVENSCANS                  # anti-bot: waits for Phase 6 webview
+RAWDEX                      # dead: lists no titles
+RAWKUMA                     # dead: server error; marked broken upstream
+RAWXZ                       # dead: connection/DNS/TLS failure; marked broken upstream
+READCOMICSONLINE            # anti-bot: ported from the Kotlin code, not yet read live
+READERGEN                   # dead: server error; marked broken upstream
+READERSPOINT                # dead: connection/DNS/TLS failure; marked broken upstream
+READER_EVILFLOWERS          # dead: HTTP 404
+READFREECOMICS              # dead: HTTP 404; marked broken upstream
+READKOMIK                   # dead: HTTP 404
+READMANHUA                  # dead: lists no titles; marked broken upstream
+REAPERSCANSUNORIGINAL       # dead: lists no titles
+REAPERTRANS                 # dead: connection/DNS/TLS failure
+REMANGAS                    # dead: connection/DNS/TLS failure
+RESETSCANS                  # dead: connection/DNS/TLS failure
+REYUME                      # site changed: details or pages fail (Kotlin fails too, 2026-12-25)
+RICHTOSCAN                  # anti-bot: 403 for our client (the Kotlin harness got through on 2026-12-25); waits for Phase 6
+ROBINMANGA                  # dead: lists no titles; marked broken upstream
+ROKARICOMICS                # site changed: details or pages fail (Kotlin fails too, 2026-12-25)
+ROMANTIKMANGA               # anti-bot: waits for Phase 6 webview
+RUAHAPCHANHDAY              # dead: connection/DNS/TLS failure
+S2MANGA                     # dead: lists no titles
+SAKAMOTODAYS                # anti-bot: waits for Phase 6 webview
+SAMURAISCAN                 # site changed: HTTP 400 (Kotlin fails too)
+SAPPHIRESCAN                # dead: lists no titles
+SCAMBERTRASLATOR            # dead: lists no titles; marked broken upstream
+SCANBORUTO                  # anti-bot: waits for Phase 6 webview
+SCANHENTAI                  # dead: connection/DNS/TLS failure; marked broken upstream
+SCANHENTAIMENU              # anti-bot: waits for Phase 6 webview
+SCANJUJUTSUKAISEN           # anti-bot: waits for Phase 6 webview
+SCANSRAW                    # dead: connection/DNS/TLS failure; marked broken upstream
+SCARMANGA                   # dead: lists no titles; marked broken upstream
+SECTSCANS                   # dead: connection/DNS/TLS failure
+SEKAIKOMIK                  # dead: lists no titles
+SEKTEDOUJIN                 # dead: HTTP 404
+SENPAIEDICIONES             # dead: lists no titles; marked broken upstream
+SEREINSCAN                  # anti-bot: waits for Phase 6 webview
+SETSUSCANS                  # anti-bot: waits for Phase 6 webview
+SHADOWMANGAS                # dead: lists no titles
+SHEAKOMIK                   # dead: connection/DNS/TLS failure; marked broken upstream
+SHIJIESCANS                 # anti-bot: waits for Phase 6 webview
+SHIRAKAMI                   # anti-bot: waits for Phase 6 webview
+SHIRO_DOUJIN                # anti-bot: ported from the Kotlin code, not yet read live
+SHOOTINGSTARSCANS           # dead: server error
+SINENSISSCANS               # dead: lists no titles; marked broken upstream
+SIRENKOMIK                  # dead: lists no titles
+SITEMANGA                   # dead: connection/DNS/TLS failure
+SKANLACJEFENIKSY            # dead: connection/DNS/TLS failure
+SKYMANGAS                   # dead: HTTP 404; marked broken upstream
+SLEEPYTRANSLATIONS          # site changed: details or pages fail (Kotlin fails too, 2026-12-25)
+SNKSCAN                     # anti-bot: waits for Phase 6 webview
+SNOWSCANS                   # dead: lists no titles; marked broken upstream
+SOLOOSCAN                   # dead: lists no titles; marked broken upstream
+SOMANGA                     # dead: lists no titles; marked broken upstream
+SOULSCANS                   # dead: lists no titles
+SPIDERSCANS                 # dead: lists no titles; marked broken upstream
+STELLARSABER                # anti-bot: waits for Phase 6 webview
+STICKHORSE                  # dead: connection/DNS/TLS failure; marked broken upstream
+STKISSMANGA_COM             # dead: connection/DNS/TLS failure; marked broken upstream
+STONESCAPE                  # site changed: HTTP 405 (Kotlin fails too)
+STRAYFANSUB                 # dead: connection/DNS/TLS failure; marked broken upstream
+SUMMANGA                    # dead: lists no titles
+SUMMERTOON                  # dead: lists no titles
+SUSHISCAN                   # anti-bot: waits for Phase 6 webview; marked broken upstream
+SUSHISCANFR                 # dead: connection/DNS/TLS failure
+SWEETSCAN                   # dead: connection/DNS/TLS failure
+TANKOUHENTAI                # site changed: HTTP 400 (Kotlin fails too)
+TAROTSCANS                  # dead: lists no titles
+TATAKAE_SCANS               # dead: lists no titles
+TAURUSMANGA                 # site changed: HTTP 405 (Kotlin fails too)
+TCBSCANSMANGA               # dead: server error
+TECNOPROJECTS               # site changed: HTTP 405 (Kotlin fails too); marked broken upstream
+TECNOSCANN                  # dead: connection/DNS/TLS failure; marked broken upstream
+TEENMANHUA                  # dead: lists no titles; marked broken upstream
+TEMPESTFANSUB               # dead: connection/DNS/TLS failure; marked broken upstream
+TEMPESTFANSUBNET            # dead: lists no titles
+TEMPESTSCANS                # dead: lists no titles
+TENKAISCAN                  # dead: server error; marked broken upstream
+TERRITORIOLEAL              # site changed: HTTP 405 (Kotlin fails too)
+THAIMANGA                   # dead: connection/DNS/TLS failure
+THEBLANK                    # anti-bot: waits for Phase 6 webview
+THEGUILDSCANS               # dead: connection/DNS/TLS failure; marked broken upstream
+THUNDERSCANS                # dead: lists no titles
+TIMENAIGHT                  # dead: lists no titles
+TOKYOREVENGERS              # dead: server error
+TONIZUTOON                  # anti-bot: 403 for our client (the Kotlin harness got through on 2026-12-25); waits for Phase 6
+TOONCHILL                   # dead: connection/DNS/TLS failure; marked broken upstream
+TOONFR                      # anti-bot: ported from the Kotlin code, not yet read live
+TOONGOD                     # anti-bot: waits for Phase 6 webview
+TOPCOMICPORNO               # anti-bot: 403 on title pages; waits for Phase 6 webview
+TOPMANHUA                   # site changed: HTTP 405 (Kotlin fails too)
+TOPREADMANHWA               # dead: lists no titles
+TRADUCCIONESAMISTOSAS       # dead: HTTP 404
+TRADUCCIONESMOONLIGHT       # dead: HTTP 404
+TREE_MANGA                  # dead: lists no titles; marked broken upstream
+TRESDAOS                    # dead: lists no titles
+TRUYENGG                    # anti-bot: ported from the Kotlin code, not yet read live
+TRUYENTRANHFULL             # dead: connection/DNS/TLS failure
+TRUYENVN                    # dead: server error
+TUKANGKOMIK                 # dead: lists no titles
+UKIYOTOON                   # dead: lists no titles; marked broken upstream
+UMIMANGA                    # no readable chapter
+UTOON                       # dead: HTTP 404
+VALKYRIESCAN                # dead: lists no titles
+VERMANHWA                   # anti-bot: waits for Phase 6 webview
+VINLANDSAGA                 # anti-bot: waits for Phase 6 webview
+VOIDSCANS                   # dead: HTTP 404; marked broken upstream
+WALPURGISCAN                # anti-bot: waits for Phase 6 webview
+WARUNGKOMIK                 # dead: connection/DNS/TLS failure; marked broken upstream
+WEBDEXSCANS                 # dead: HTTP 404
+WEBTOON                     # dead: server error; marked broken upstream
+WEBTOONHATTI                # anti-bot: waits for Phase 6 webview
+WEBTOONSCAN                 # dead: connection/DNS/TLS failure
+WEBTOONTR                   # dead: HTTP 404
+WEBTOONXYZ                  # anti-bot: waits for Phase 6 webview
+WESTMANGA                   # dead: server error; marked broken upstream
+WHALEMANGA                  # dead: server error
+WICKEDWITCHSCAN             # dead: connection/DNS/TLS failure
+WINTERSCAN                  # dead: connection/DNS/TLS failure
+WITCHSCANS                  # dead: connection/DNS/TLS failure
+WONDERLANDSCAN              # dead: lists no titles
+WOOPREAD                    # dead: HTTP 404
+WORLDMANHWAS                # dead: lists no titles; marked broken upstream
+XCALIBRSCANS                # dead: lists no titles
+XMANHWA                     # site changed: details or pages fail (Kotlin fails too, 2026-12-25)
+XSSCAN                      # site changed: HTTP 405 (Kotlin fails too)
+YANPFANSUB                  # dead: lists no titles
+YAOIFANCLUB                 # anti-bot: waits for Phase 6 webview
+YAOIHUB                     # dead: server error
+YAOIMANGA                   # dead: connection/DNS/TLS failure
+YAOIMANGAOKU                # dead: connection/DNS/TLS failure
+YAOIMOBI                    # dead: lists no titles; marked broken upstream
+YAOISCAN                    # anti-bot: waits for Phase 6 webview
+YAOIX3                      # anti-bot: waits for Phase 6 webview
+YCSCAN                      # anti-bot: 403 on title pages; waits for Phase 6 webview
+YONABAR                     # dead: connection/DNS/TLS failure
+YUMEKOMIK                   # dead: HTTP 404
+ZAMANMANGA                  # dead: lists no titles; marked broken upstream
+ZENITHSCANS                 # dead: server error
+ZINCHANMANGA                # dead: connection/DNS/TLS failure
+ZINCHANMANGA_NET            # dead: lists no titles
+ZINMANGA                    # no readable chapter
+ZIN_MANGA_COM               # dead: connection/DNS/TLS failure

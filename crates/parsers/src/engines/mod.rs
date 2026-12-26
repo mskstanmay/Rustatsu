@@ -5,8 +5,20 @@
 //! few `override val`s. Here those become entries in a TOML source pack
 //! (`sources/<engine>.toml`, generated from the Kotlin sources by `kt2toml`).
 
+pub mod foolslide;
+pub mod fuzzydoodle;
+pub mod gallery;
+pub mod galleryadults;
+pub mod gattsu;
+pub mod guya;
+pub mod liliana;
 pub mod madara;
+pub mod manga18;
 pub mod mangareader;
+pub mod onemanga;
+pub mod pizzareader;
+pub mod wpcomics;
+pub mod zeistmanga;
 
 use std::sync::Arc;
 
@@ -128,4 +140,27 @@ fn leak_domains(domains: &[String]) -> &'static [&'static str] {
             .collect::<Vec<_>>()
             .into_boxed_slice(),
     )
+}
+
+/// Helpers for the engines' offline tests.
+#[cfg(test)]
+pub(crate) mod testing {
+    use super::*;
+
+    /// The parser of one source of a pack; also checks that the whole pack is valid.
+    pub fn from_pack<E: Engine>(pack: &str, name: &str) -> E {
+        assert_eq!(validate_pack::<E>(pack).unwrap(), []);
+        let pack: Pack<E::Config> = toml::from_str(pack).unwrap();
+        let def = pack.sources.into_iter().find(|d| d.name == name).unwrap();
+        let mut info = SourceInfo::new(leak(&def.name), leak(&def.title), leak(&def.locale));
+        if let Some(ct) = def.content_type {
+            info = info.content_type(ct);
+        }
+        E::create(
+            crate::sites::testing::ctx(),
+            Box::leak(Box::new(info)),
+            leak_domains(&def.domains),
+            Arc::new(def),
+        )
+    }
 }
