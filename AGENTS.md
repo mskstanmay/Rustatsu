@@ -40,6 +40,7 @@ unfinished work.
   linking works anyway). JDK 21: `T:\Software\Java` (`JAVA_HOME='T:\Software\Java'`).
   Gradle 9.0.0 is cached in `~/.gradle`. Android SDK at `%LOCALAPPDATA%\Android\Sdk`
   (platforms 35/36/37), NDK r28c in `T:\Software\AndroidNdk`, Rust target `aarch64-linux-android`. tauri-cli runs through `npx`.
+  `android.sh` keeps the downloads of Gradle and npm in `T:\Software\GradleHome` and `T:\Software\npm-cache`; SDK platform 36 is a link to `T:`.
   Ask before installing anything else; `tauri android init` needs `--skip-targets-install`.
 - Git Bash rewrites args like `/manga/1` into Windows paths: prefix with `MSYS_NO_PATHCONV=1`.
 

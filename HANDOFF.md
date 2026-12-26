@@ -19,8 +19,10 @@ How they want commits: straight on `main`, no branches, short readable messages,
 - **Checks:** 279 Rust tests, 25 UI tests and clippy pass on Windows. The 347 sample cases and the smoke test passed before the updater was
   added; the owner does not want smoke tests run on this computer.
 - **Windows:** the owner tried the app by hand on 2026-12-26 and says it works. That was before the animations (ROADMAP "Movement").
-- **Exe for the owner:** `target/Rustatsu-preview-2.exe` (debug build with all new sources, uses the normal library).
-  `target/Rustatsu-preview.exe` is the older one without them.
+- **Exe for the owner:** the published `Rustatsu.exe`, in the Downloads folder. The preview builds are deleted. `target/debug` was cleared on
+  2026-12-27, so the next debug build or test run compiles everything again.
+- **Library:** `%APPDATA%\org.rustatsu.app` and `%LOCALAPPDATA%\org.rustatsu.app` are links to `T:\Software\RustatsuData` since 2026-12-27.
+  The owner has used the app with a library there since then.
 - **Git:** the work on ease of use, the animations, Linux and macOS and the project page is pushed.
 - **GitHub check at `4210264`:** Windows, `ui` and `kotlin` pass, Linux fails in the smoke test (see "Parked").
 - **Project page:** https://mskstanmay.github.io/Rustatsu/ (`docs/`, see AGENTS.md section 5). When the number of sources changes, or an installer, MangaDex, Linux/macOS or real accounts
@@ -144,7 +146,7 @@ Do not work on this unless the owner asks.
   Mihon source list was downloaded but not used. https://everythingmoe.com/ was the owner's suggestion for finding more.
 - **Left out because of rule 3** (browser check): Mangakakalot, Manganato, Mangadot, Toonkotsu, OniSaga, LikeManga.
   MangaDex is blocked by its own check.
-- After adding any: AGENTS.md section 6, then counts (AGENTS.md, `docs/index.html`) and a new preview exe.
+- After adding any: AGENTS.md section 6, then counts (AGENTS.md, `docs/index.html`).
 
 Evidence and scripts of the first search: `reports/new-sources-2026-12-26/`. The scripts expect a scratch folder that may be
 gone. The forks can be cloned again (read them as text, do not run them):

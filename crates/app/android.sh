@@ -8,6 +8,10 @@ cd "$(dirname "$0")"
 export PATH="/t/Software/Rust/cargo/bin:$PATH" CARGO_HOME='T:\Software\Rust\cargo' RUSTUP_HOME='T:\Software\Rust\rustup'
 export JAVA_HOME="${JAVA_HOME:-T:\\Software\\Java}" ANDROID_HOME="${ANDROID_HOME:-$LOCALAPPDATA\\Android\\Sdk}"
 export NDK_HOME="${NDK_HOME:-T:\\Software\\AndroidNdk\\android-ndk-r28c}" CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-3}"
+# Downloads of Gradle and npm go to T:, because C: is nearly full.
+if [ -d /t/Software ]; then
+  export GRADLE_USER_HOME="${GRADLE_USER_HOME:-T:\\Software\\GradleHome}" npm_config_cache="${npm_config_cache:-T:\\Software\\npm-cache}"
+fi
 tauri() { nice -n 19 npx --yes @tauri-apps/cli@2.13.1 "$@"; }
 if [ "$1" = release ]; then
   KEY=/t/Software/RustatsuSigning/signing.properties
