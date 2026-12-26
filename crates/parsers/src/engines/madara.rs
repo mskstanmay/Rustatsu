@@ -8,6 +8,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use chrono::{Datelike, Duration, Local, Months, TimeZone};
+use futures::lock::Mutex;
 use indexmap::IndexMap;
 use regex::Regex;
 use rustatsu_model::{
@@ -21,7 +22,7 @@ use crate::base::ParserBase;
 use crate::config::ConfigKey;
 use crate::context::ParserContext;
 use crate::paginator::PagedState;
-use crate::parser::MangaParser;
+use crate::parser::{AuthProvider, MangaParser};
 use crate::util::chapters::ChaptersBuilder;
 use crate::util::crypto;
 use crate::util::date::DateFormat;
@@ -30,10 +31,17 @@ use crate::util::url::{to_absolute_url, to_relative_url, url_encoded};
 use crate::util::{substring_after, substring_before, to_title_case, to_title_case_locale};
 use crate::{Error, Result};
 
+mod variants;
+
+pub use variants::HAND_PACK;
+use variants::Variant;
+
 /// Every `protected open val` of `MadaraParser`, with upstream defaults.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct MadaraConfig {
+    pub first_page: i32,
+    pub sort_orders: Option<Vec<SortOrder>>,
     pub page_size: usize,
     pub without_ajax: bool,
     pub author_search_supported: bool,
@@ -55,6 +63,17 @@ pub struct MadaraConfig {
     pub select_page: String,
     pub select_required_login: String,
     pub post_data_req: String,
+    /// Which function overrides apply (hand-ported subclasses only).
+    pub variant: Variant,
+    /// Hand-ported `getPages` overrides: every image matching this inside
+    /// `select_body_page` is a page.
+    pub direct_images: Option<String>,
+    /// Chapter names of subclasses that override `getChapters` to read another element.
+    pub select_chapter_name: Option<String>,
+    /// The site's "new chapter" label, which those overrides read as today.
+    pub new_chapter_label: Option<String>,
+    /// With `direct_images`: keep page URLs absolute instead of source-relative.
+    pub absolute_pages: bool,
     /// Where the definition came from (e.g. `madara/en/BestManhuaCom.kt`).
     pub origin: Option<String>,
 }
@@ -62,6 +81,8 @@ pub struct MadaraConfig {
 impl Default for MadaraConfig {
     fn default() -> Self {
         Self {
+            first_page: 0,
+            sort_orders: None,
             page_size: 12,
             without_ajax: false,
             author_search_supported: false,
@@ -85,6 +106,11 @@ impl Default for MadaraConfig {
             select_page: "div.page-break".into(),
             select_required_login: ".content-blocked, .login-required".into(),
             post_data_req: "action=manga_get_chapters&manga=".into(),
+            variant: Variant::Base,
+            direct_images: None,
+            select_chapter_name: None,
+            new_chapter_label: None,
+            absolute_pages: false,
             origin: None,
         }
     }
@@ -201,6 +227,9 @@ pub struct Madara {
     def: Arc<SourceDef<MadaraConfig>>,
     paged: PagedState,
     date_format: DateFormat,
+    sort_orders: &'static [SortOrder],
+    /// `HentaiCube.availableTags`.
+    tags: Mutex<Option<OrderedSet<MangaTag>>>,
 }
 
 impl Engine for Madara {
@@ -222,6 +251,9 @@ impl Engine for Madara {
         ] {
             try_selector(css)?;
         }
+        for css in c.direct_images.iter().chain(&c.select_chapter_name) {
+            try_selector(css)?;
+        }
         Ok(())
     }
 
@@ -236,10 +268,22 @@ impl Engine for Madara {
             .source_locale
             .clone()
             .unwrap_or_else(|| source.locale.to_owned());
+        let sort_orders = def.config.sort_orders.as_ref().map_or_else(
+            || {
+                if def.config.without_ajax {
+                    SORT_NO_AJAX
+                } else {
+                    SORT_AJAX
+                }
+            },
+            |orders| Box::leak(orders.clone().into_boxed_slice()) as &'static [SortOrder],
+        );
         Self {
             base: ParserBase::new(ctx, source, domains),
-            paged: PagedState::with_first_page(def.config.page_size, 0),
+            paged: PagedState::with_first_page(def.config.page_size, def.config.first_page),
             date_format: DateFormat::new(&def.config.date_pattern, &locale),
+            sort_orders,
+            tags: Mutex::new(None),
             def,
         }
     }
@@ -412,6 +456,20 @@ impl Madara {
         Ok(p)
     }
 
+    /// The "you may also like" section of a title page.
+    fn parse_related(&self, doc: &Document) -> Vec<Manga> {
+        doc.select(".related-manga div.related-reading-wrap")
+            .into_iter()
+            .filter_map(|div| {
+                let a = div.select_first("a")?;
+                let href = a.attr_as_relative_url_or_null("href")?;
+                let title = div.select_first(".widget-title")?.text();
+                let cover = div.select_first("img").and_then(|i| i.src());
+                Some(self.base.manga(&href, title, cover))
+            })
+            .collect()
+    }
+
     fn parse_manga_list(&self, doc: &Document) -> Result<Vec<Manga>> {
         let mut elements = doc.select("div.row.c-tabs-item__content");
         if elements.is_empty() {
@@ -566,10 +624,21 @@ impl Madara {
                 .select_first("a.c-new-tag")
                 .map(|e| e.attr("title").to_owned())
                 .or_else(|| li.select_first(&self.cfg().select_date).map(|e| e.text()));
-            let name = a
-                .select_first("p")
-                .map(|p| p.text())
-                .unwrap_or_else(|| a.own_text());
+            let date_text = if date_text.is_some() && date_text == self.cfg().new_chapter_label {
+                // ManhwaLatino reads its label as a minute ago, the other subclasses as today.
+                let when = match self.cfg().variant {
+                    Variant::ManhwaLatino => "1 mins ago",
+                    _ => "today",
+                };
+                Some(when.to_owned())
+            } else {
+                date_text
+            };
+            let name = match &self.cfg().select_chapter_name {
+                Some(css) => li.select_first(css),
+                None => a.select_first("p"),
+            }
+            .map_or_else(|| a.own_text(), |e| e.text());
             let chapter = MangaChapter {
                 id: self.base.uid(&href),
                 url: format!("{href}{}", self.cfg().style_page),
@@ -924,17 +993,42 @@ fn parse_relative_date(date: &str) -> i64 {
 }
 
 #[async_trait]
+impl AuthProvider for Madara {
+    fn auth_url(&self) -> String {
+        format!("https://{}", self.domain())
+    }
+
+    fn is_authorized(&self) -> bool {
+        let cookies = self.base.ctx.http.cookies().for_domain(&self.domain());
+        cookies
+            .iter()
+            .any(|(name, _)| name.contains("wordpress_logged_in"))
+    }
+
+    async fn username(&self) -> Result<String> {
+        let doc = self.base.get_doc("/").await?;
+        match doc.select_first(".c-user_name") {
+            Some(name) => Ok(name.text()),
+            None if doc.select_first("#loginform").is_some() => Err(Error::AuthRequired {
+                source_name: self.name(),
+            }),
+            None => Err(Error::parse("Cannot find username", doc.url().as_str())),
+        }
+    }
+}
+
+#[async_trait]
 impl MangaParser for Madara {
+    fn auth(&self) -> Option<&dyn AuthProvider> {
+        Some(self)
+    }
+
     fn base(&self) -> &ParserBase {
         &self.base
     }
 
     fn available_sort_orders(&self) -> &'static [SortOrder] {
-        if self.cfg().without_ajax {
-            SORT_NO_AJAX
-        } else {
-            SORT_AJAX
-        }
+        self.sort_orders
     }
 
     fn filter_capabilities(&self) -> FilterCapabilities {
@@ -962,6 +1056,11 @@ impl MangaParser for Madara {
         let paginator = self.paged.for_query(filter.query().is_some());
         let page = paginator.page_for(offset);
         let web = self.base.web();
+        if let Some(url) = self.variant_list_url(page, order, filter)? {
+            let list = self.parse_variant_list(&Document::from_response(&web.get(&url).await?))?;
+            paginator.on_list_received(offset, page, list.len());
+            return Ok(list);
+        }
         let response = if self.cfg().without_ajax {
             web.get(&self.search_url(page, order, filter)?).await?
         } else {
@@ -979,11 +1078,35 @@ impl MangaParser for Madara {
         Ok(list)
     }
 
+    async fn get_related(&self, seed: &Manga) -> Result<Vec<Manga>> {
+        let related = self.parse_related(&self.base.get_doc(&seed.url).await?);
+        if related.is_empty() {
+            // Deviation: upstream fails on pages without this section; search by words instead.
+            return crate::explore::find_related(self, seed).await;
+        }
+        Ok(related)
+    }
+
     async fn get_details(&self, manga: &Manga) -> Result<Manga> {
         let response = self.base.web().get(&self.base.absolute_url(&manga.url)).await?;
-        let page = self.parse_details(manga, &Document::from_response(&response))?;
+        if matches!(self.cfg().variant, Variant::MangaDna | Variant::MangaDass) {
+            return self.parse_dna_details(manga, &Document::from_response(&response));
+        }
+        let mut page = self.parse_details(manga, &Document::from_response(&response))?;
+        if self.cfg().variant == Variant::HentaiCube {
+            page.manga.tags = self.known_tags(&page.manga.tags).await;
+        }
         let chapters = match page.chapters {
+            Some(_) if self.cfg().variant == Variant::ManhwaLatino => {
+                self.load_latino_chapters(&manga.url, response).await?
+            }
             Some(c) => c,
+            None if self.cfg().variant == Variant::ToonFr => {
+                self.load_toon_fr_chapters(&page.manga.url).await?
+            }
+            None if self.cfg().variant == Variant::MangaGg => {
+                self.load_paged_chapters(&page.manga.url).await?
+            }
             None => self.load_chapters(&page.manga.url, &page.manga_id).await?,
         };
         Ok(Manga {
@@ -995,12 +1118,28 @@ impl MangaParser for Madara {
     async fn get_pages(&self, chapter: &MangaChapter) -> Result<Vec<MangaPage>> {
         let url = self.base.absolute_url(&chapter.url);
         let response = self.base.web().get(&url).await?;
+        if let Some(images) = &self.cfg().direct_images {
+            return self.parse_direct_pages(&Document::from_response(&response), images);
+        }
         self.parse_pages(&Document::from_response(&response), &url)
     }
 
     async fn get_filter_options(&self) -> Result<FilterOptions> {
+        if self.cfg().variant == Variant::HentaiCube {
+            return Ok(FilterOptions {
+                available_tags: self.cube_tags().await?,
+                ..FilterOptions::default()
+            });
+        }
         let url = format!("https://{}/{}", self.domain(), self.cfg().list_url);
         let response = self.base.web().get(&url).await?;
+        if self.cfg().variant.has_plain_list() {
+            // These subclasses clear the states and content ratings.
+            return Ok(FilterOptions {
+                available_tags: self.parse_variant_tags(&Document::from_response(&response))?,
+                ..FilterOptions::default()
+            });
+        }
         Ok(FilterOptions {
             available_tags: self.parse_tags(&Document::from_response(&response))?,
             available_states: [
