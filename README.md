@@ -4,8 +4,8 @@ Project page: <https://mskstanmay.github.io/Rustatsu/>
 
 A Rust port of [Kotatsu](https://github.com/KotatsuApp/Kotatsu), the discontinued open-source
 Android manga reader, and its source library
-[kotatsu-parsers](https://github.com/KotatsuApp/kotatsu-parsers). The target is a desktop
-application first; see [ROADMAP.md](ROADMAP.md) for the plan and current status.
+[kotatsu-parsers](https://github.com/KotatsuApp/kotatsu-parsers). It runs on Windows
+and Android; see [ROADMAP.md](ROADMAP.md) for the plan and current status.
 
 ## Workspace
 
@@ -17,7 +17,7 @@ application first; see [ROADMAP.md](ROADMAP.md) for the plan and current status.
 | `crates/parsers/src/engines` + `sources/*.toml` | Template engines (Madara, MangaReader, ZeistManga and eleven more) and their data-driven sources | matching upstream templates |
 | `crates/storage` | SQLite library (Kotatsu table/column names) + Kotatsu backup import/export | Room entities, `BackupRepository` |
 | `crates/services` | Reading trackers, sync server client, Discord status | `scrobbling/*`, `sync/*` |
-| `crates/app` | Desktop app (Tauri 2, plain HTML/JS UI) | `app/` UI |
+| `crates/app` | Desktop and Android app (Tauri 2, plain HTML/JS UI) | `app/` UI |
 | `crates/cli` | `rustatsu` command-line client | — |
 | `crates/kt2toml` | Converts upstream template subclasses into TOML source packs | — |
 | `crates/oracle-diff` | Compares Rust output with the Kotlin oracle | — |
@@ -38,6 +38,11 @@ not signed, so Windows says "Windows protected your PC" the first time: choose "
 with a file from that page; its SHA-256 checksum is listed there. If Smart App Control is on, Windows may block the app completely.
 
 The app updates itself from the releases here (Settings > General > New versions; can be switched off). Builds of your own are not replaced.
+
+## Download (Android)
+
+Get `Rustatsu.apk` from the [latest release](https://github.com/mskstanmay/Rustatsu/releases/latest) and open it on the phone. It needs Android 7 or later
+and a 64-bit ARM processor. This version is new: website checks and logins, downloads in the background and notices about new chapters are missing.
 
 ## Running the desktop app
 

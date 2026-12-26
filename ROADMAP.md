@@ -32,7 +32,7 @@ turn their subclasses into data (TOML), and hand-port the rest by priority.
 | 5. Downloads + tracker | Download queue, new-chapter checks, notifications | ✅ Done |
 | 6. Hard sources | Browser challenges via webview, `evaluateJs`, image descrambling, auth | ✅ Built; ports of challenge-protected sites wait for one real check by the owner (see notes) |
 | 7. Extras | Scrobblers, stats, suggestions, Discord RPC, app lock, sync | ✅ Built; tested with stand-in servers, not with real accounts |
-| 8. Android | Tauri 2 Android build, mobile/touch UI (bottom nav, gestures, touch reader) | |
+| 8. Android | Tauri 2 Android build, mobile/touch UI (bottom nav, gestures, touch reader) | first version published 2026-12-27, see `HANDOFF.md` |
 
 ### Phase 1 results
 

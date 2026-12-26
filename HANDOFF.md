@@ -1,4 +1,4 @@
-# Handoff, 2026-12-26 (night)
+# Handoff, 2026-12-27
 
 Read `AGENTS.md` first (owner's rules, environment, layout). This file holds only what is still open.
 **This repository is public.** Keep secrets, user names, email addresses and home folder paths out of it.
@@ -7,10 +7,8 @@ Read `AGENTS.md` first (owner's rules, environment, layout). This file holds onl
 
 1. **Add more sources.** Done for today: 223 work, 172 did this morning. About 15 sites are left to look at (below).
 2. **Make the app more user friendly.** Done on 2026-12-26; what changed is in ROADMAP "Ease of use".
-3. **Make it work on Linux and macOS.** The code is written (ROADMAP "Linux and macOS"), but **nothing has run there yet**.
-   **This is next**, see below.
-4. **Then a phone version.** Not started. Before any phone code: ask about design, and ask before installing anything
-   (NDK, Rust Android targets and tauri-cli are missing).
+3. **Make it work on Linux and macOS.** Parked by the owner on 2026-12-26 ("let it be there"). See "Parked" below.
+4. **Then an Android version. This is the current work**, see below. Ask before installing anything beyond the approved list.
 
 How they want commits: straight on `main`, no branches, short readable messages, only when they ask. Pushing needs its own yes.
 
@@ -24,22 +22,117 @@ How they want commits: straight on `main`, no branches, short readable messages,
 - **Exe for the owner:** `target/Rustatsu-preview-2.exe` (debug build with all new sources, uses the normal library).
   `target/Rustatsu-preview.exe` is the older one without them.
 - **Git:** the work on ease of use, the animations, Linux and macOS and the project page is pushed.
-- **GitHub check at `0e943f1`** (run 51975252041): Windows, `ui` and `kotlin` pass, **Linux fails** (not looked at yet). macOS and the run
-  "Packages" (51975303535) were not finished. The owner paused Linux and macOS.
+- **GitHub check at `4210264`:** Windows, `ui` and `kotlin` pass, Linux fails in the smoke test (see "Parked").
 - **Project page:** https://mskstanmay.github.io/Rustatsu/ (`docs/`, see AGENTS.md section 5). When the number of sources changes, or an installer, MangaDex, Linux/macOS or real accounts
   work, update the status lists in `docs/index.html`. The browser tab shows the app's orange "R" icon, which does not
   match the design; a new icon was suggested, not decided.
 
-## Next: Linux and macOS
+## Next: the Android version (Phase 8)
 
-This computer has neither, so only GitHub can try it:
+Status: **started on 2026-12-27.** Facts below were read that day from the sources of the versions in `Cargo.lock` (tauri 2.12.7,
+wry 0.57.4, tao 0.37.3, tauri-plugin-dialog 2.8.4) and from this computer.
 
-1. Look at the job `check` on Linux and macOS: clippy first, then the step "use the app". Its screenshots are attached to the run.
-2. Start the workflow "Packages" by hand and see whether the packages build and start.
-3. If all of it passes, update the status list in `docs/index.html` ("Linux and macOS", "An installer") and the same sentence in `README.md`.
+### What the owner decided (2026-12-27)
 
-What these runs cannot show: notifications, file pickers, a real browser check, and how it feels with a real screen and mouse.
-Someone with a Mac and a Linux PC has to try those.
+1. **Build here.** Approved installs, and only these: NDK on `T:`, Rust target `aarch64-linux-android`, SDK platform 36.
+   tauri-cli runs through `npx --yes @tauri-apps/cli@2`, without an install.
+2. **Test on the owner's phone over USB** (Android 17, 64-bit ARM). The emulator was not chosen: do not start it.
+3. **Rustatsu's look**, arranged for fingers. Bar at the bottom with five tabs: **History, Favourites, Explore, Feed, Downloads**.
+   Search and settings are reached from the top.
+4. **Reader:** 3x3 tap zones, swipe, pinch and double-tap zoom, volume keys (a setting, off at first).
+5. **First version:** browse, details, reader, library, backup import **and updating itself**. Later: checks and logins, downloads
+   in the background, notices about new chapters.
+6. **No Discord on Android**; the setting is hidden there.
+7. **Oldest Android: 7 (API 24).**
+
+### What is there (2026-12-27; first run on the owner's phone the same day)
+
+- **Tools:** NDK r28c in `T:\Software\AndroidNdk`, Rust target `aarch64-linux-android`, SDK platform 36 (37.0 was there; the project
+  compiles against 37). `crates/app/android.sh` sets everything up and builds; it is the only command needed.
+- **Program:** `src/lib.rs` is the app, `src/main.rs` only runs it. `src/platform.rs` has what differs between computers and Android and
+  calls the app's Kotlin code, `gen/android/app/src/main/java/org/rustatsu/app/DevicePlugin.kt` (full screen, system bars, volume keys,
+  screen on, back button, names of picked files, installing an update).
+- **HTTPS:** Android uses Mozilla's certificates from `webpki-root-certs` (`base_client_builder` in `crates/net`), not
+  `rustls-platform-verifier`. No Kotlin part, no unsafe code, and Android 7.0 knows the newer authorities. Every client must
+  start from `base_client_builder`, a plain `reqwest::Client` does not work there.
+- **Interface:** `isAndroid` in `core.js`, the class `touch` in `style.css`, `reader/fingers.js` for gestures (decisions in `reader/logic.js`, tested).
+  `window.rustatsuBack` in `app.js` answers the back button.
+- **Files:** picked files are copied to the cache under their names, because Android only gives `content://` addresses.
+- **Updates:** `update.rs` takes `Rustatsu.apk` from the release. Test builds never update themselves.
+- **Test build:** installs as "Rustatsu test" (`org.rustatsu.app.test`), next to the real app and with a library of its own.
+  The id suffix is set in `tauri.conf.json` (the tauri command removes it from the Gradle file otherwise); the version comes from the workspace `Cargo.toml`.
+- Hidden on Android so far: website checks and logins, notifications, folder settings, Discord, keys.
+
+### To check on the phone
+
+Seen working on 2026-12-27: start (0.6 s), welcome page, MangaPill title page with cover, chapter pages in the reader. The published build also read a ComicK chapter. The owner says the app
+works; the points below were not checked one by one.
+
+1. Starts, MangaPill shows covers, a chapter opens. Log: `adb logcat -s RustStdoutStderr` (tao sends it there).
+2. System bars, camera cutout, keyboard, turning the phone, back button in reader, panels, dialogs and tabs.
+3. Tap zones, swipe, pinch, double tap, volume keys, long strips (memory).
+4. Import of a Kotatsu backup, adding `.cbz` files, export of a backup.
+
+### What works on Android as it is (by the sources)
+
+- `rimg://` images: custom protocols are answered at `http://rimg.localhost`, as on Windows, so the CSP and `convertFileSrc` fit. A request
+  times out after 30 s and answers are never cached by the webview (`no-store`).
+- Picking and saving single files. **They come back as `content://` addresses, not paths**; `backups.rs`, `commands.rs` and `local.rs` expect paths.
+- `eval_with_callback`, `on_navigation`, `on_page_load`, `cookies_for_url`.
+- The core crates have no window code. `rusqlite` compiles C, so it needs the NDK.
+
+### What still needs an Android version
+
+| Part | Why | Kotatsu's counterpart |
+|---|---|---|
+| `browser.rs` | Biggest piece, see below | `CloudFlareActivity.kt`, `BrowserActivity.kt`, `AndroidCookieJar.kt` |
+| Folder picker (`local.rs`) | `blocking_pick_folder` does not exist there | "On device" screens |
+| `notify.rs` | `notify-rust` is for desktops. Needs a channel and the permission question of Android 13 | `TrackWorker.kt` |
+| New chapters, downloads | Run only while the app is open; Android stops apps in the background. Needs WorkManager or a foreground service | `TrackWorker.kt`, `DownloadWorker.kt` |
+| `presence.rs`/`discord.rs` | Talks to the Discord program on the same computer | — |
+| `oauth.rs` | Listens on 127.0.0.1 while the system browser is in front. May work, may be stopped in the background: try it | — |
+| Proxy for websites | wry cannot set a proxy on Android | — |
+
+`browser.rs` in detail:
+
+- A second window is a second Android activity: it needs its own class in the manifest and
+  `WebviewWindowBuilder::activity_name("...")`. Without a name tao looks for a free activity and finds none.
+- `cookies()` always returns an empty list, and `cookies_for_url` returns only `name=value`: no domain, path or expiry. So
+  `with_check_cookies` finds nothing and `import` stores every cookie for one host only. Check on a real phone whether `cf_clearance` (a
+  partitioned cookie) is among them.
+- `set_cookie`/`delete_cookie` do nothing, windows cannot be invisible, `on_new_window` is not called. Logging out needs another way
+  than `forget_stored_login`.
+- If this gets awkward, a small Kotlin activity like Kotatsu's may be simpler than Tauri's second window.
+- Rule 3 stays: the user passes the check, the app only takes over the session.
+
+### Order of work
+
+1. ~~Library, entry point, HTTPS, touch interface, files~~ (written, see above).
+2. Run it on the owner's phone and fix what turns up.
+3. Check the Windows app again (fmt, clippy, all tests).
+4. Import the owner's Kotatsu backup on the phone.
+5. ~~Signing key~~ (made, see below). Updating itself can only be tried with the next release.
+6. Later: checks and logins, then background work and notifications.
+
+Pitfalls to expect:
+
+- **Signing key:** `T:\Software\RustatsuSigning` (key and password file). `android.sh release` uses it. Updates only install when signed with the
+  **same** key, so the owner has to keep a copy. It must never get into this public repository, and its password into no log.
+- The Windows app reads the **latest** GitHub release and needs `Rustatsu.exe` in it. A release with only an APK would break its updates.
+- An Android `target` folder comes on top of the Windows one, and the owner already found that too big (about 18 GB). Offered, not answered: less debug
+  information in the build settings.
+- Do not run Gradle or `tauri android` next to another cargo command (AGENTS.md section 3).
+- Heavy builds slow the owner's computer; they have asked twice to pause for that.
+
+## Parked: Linux and macOS
+
+Do not work on this unless the owner asks.
+
+- **Packages work:** the run "Packages" (51975303535) built the `.deb`, `.AppImage` and `.dmg` and started them.
+- **The CI job `check` fails on Linux** (seen on macOS too), in the smoke test only, when it opens the reader: `Module name, '/js/core.js'
+  does not resolve to a valid URL`. That is a mistake in `ui-tests/smoke/page.js`, not in the app; `new URL('/js/core.js', location.href)` is the likely
+  fix. So a red CI on `main` is expected until then; Windows, `ui` and `kotlin` pass.
+- Nobody has tried notifications, file pickers or a browser check on a real Mac or Linux PC.
 
 ## Sources still open
 
@@ -69,12 +162,14 @@ gone. The forks can be cloned again (read them as text, do not run them):
 - **0.1.0 is published** (tag `v0.1.0`): one unsigned `Rustatsu.exe` for Windows, built on the owner's computer with
   `cargo build --release -p rustatsu-app`. It was replaced once on 2026-12-26: the first file, `Rustatsu-0.1.0-windows-x64.exe`, could not
   update itself. Release builds open no console window; debug builds do.
+- **`Rustatsu.apk` was added to 0.1.0 on 2026-12-27**, signed with the owner's key and started on the phone before. It is built from a newer commit than the
+  tag; the release notes name it.
 - **The app updates itself** from these releases (`update.rs`, ROADMAP "Updates"), so every release reaches all users.
 - **Not signed, on purpose.** The owner wants nothing that costs money and decided against SignPath. The website, the README and the
   release notes explain the warning of Windows.
 - Next release: raise the version in `Cargo.toml` (only there), build from a pushed commit, start the exe once, then
   `gh release create v<version>`. The file **must** be called `Rustatsu.exe` and the tag must be the version, or nobody gets the update.
-  Put its SHA-256 in the notes.
+  Put its SHA-256 in the notes. Every release also needs `Rustatsu.apk` from `crates/app/android.sh release`, tried on the phone first.
 - Not tried on a second PC or on Windows 10.
 
 ## Waiting for the owner

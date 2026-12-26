@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rustatsu, a manga reader for Windows</title>
-  <meta name="description" content="A free manga reader for Windows. A port of Kotatsu, the discontinued Android app, that opens the backups Kotatsu made.">
+  <meta name="description" content="A free manga reader for Windows and Android. A port of Kotatsu, the discontinued Android app, that opens the backups Kotatsu made.">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#18272f" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#edf3f3" media="(prefers-color-scheme: light)">
@@ -37,13 +37,14 @@
     <section class="hero">
       <div class="panels">
       <div class="hero-text">
-        <h1>Read your Kotatsu library on your computer</h1>
-        <p class="lede">Rustatsu is a free manga reader for Windows. It is a port of Kotatsu, the discontinued Android app, and it opens the backups Kotatsu made.</p>
+        <h1>Read your Kotatsu library on your computer and phone</h1>
+        <p class="lede">Rustatsu is a free manga reader for Windows and Android. It is a port of Kotatsu, the discontinued Android app, and it opens the backups Kotatsu made.</p>
         <p class="actions">
           <a class="button primary" href="#download">Download for Windows</a>
+          <a class="button primary" href="#android">Download for Android</a>
           <a class="button" href="https://github.com/mskstanmay/Rustatsu">View the code</a>
         </p>
-        <p class="muted">One file, nothing to install. Free and open source.</p>
+        <p class="muted">Free and open source.</p>
       </div>
       <div class="hero-art"><img src="img/storm.webp" width="1811" height="1139" alt="Woodblock print of a monk standing in a small boat between huge blue waves" fetchpriority="high"></div>
       </div>
@@ -137,7 +138,7 @@
             <li>Linux and macOS. The code is prepared for both, but the app has only been used on Windows 11 so far.</li>
             <li>MangaDex, which currently turns the app away. About 120 other sites ask for a browser check first, and some refuse even after it.</li>
             <li>Trackers, sync and Discord status were only tested with stand-in servers, not with real accounts.</li>
-            <li>The Android version. It is planned but not started.</li>
+            <li>Android is new, and <a href="#android">some things are still missing there</a>.</li>
           </ul>
         </div>
       </div>
@@ -145,6 +146,7 @@
 
     <section class="wrap" id="download" aria-labelledby="download-h">
       <h2 id="download-h">Download it for Windows</h2>
+      <p class="measure">One file, nothing to install.</p>
       <ol class="steps">
         <li>
           <p>Get <code>Rustatsu.exe</code> from the <a href="https://github.com/mskstanmay/Rustatsu/releases/latest">latest release</a> and put it where you want to keep it.</p>
@@ -156,6 +158,22 @@
       <p class="measure">Windows shows this for programs that are not signed and that few people have used yet. Only go on if you downloaded the file from the page above. If Smart App Control is on, Windows may block the app completely.</p>
       <p class="measure">After that, Rustatsu updates itself: it looks for a new release when it starts, checks the file and uses it from the next start. You can switch this off under Settings.</p>
       <p class="measure">Windows 11 has everything the app needs. On Windows 10 it also needs <a href="https://developer.microsoft.com/microsoft-edge/webview2/">WebView2</a>, which most of these computers already have.</p>
+    </section>
+
+    <section class="wrap" id="android" aria-labelledby="android-h">
+      <h2 id="android-h">Download it for Android</h2>
+      <ol class="steps">
+        <li>
+          <p>On your phone, get <code>Rustatsu.apk</code> from the <a href="https://github.com/mskstanmay/Rustatsu/releases/latest">latest release</a>.</p>
+        </li>
+        <li>
+          <p>Open the file. The first time, Android asks whether your browser may install apps. Allow it, then choose “Install”.</p>
+        </li>
+      </ol>
+      <p class="measure">It needs Android 7 or later and a 64-bit ARM processor, which most phones of recent years have. So far it has been tried on one phone with Android 17.</p>
+      <p class="measure">The phone version has five tabs at the bottom: History, Favourites, Explore, Feed and Downloads. In the reader you turn pages by tapping or swiping, and zoom with two fingers or a double tap. The volume keys can turn pages too, once you switch that on under Settings.</p>
+      <p class="measure">Your library stays on the phone. To bring one along from Kotatsu, choose “Import a backup” on the first screen.</p>
+      <p class="measure">Still missing on Android: browser checks and logins for websites that need them, downloads that go on in the background, notices about new chapters, and Discord status.</p>
     </section>
 
     <section class="wrap" id="build" aria-labelledby="build-h">

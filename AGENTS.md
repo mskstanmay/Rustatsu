@@ -39,7 +39,8 @@ unfinished work.
 - Visual Studio Build Tools: `T:\Software\VisualStudio\Community` (vswhere does not list it,
   linking works anyway). JDK 21: `T:\Software\Java` (`JAVA_HOME='T:\Software\Java'`).
   Gradle 9.0.0 is cached in `~/.gradle`. Android SDK at `%LOCALAPPDATA%\Android\Sdk`
-  (platforms 35/37); **no NDK, no Rust android targets, no tauri-cli** (ask before installing).
+  (platforms 35/36/37), NDK r28c in `T:\Software\AndroidNdk`, Rust target `aarch64-linux-android`. tauri-cli runs through `npx`.
+  Ask before installing anything else; `tauri android init` needs `--skip-targets-install`.
 - Git Bash rewrites args like `/manga/1` into Windows paths: prefix with `MSYS_NO_PATHCONV=1`.
 
 ### Pitfalls that already cost time
@@ -66,6 +67,9 @@ unfinished work.
   `cf_clearance` is one. `browser.rs` picks those from `cookies()` (all cookies) instead.
 - **`cargo remove` also deletes `[profile.*.package.<x>]` sections** of the workspace file for packages that are no direct
   dependency (`blake2`). Look at `git diff Cargo.toml` afterwards.
+- **The computer has 8 GB of memory.** Full builds with 16 jobs fill it and enlarge the page file on `C:` by many GB. Use
+  `CARGO_BUILD_JOBS=3` and `nice -n 19`, as `crates/app/android.sh` does.
+- Commands that call Kotlin (`platform.rs`) must be `#[tauri::command(async)]`: it answers on the window's thread, which would wait for itself.
 - Live sites rot: of 312 Madara sources not marked broken, only ~50 answer. A failure that
   upstream Kotlin also has is not a porting bug (check with the oracle).
 
@@ -83,7 +87,7 @@ unfinished work.
 | ↳ `sources/madara.toml` | 491 Madara sources as data (generated, **do not hand-edit**); skip list with reasons at the end | Madara subclasses |
 | `crates/storage` | SQLite (Kotatsu table/column names), history, favourites + categories, bookmarks, source settings, `library.rs` (sorting, quick filters), `prefs.rs` (reader and name overrides per title, saved filters), **Kotatsu `.bk.zip` backup import** | Room entities, `BackupRepository` |
 | `crates/services` | Clients without UI: `trackers.rs` (AniList, MyAnimeList, Kitsu, Shikimori), `oauth.rs` (login through the system browser), `sync.rs`, `discord.rs` | `scrobbling/*`, `sync/*` |
-| `crates/app` | Tauri 2 desktop app; `ui/` is plain HTML/ES modules (no build step): `js/core.js` shared helpers, `js/format.js` texts without DOM, `js/app.js` router, `js/reader.js` plus `js/reader/*` (`logic.js` is the part without DOM), one file per view (`js/search.js` with `js/match.js` for misspelled titles, `js/welcome.js` for the first start, `js/help.js` for the keys, `js/motion.js` for all movement); `ui-tests/` runs in Node, `ui-tests/smoke/` drives the real app; `rimg://` protocol proxies images with source headers. Rust: `ipc.rs` (id-safe JSON), `downloads.rs` (`Queue`: the jobs and their file), `tracker.rs` (new chapters), `library.rs` (branches, migration), `browser.rs` (website window for checks and logins), `notify.rs`, `stats.rs`, `scrobbling.rs`, `suggestions.rs`, `presence.rs` (Discord), `lock.rs`, `sync.rs`, `window.rs` (place and size), `update.rs` (the app replaces itself with the newest GitHub release), `local.rs` (comics on this computer), `explore.rs` (browse, filters, links), `network.rs` (proxy, DNS, image services), `backups.rs` (import with progress, export, automatic backup), `privacy.rs` (reading without history, hiding 18+) | Kotatsu UI (rewritten) |
+| `crates/app` | Tauri 2 desktop app; `ui/` is plain HTML/ES modules (no build step): `js/core.js` shared helpers, `js/format.js` texts without DOM, `js/app.js` router, `js/reader.js` plus `js/reader/*` (`logic.js` is the part without DOM), one file per view (`js/search.js` with `js/match.js` for misspelled titles, `js/welcome.js` for the first start, `js/help.js` for the keys, `js/motion.js` for all movement); `ui-tests/` runs in Node, `ui-tests/smoke/` drives the real app; `rimg://` protocol proxies images with source headers. Rust: `ipc.rs` (id-safe JSON), `downloads.rs` (`Queue`: the jobs and their file), `tracker.rs` (new chapters), `library.rs` (branches, migration), `browser.rs` (website window for checks and logins), `notify.rs`, `stats.rs`, `scrobbling.rs`, `suggestions.rs`, `presence.rs` (Discord), `lock.rs`, `sync.rs`, `window.rs` (place and size), `platform.rs` (what computers and Android do differently), `update.rs` (the app replaces itself with the newest GitHub release), `local.rs` (comics on this computer), `explore.rs` (browse, filters, links), `network.rs` (proxy, DNS, image services), `backups.rs` (import with progress, export, automatic backup), `privacy.rs` (reading without history, hiding 18+) | Kotatsu UI (rewritten) |
 | `crates/cli` | `rustatsu` CLI: `sources`, `check-sites`, `list`, `details`, `pages`, `filters`, `image`, `download`, `--json` | — |
 | `crates/kt2toml` | Converts upstream template subclasses (value-only `override val`s) into TOML packs | — |
 | `crates/oracle-diff` + `oracle/` | Kotlin harness running the ORIGINAL parsers (JitPack jar of the pinned commit) + JSON differ. `sample_check.py` runs both sides on local sample pages (`samples.py`) | test `MangaLoaderContextMock` |
@@ -106,16 +110,16 @@ Key design facts:
 | 1 Parser runtime, CLI, oracle | ✅ (MangaDex blocked by its `/edge/challenge` anti-bot page; upstream fails identically) |
 | 2 Template engines | ✅ for sites that work: 14 engines plus 55 hand-ported site files. Every source the Kotlin original could still read on 2026-12-25 is ported except EXHENTAI (left out on purpose), plus 11 that upstream can no longer read. Every registered source with an account in Kotatsu has its login |
 | 3 Storage | ✅ SQLite, Kotatsu backup import/export (all sections round-trip), source settings, CBZ downloads |
-| 4 Desktop app | ✅ Redesigned 2026-12-25; the rest of Kotatsu's features followed on 2026-12-26 (ROADMAP "Remaining Kotatsu features", with the list of what was left out on purpose). Every screen checked in the real app. Made easier to use on 2026-12-26 (ROADMAP "Ease of use" and "Movement"). Linux and macOS: code written, first run on GitHub still to come |
+| 4 Desktop app | ✅ Redesigned 2026-12-25; the rest of Kotatsu's features followed on 2026-12-26 (ROADMAP "Remaining Kotatsu features", with the list of what was left out on purpose). Every screen checked in the real app. Made easier to use on 2026-12-26 (ROADMAP "Ease of use" and "Movement"). Linux and macOS: packages build and start on GitHub; parked by the owner |
 | 5 Downloads+tracker | ✅ including Windows notifications |
 | 6 Hard sources | ✅ mechanisms (browser window, evaluateJs, unscrambling, login). The owner passed one real check (READCOMICSONLINE): the cookie is taken over since 2026-12-26, but that site shows no titles; the owner said to leave it. 21 protected sites match Kotlin on sample pages but were never read live (list in ROADMAP) |
 | 7 Extras | ✅ statistics, trackers, suggestions, Discord, app lock, sync; tested with stand-in servers, not with real accounts |
-| 8 Android | ⬜ not started; the owner wants it after the ease-of-use work |
+| 8 Android | 🔨 first version published 2026-12-27 as `Rustatsu.apk` in release 0.1.0; runs on the owner's phone (Android 17). Open: the rest of the phone checklist, website checks and logins, background work, notifications (`HANDOFF.md`) |
 
 Sources (2026-12-26): 829 registered, **223 enabled** (29 of them are one site, MangaBall, in 29 languages). The other 606 are listed with reasons in
 `crates/parsers/sources/disabled-sources.txt` (mostly dead sites, then anti-bot ones). The
 126 that ask for a check or a login appear in the app under "Ask for a browser check"; the rest are hidden but still resolve by name
-(`rustatsu sources --all`, `registry::all_sources()`). Tests (279 Rust, 25 UI), clippy, fmt and the sample comparison (347 cases) pass. All 413 unregistered, non-broken upstream
+(`rustatsu sources --all`, `registry::all_sources()`). Tests (279 Rust, 27 UI), clippy, fmt and the sample comparison (347 cases) pass. All 413 unregistered, non-broken upstream
 sources were run through the Kotlin original with `oracle sweep`: 78 worked, 183 were dead, 66
 blocked, 86 failed in Kotlin too. New sources come from maintained forks and newer sites instead (`HANDOFF.md`).
 
@@ -134,7 +138,7 @@ History and evidence: `ROADMAP.md` "Status history" and `reports/`.
 cargo fmt --all
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace                      # offline, no network
-node --test "crates/app/ui-tests/*.test.mjs"  # UI logic, imports, UI commands against main.rs, contrast
+node --test "crates/app/ui-tests/*.test.mjs"  # UI logic, imports, UI commands against lib.rs, contrast
 # Oracle parity (needs JDK 21; build once):  (cd oracle && ./gradlew installDist)
 MSYS_NO_PATHCONV=1 oracle/compare.sh list <SOURCE>
 MSYS_NO_PATHCONV=1 oracle/compare.sh details <SOURCE> <manga-url>     # Madara: DIFF_ARGS="--ignore description"
@@ -150,6 +154,9 @@ debug CLI and oracle built, ~10 s) gives the Kotlin original and the port the sa
 compares output, requests and page images. Deliberate deviations are listed per case (`known=`).
 
 Find live sources quickly: `./target/debug/rustatsu --json list <SOURCE>` and count results. Run `./target/debug/rustatsu check-sites` to check registered domains. `check-lists` and `check-reading` exercise normal list or list/details/pages parsing for source names in a file. `--json` emits machine-readable reports.
+
+Android: `crates/app/android.sh` from Git Bash builds a test APK (`crates/app/gen/android/app/build/outputs/apk/`), alone and not next
+to another cargo command; `android.sh release` builds the signed app for GitHub (about 15 minutes the first time). `gen/android` is part of the repository; `BuildTask.kt`, the manifest and the Gradle files there were edited by hand.
 
 App smoke test, the same on every system: `cargo build -p rustatsu-app`, then `node crates/app/ui-tests/smoke/run.mjs [folder]`
 (from PowerShell; about 30 s; temporary library, no website; screenshots only on Linux and macOS). It puts `smoke/page.js` into the
@@ -176,7 +183,7 @@ for GitHub (`/latest`, same JSON; debug builds with a test library only). Debug 
    unless the owner asks.
 2. Fix what turns up when the owner tries real tracker, sync and Discord accounts.
 3. Sources broken upstream too: done as far as sensible. What is left out, and why, is in ROADMAP Phase 2.
-4. Current order of work: see `HANDOFF.md` (see Linux and macOS through on GitHub, then the phone version; ask about its design first).
+4. Current order of work: see `HANDOFF.md` (the Android version; the owner's answers are there).
 
 Security rules of the app: secrets go into `app_settings` under keys outside `UI_SETTINGS`; new
 commands are refused while locked unless listed in `lock.rs`; website windows get no app commands. A login
