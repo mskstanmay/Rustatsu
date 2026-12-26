@@ -52,9 +52,39 @@ taskkill /PID $app.Id /T /F
 The executable is `target\debug\rustatsu-app.exe`; building refreshes it from the current
 workspace. For a direct Cargo launch instead, use `cargo run -p rustatsu-app`.
 
+Windows 11 already has the browser component the app needs (WebView2).
+
+### Linux and macOS
+
+`cargo run -p rustatsu-app` works the same way there. Linux needs a few libraries first; on Debian and Ubuntu:
+
 ```sh
-cargo run -p rustatsu-app          # needs WebView2 (built into Windows 11); Linux: webkit2gtk
+sudo apt install build-essential libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev
 ```
+
+macOS needs version 14 or later and the command line tools (`xcode-select --install`).
+
+The workflow "Packages" on GitHub (Actions > Packages > Run workflow) builds a `.deb` and an `.AppImage` for Linux and
+a `.dmg` for macOS, and attaches them to its run. The macOS app is not signed by a registered developer, so macOS
+refuses it at first: allow it under System Settings > Privacy & Security.
+
+`node crates/app/ui-tests/smoke/run.mjs` starts the debug build with a temporary library and uses it a little. GitHub
+does this on all three systems.
+
+GitHub had not run any of this on Linux or macOS yet on 2026-12-26; so far the app has only been used on Windows 11.
+
+### Finding your way
+
+- An empty library shows how to begin: search, browse the sources, import a Kotatsu backup, or add comics from this computer.
+- `Ctrl K` or `/` opens the search over all sources. It suggests the right spelling when a title is misspelled, and opens
+  the address of a title when you paste one.
+- `?` lists the keys, in the reader too.
+- Drag a cover onto a category to move it there. From "All" it is added to the category.
+- Most buttons that delete something at once have to be held down for a moment.
+- At the top of a page, scroll further up to pull: this checks for new chapters (Updates), loads a source again, or
+  opens the previous chapter (long strip in the reader).
+
+### Where things are
 
 The library database and persistent HTTP cookie store live in the OS app-data folder
 (`org.rustatsu.app`). Downloaded CBZ chapters are indexed there and appear under Downloaded

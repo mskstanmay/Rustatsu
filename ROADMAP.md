@@ -281,7 +281,47 @@ Ten problems found by reading the code and using the app, all fixed and tried in
   reader (`docs/reader.js`), the way over from Kotatsu, features, an honest status list and build steps.
 - Screenshots and reader pages use public-domain Japanese picture books (The Met, Open Access; credits in the
   footer), loaded into the real app with a temporary library.
+- Screenshots and texts updated after "Ease of use" and "Movement" (search page, heart, categories, Linux and macOS as "prepared, not used yet").
 - Checked in Edge at five sizes, in both themes. The build steps were not tried on a clean PC.
+
+### Ease of use (2026-12-26)
+
+- **Search** is a page of its own (also Ctrl+K and `/`): titles of the library first, then the sources, best match first.
+  After a misspelled title it asks "Did you mean …?" (`js/match.js`: compares with titles that sources return for the
+  beginning of the words). A source gets 20 seconds.
+- **First start**: an empty library shows what one can do. The first chapter explains how to turn pages; `?` lists the keys.
+- **Continue** names the chapter it opens (on two lines if the name is long, so the page number stays visible), which is the next one after a finished chapter. Adding to the library is one click
+  while there is one category, and can be undone.
+- **Errors** say in plain words what is wrong with a website; the technical text is folded away.
+- **Sources** begins with a few good ones. **Settings** can be searched. Titles and sources have a link back.
+- **Downloads** run in the order they were added and go on by themselves after a restart (as in Kotatsu).
+- The window opens where it was, in the size it had (`window.rs`).
+
+### Movement (2026-12-26)
+
+Ten animations the owner asked for, in `js/motion.js` and the last part of `style.css`. They answer what the user does, and none of
+them runs when the system asks for less motion.
+
+- **Switches** (settings) squash their knob; the mark of the **current tab** glides; **menus** unfold from their button.
+- **Hold to delete**: most buttons that delete at once are kept pressed for 0.8 seconds (`holdButton`). A short press explains; the
+  keyboard and screen readers get the question as before. Entries of menus still ask.
+- **Skeletons** hold the places of titles and chapters; a cover shimmers until its picture is there.
+- **Progress**: "Check now" becomes the progress bar, the download button of a chapter a ring and then the check mark
+  (`download_jobs` names title and chapter for this).
+- The **search field** of the library and the sources is rolled up in its icon.
+- **Dragging**: a cover onto another category moves it there (from "All" it is added); categories are ordered by their grip.
+- **Pulling** at the top checks for new chapters (Updates), loads a source again, or opens the previous chapter (column).
+- The **heart** of "Add to library" fills like a glass.
+
+### Linux and macOS (2026-12-26)
+
+- Changed: notifications per system (`notify.rs`; a click opens the title on Linux, on macOS it only shows the app), start with
+  NVIDIA's driver on Linux (`prepare_webkit`), cutting off page borders without `object-view-box`, file names of at
+  most 255 bytes, Discord from Flatpak or Snap, going back with the keyboard and mouse, plain http websites on macOS (`Info.plist`).
+- **Smoke test** `ui-tests/smoke/run.mjs`: uses the real app on all three systems (CI job `check`, with screenshots).
+- **Packages** `.deb`, `.AppImage`, `.dmg`: workflow `packages.yml`, started by hand. macOS 14 or later, because the proxy setting
+  needs it there. Not signed by a registered developer.
+- Known limits: WebKitGTK cannot keep the screen on, so the setting is hidden there.
 
 ### Known gaps carried forward
 

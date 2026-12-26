@@ -65,6 +65,7 @@ pie title Phases 0–7 (estimated completion)
 
 ## Log
 
+- **2026-12-26**: Easier to use: search page with "Did you mean", first-start page, Continue names the next chapter, plain error messages, searchable settings, downloads in order, and ten animations. Prepared for Linux and macOS with a smoke test and packages; not run there yet.
 - **2026-12-26**: Project page on GitHub Pages: https://mskstanmay.github.io/Rustatsu/ (files in `docs/`).
 - **2026-12-26**: Design audit: ten findings fixed (reader text colours, messages over dialogs, undo for history, window freezes, preferences in backups, keyboard use, library filter, download queue, reader split into modules, UI tests and CI). Details in ROADMAP.md.
 - **2026-12-26**: Added the rest of Kotatsu's features (library sorting and selection, all filters, reader colours and two pages, own comics, automatic backup, proxy and DNS, reading without history) and the MangaLib login. MagusToon works again. What was left out on purpose is listed in ROADMAP.md.

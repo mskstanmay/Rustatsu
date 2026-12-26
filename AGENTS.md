@@ -64,6 +64,8 @@ unfinished work.
   titles). Test with `RUSTATSU_DATA_DIR=<temp dir>`; it also separates the WebView2 profile.
 - **WebView2 leaves `Partitioned` cookies out of `cookies_for_url`**, and Cloudflare's
   `cf_clearance` is one. `browser.rs` picks those from `cookies()` (all cookies) instead.
+- **`cargo remove` also deletes `[profile.*.package.<x>]` sections** of the workspace file for packages that are no direct
+  dependency (`blake2`). Look at `git diff Cargo.toml` afterwards.
 - Live sites rot: of 312 Madara sources not marked broken, only ~50 answer. A failure that
   upstream Kotlin also has is not a porting bug (check with the oracle).
 
@@ -81,7 +83,7 @@ unfinished work.
 | ↳ `sources/madara.toml` | 491 Madara sources as data (generated, **do not hand-edit**); skip list with reasons at the end | Madara subclasses |
 | `crates/storage` | SQLite (Kotatsu table/column names), history, favourites + categories, bookmarks, source settings, `library.rs` (sorting, quick filters), `prefs.rs` (reader and name overrides per title, saved filters), **Kotatsu `.bk.zip` backup import** | Room entities, `BackupRepository` |
 | `crates/services` | Clients without UI: `trackers.rs` (AniList, MyAnimeList, Kitsu, Shikimori), `oauth.rs` (login through the system browser), `sync.rs`, `discord.rs` | `scrobbling/*`, `sync/*` |
-| `crates/app` | Tauri 2 desktop app; `ui/` is plain HTML/ES modules (no build step): `js/core.js` shared helpers, `js/format.js` texts without DOM, `js/app.js` router, `js/reader.js` plus `js/reader/*` (`logic.js` is the part without DOM), one file per view; `ui-tests/` runs in Node; `rimg://` protocol proxies images with source headers. Rust: `ipc.rs` (id-safe JSON), `downloads.rs` (`Queue`: the jobs and their file), `tracker.rs` (new chapters), `library.rs` (branches, migration), `browser.rs` (website window for checks and logins), `notify.rs`, `stats.rs`, `scrobbling.rs`, `suggestions.rs`, `presence.rs` (Discord), `lock.rs`, `sync.rs`, `local.rs` (comics on this computer), `explore.rs` (browse, filters, links), `network.rs` (proxy, DNS, image services), `backups.rs` (import with progress, export, automatic backup), `privacy.rs` (reading without history, hiding 18+) | Kotatsu UI (rewritten) |
+| `crates/app` | Tauri 2 desktop app; `ui/` is plain HTML/ES modules (no build step): `js/core.js` shared helpers, `js/format.js` texts without DOM, `js/app.js` router, `js/reader.js` plus `js/reader/*` (`logic.js` is the part without DOM), one file per view (`js/search.js` with `js/match.js` for misspelled titles, `js/welcome.js` for the first start, `js/help.js` for the keys, `js/motion.js` for all movement); `ui-tests/` runs in Node, `ui-tests/smoke/` drives the real app; `rimg://` protocol proxies images with source headers. Rust: `ipc.rs` (id-safe JSON), `downloads.rs` (`Queue`: the jobs and their file), `tracker.rs` (new chapters), `library.rs` (branches, migration), `browser.rs` (website window for checks and logins), `notify.rs`, `stats.rs`, `scrobbling.rs`, `suggestions.rs`, `presence.rs` (Discord), `lock.rs`, `sync.rs`, `window.rs` (place and size), `local.rs` (comics on this computer), `explore.rs` (browse, filters, links), `network.rs` (proxy, DNS, image services), `backups.rs` (import with progress, export, automatic backup), `privacy.rs` (reading without history, hiding 18+) | Kotatsu UI (rewritten) |
 | `crates/cli` | `rustatsu` CLI: `sources`, `check-sites`, `list`, `details`, `pages`, `filters`, `image`, `download`, `--json` | — |
 | `crates/kt2toml` | Converts upstream template subclasses (value-only `override val`s) into TOML packs | — |
 | `crates/oracle-diff` + `oracle/` | Kotlin harness running the ORIGINAL parsers (JitPack jar of the pinned commit) + JSON differ. `sample_check.py` runs both sides on local sample pages (`samples.py`) | test `MangaLoaderContextMock` |
@@ -104,7 +106,7 @@ Key design facts:
 | 1 Parser runtime, CLI, oracle | ✅ (MangaDex blocked by its `/edge/challenge` anti-bot page; upstream fails identically) |
 | 2 Template engines | ✅ for sites that work: 14 engines plus 55 hand-ported site files. Every source the Kotlin original could still read on 2026-12-25 is ported except EXHENTAI (left out on purpose), plus 11 that upstream can no longer read. Every registered source with an account in Kotatsu has its login |
 | 3 Storage | ✅ SQLite, Kotatsu backup import/export (all sections round-trip), source settings, CBZ downloads |
-| 4 Desktop app | ✅ Redesigned 2026-12-25; the rest of Kotatsu's features followed on 2026-12-26 (ROADMAP "Remaining Kotatsu features", with the list of what was left out on purpose). Every screen checked in the real app |
+| 4 Desktop app | ✅ Redesigned 2026-12-25; the rest of Kotatsu's features followed on 2026-12-26 (ROADMAP "Remaining Kotatsu features", with the list of what was left out on purpose). Every screen checked in the real app. Made easier to use on 2026-12-26 (ROADMAP "Ease of use" and "Movement"). Linux and macOS: code written, first run on GitHub still to come |
 | 5 Downloads+tracker | ✅ including Windows notifications |
 | 6 Hard sources | ✅ mechanisms (browser window, evaluateJs, unscrambling, login). The owner passed one real check (READCOMICSONLINE): the cookie is taken over since 2026-12-26, but that site shows no titles; the owner said to leave it. 21 protected sites match Kotlin on sample pages but were never read live (list in ROADMAP) |
 | 7 Extras | ✅ statistics, trackers, suggestions, Discord, app lock, sync; tested with stand-in servers, not with real accounts |
@@ -113,7 +115,7 @@ Key design facts:
 Sources (2026-12-26): 829 registered, **223 enabled** (29 of them are one site, MangaBall, in 29 languages). The other 606 are listed with reasons in
 `crates/parsers/sources/disabled-sources.txt` (mostly dead sites, then anti-bot ones). The
 126 that ask for a check or a login appear in the app under "Ask for a browser check"; the rest are hidden but still resolve by name
-(`rustatsu sources --all`, `registry::all_sources()`). Tests (274 Rust, 16 UI), clippy, fmt and the sample comparison (347 cases) pass. All 413 unregistered, non-broken upstream
+(`rustatsu sources --all`, `registry::all_sources()`). Tests (276 Rust, 25 UI), clippy, fmt and the sample comparison (347 cases) pass. All 413 unregistered, non-broken upstream
 sources were run through the Kotlin original with `oracle sweep`: 78 worked, 183 were dead, 66
 blocked, 86 failed in Kotlin too. New sources come from maintained forks and newer sites instead (`HANDOFF.md`).
 
@@ -149,7 +151,12 @@ compares output, requests and page images. Deliberate deviations are listed per 
 
 Find live sources quickly: `./target/debug/rustatsu --json list <SOURCE>` and count results. Run `./target/debug/rustatsu check-sites` to check registered domains. `check-lists` and `check-reading` exercise normal list or list/details/pages parsing for source names in a file. `--json` emits machine-readable reports.
 
-App smoke test (PowerShell): set `$env:RUSTATSU_START_ROUTE='#/browse/MANGAPILL'`,
+App smoke test, the same on every system: `cargo build -p rustatsu-app`, then `node crates/app/ui-tests/smoke/run.mjs [folder]`
+(from PowerShell; about 30 s; temporary library, no website; screenshots only on Linux and macOS). It puts `smoke/page.js` into the
+page through `RUSTATSU_TEST_SCRIPT`, which only debug builds with `RUSTATSU_DATA_DIR` read. CI runs it on all three systems.
+`packages.yml` (started by hand) builds the Linux and macOS packages.
+
+Looking at one page (PowerShell): set `$env:RUSTATSU_START_ROUTE='#/browse/MANGAPILL'`,
 `$env:RUST_LOG='info,rustatsu_app=debug,rustatsu=debug'`, `Start-Process` the exe with
 stdout redirected, wait ~25 s, `taskkill /T /F`. UI errors/CSP violations are forwarded to
 the log (`rustatsu::ui`), images log as `rustatsu_app::images`.
@@ -168,7 +175,7 @@ afterwards. Debug builds send all tracker traffic to `RUSTATSU_TEST_SERVICES=htt
    unless the owner asks.
 2. Fix what turns up when the owner tries real tracker, sync and Discord accounts.
 3. Sources broken upstream too: done as far as sensible. What is left out, and why, is in ROADMAP Phase 2.
-4. Current order of work: see `HANDOFF.md` (ease of use, then the phone version; ask about its design first).
+4. Current order of work: see `HANDOFF.md` (see Linux and macOS through on GitHub, then the phone version; ask about its design first).
 
 Security rules of the app: secrets go into `app_settings` under keys outside `UI_SETTINGS`; new
 commands are refused while locked unless listed in `lock.rs`; website windows get no app commands. A login
