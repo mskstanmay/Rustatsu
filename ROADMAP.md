@@ -103,6 +103,15 @@ turn their subclasses into data (TOML), and hand-port the rest by priority.
   `AuthProvider::storage_key` names the entry; `browser.rs` reads it from the login window. Only a new
   token ends the login, because the website rewrites the rest of the entry on every visit. The token goes
   to the API only. Tested with a made-up login on the real website and a stand-in API, not with an account.
+- **2026-12-26: sources from maintained forks.** 13 pack entries (`sources/updates/`) and six parsers: ComicK
+  (`all/comick.rs`), MangaBall (`all/mangaball.rs`, one source per language), MangaKatana, MangaK with Comizy
+  and ToonTop (`en/mangak.rs`), Asura and Atsumaru; NyxScans and SanaScans joined `en/iken.rs`. All were read
+  live from the list to the pages. Where a site changed since the fork was written, the module says so.
+  - 13 MangaBall languages are hidden: 11 have no titles, Hebrew and Ukrainian one title without chapters.
+  - MangaBall answers HTTP 429 after about 60 requests in a row. Check its languages slowly.
+  - Asura can send shuffled pages. None of 28 chapters did on that day, so putting them back is tested offline only.
+  - Atsumaru limits how much is read at a time. The fork resets that limit; the port reports it (owner's rule 3).
+    Shuffled pages with file names that are no numbers cannot be recognised.
 - Left out on purpose: HENTAIENVY (much of it is sexual content about child characters), PHILIASCANS (trap
   for bots and signed image addresses that expire), HUNTERSSCAN (needs an account), MANGAGALAXY (gone).
 

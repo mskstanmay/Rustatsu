@@ -102,24 +102,24 @@ Key design facts:
 |---|---|
 | 0 Foundations | ✅ |
 | 1 Parser runtime, CLI, oracle | ✅ (MangaDex blocked by its `/edge/challenge` anti-bot page; upstream fails identically) |
-| 2 Template engines | ✅ for sites that work: 14 engines plus 49 hand-ported site files. Every source the Kotlin original could still read on 2026-12-25 is ported except EXHENTAI (left out on purpose), plus 11 that upstream can no longer read. Every registered source with an account in Kotatsu has its login |
+| 2 Template engines | ✅ for sites that work: 14 engines plus 55 hand-ported site files. Every source the Kotlin original could still read on 2026-12-25 is ported except EXHENTAI (left out on purpose), plus 11 that upstream can no longer read. Every registered source with an account in Kotatsu has its login |
 | 3 Storage | ✅ SQLite, Kotatsu backup import/export (all sections round-trip), source settings, CBZ downloads |
 | 4 Desktop app | ✅ Redesigned 2026-12-25; the rest of Kotatsu's features followed on 2026-12-26 (ROADMAP "Remaining Kotatsu features", with the list of what was left out on purpose). Every screen checked in the real app |
 | 5 Downloads+tracker | ✅ including Windows notifications |
 | 6 Hard sources | ✅ mechanisms (browser window, evaluateJs, unscrambling, login). The owner passed one real check (READCOMICSONLINE): the cookie is taken over since 2026-12-26, but that site shows no titles; the owner said to leave it. 21 protected sites match Kotlin on sample pages but were never read live (list in ROADMAP) |
 | 7 Extras | ✅ statistics, trackers, suggestions, Discord, app lock, sync; tested with stand-in servers, not with real accounts |
-| 8 Android | ⬜ on hold by the owner |
+| 8 Android | ⬜ not started; the owner wants it after the ease-of-use work |
 
-Sources (2026-12-26): 778 registered, **185 enabled**. The other 593 are listed with reasons in
+Sources (2026-12-26): 829 registered, **223 enabled** (29 of them are one site, MangaBall, in 29 languages). The other 606 are listed with reasons in
 `crates/parsers/sources/disabled-sources.txt` (mostly dead sites, then anti-bot ones). The
-124 anti-bot ones appear in the app under "Ask for a browser check"; the rest are hidden but still resolve by name
-(`rustatsu sources --all`, `registry::all_sources()`). Tests (251 Rust, 16 UI), clippy, fmt and the sample comparison (347 cases) pass. All 413 unregistered, non-broken upstream
+126 that ask for a check or a login appear in the app under "Ask for a browser check"; the rest are hidden but still resolve by name
+(`rustatsu sources --all`, `registry::all_sources()`). Tests (274 Rust, 16 UI), clippy, fmt and the sample comparison (347 cases) pass. All 413 unregistered, non-broken upstream
 sources were run through the Kotlin original with `oracle sweep`: 78 worked, 183 were dead, 66
-blocked, 86 failed in Kotlin too. So porting more sources gains almost nothing now.
+blocked, 86 failed in Kotlin too. New sources come from maintained forks and newer sites instead (`HANDOFF.md`).
 
 Desktop: every screen was driven and screenshotted in the real app. The owner's library is a
-real Kotatsu import; most of its titles belong to sources that are not ported or are dead
-(COMICK_FUN 152, MANGADEX 41, BATOTO 30, LIKEMANGA 23), which is why "Find on other sources"
+real Kotatsu import. ComicK (COMICK_FUN, 152 titles) works again since 2026-12-26; many others belong to blocked or
+dead sources (MANGADEX 41, BATOTO 30, LIKEMANGA 23), which is why "Find on other sources"
 and progress migration exist. LIKEMANGA, MANGAGEKO and NINEMANGA_EN were checked: dead or empty in Kotlin too.
 Backup export and import were run through the new UI with a copy of that library.
 Project page: https://mskstanmay.github.io/Rustatsu/, served by GitHub Pages from `docs/` on `main`. Every push that
@@ -168,8 +168,7 @@ afterwards. Debug builds send all tracker traffic to `RUSTATSU_TEST_SERVICES=htt
    unless the owner asks.
 2. Fix what turns up when the owner tries real tracker, sync and Discord accounts.
 3. Sources broken upstream too: done as far as sensible. What is left out, and why, is in ROADMAP Phase 2.
-4. The owner explicitly excluded the phone version from the current goal; do not start Android
-   work as part of this task.
+4. Current order of work: see `HANDOFF.md` (ease of use, then the phone version; ask about its design first).
 
 Security rules of the app: secrets go into `app_settings` under keys outside `UI_SETTINGS`; new
 commands are refused while locked unless listed in `lock.rs`; website windows get no app commands. A login
